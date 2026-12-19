@@ -68,7 +68,7 @@ SECTIONS = [
     ('Open water', 'seas', 'Seas', False, 'Creatures of the open water.'),
     ('Event', 'events', 'Events', True, 'Mobs that come with weather events and with the seasons.'),
     ('Pirate ship', 'pirates', 'Pirates', False, 'The crews of the Black Sails. They sail on the pirate ships and board yours.'),
-    ('Encounter', 'encounters', 'Encounters', False, 'Mobs that appear only in enemy encounters.'),
+    ('Encounter', 'encounters', 'War bands', False, 'Bands of the land\'s own monsters that come for players, and the rave crab.'),
 ]
 FINDS = {'meteoric-iron': ('meteoric_iron', 'meteors that land in a meteor shower'),
          'pumice': ('pumice', 'lava bombs from a volcanic eruption'),
@@ -465,6 +465,67 @@ def table(rows, head=('Property', 'Value')):
     return '\n'.join([f'| {head[0]} | {head[1]} |', '|---|---|', *[f'| {cell(k)} | {cell(v)} |' for k, v in rows]]) + '\n'
 
 
+PLANS = [('War band', 'fighters in front, archers behind, creepers last'),
+         ('Ambush', 'two flanks from the sides, archers behind the players'),
+         ('Pack', 'fast hunters with a brute behind them'),
+         ('Siege', 'creepers under escort'),
+         ('Skirmish', 'a line of archers behind a screen'),
+         ('Raid', 'three squads at once from three sides'),
+         ('Waves', 'three waves from one side, 12 seconds apart'),
+         ('Pincer', 'fighters in front, hunters from behind'),
+         ('Stalkers', 'hunters one at a time from all around'),
+         ('Snipers', 'archers far out on two sides, creepers walking in'),
+         ('Horde', 'a crowd of fighters with hunters on its edges'),
+         ('Juggernaut', 'the big ones in front'),
+         ('Blitz', 'creepers from three sides')]
+ROLES = [('Fighters', 'zombies and the like', 'hold the front'),
+         ('Archers', 'skeletons, strays, elementals, harpies and imps', 'stay back and shoot'),
+         ('Hunters', 'spiders, endermen and anything that pounces, dives, blinks or burrows', 'come from the sides and from behind'),
+         ('Brutes', 'golems, bulky monsters and those that charge or shake the ground', 'slow and tough'),
+         ('Creepers', 'every creeper', 'walk in under escort'),
+         ('Leaders', 'monsters with the Rally move', 'blow a war horn and drive the others on, from local difficulty 30; tougher captains from 70'),
+         ('Menders', 'monsters with the Mend move', 'heal the others, from local difficulty 50')]
+
+
+def band_regulars():
+    """The two band mobs drawn for each land in art/mobs_n.py."""
+    names = re.findall(r"^@mob\('([^']+)'", (Path(__file__).parent / 'mobs_n.py').read_text(), re.M)
+    return {'sea_' + n.lower().replace(' ', '_').replace('-', '_') for n in names if n != 'Rave Crab'}
+
+
+def war_bands_page(site, creatures, by_key):
+    here = site.paths[('section', 'Encounter')]
+    regulars = band_regulars()
+    own = [e for e in creatures if e['place'] == 'Encounter']
+    md = ['# War bands\n',
+          'Now and then, at most every 10 minutes, a group of players meets a war band: the monsters of the land they stand in, in squads '
+          'from more than one side, with no warning. Any monster of a region can join its band, apart from animals, sea creatures and the '
+          'ambushers that hide (mimics, snappers and borers). Its body and moves decide what it does there.\n',
+          '| Role | Who | In the band |', '|---|---|---|', *[f'| {a} | {b} | {c} |' for a, b, c in ROLES], '',
+          '## Plans\n', 'Every band follows one of thirteen plans. The next band leaves out the kinds of monster you met last and the plan '
+          'of the last one when it can. A squad may also come from a running weather event, the season or a neighbouring land.\n',
+          *[f'- **{a}**: {b}.' for a, b in PLANS], '', '## Bands of each land\n',
+          'The leaders, menders and band regulars of each land. Every other monster of the region can join too.\n']
+    for pool in dict.fromkeys(e['pool'] for e in creatures if e['place'] == 'Region'):
+        land = [e for e in creatures if e['place'] == 'Region' and e['pool'] == pool]
+        moves = lambda e: {m[0] for m in e.get('moves') or []}
+        chosen = [e for e in land if moves(e) & {'rally', 'mend'}] + [e for e in land if e['id'] in regulars]
+        if not chosen:
+            continue
+        md += [f'### {pool}\n', site.grid(here, [('creature', e['id']) for e in chosen], by_key),
+               f"All {len(land)} monsters of the land: {site.link(here, ('pool', pool))}.\n"]
+    rave = [e for e in own if e['id'] == 'sea_rave_crab']
+    if rave:
+        md += ['## The rave crab\n', 'Now and then a rave crab turns up beside a crab with a few guests. Every crab near it stops fighting, '
+               'stands still and dances, and the players around hear its tune. When the rave crab dies the crabs fight again.\n',
+               site.grid(here, [('creature', e['id']) for e in rave], by_key)]
+    other = [e for e in own if e['id'] != 'sea_rave_crab']
+    if other:
+        md += ['## Other dimensions\n', 'In the Nether and the End there is no land to draw a band from, so these come instead.\n',
+               site.grid(here, [('creature', e['id']) for e in other], by_key)]
+    site.pages[here] = '\n'.join(md)
+
+
 def section_of(place):
     return next(s for s in SECTIONS if s[0] == place)
 
@@ -648,6 +709,8 @@ def index_pages(site, creatures, ships, things, by_key):
                 md.append(f"## {site.link(here, ('pool', pool)) if nested else pool.replace(' Fauna', '')}\n")
             md.append(site.grid(here, members, by_key))
         site.pages[here] = '\n'.join(md)
+        if place == 'Encounter':
+            war_bands_page(site, creatures, by_key)
         if nested:
             for pool in pools:
                 pool_here = site.paths[('pool', pool)]
