@@ -14,6 +14,7 @@ pages become the counts.
 
 Item facts come from the sibling repos' configs and language files: ucucraft-items (names, lore, food, recipes),
 ucucraft-weather (warmth, finds), ucucraft-farming (where crops grow) and this repo (which mobs drop what).
+{{path-trees}} in a page becomes every country path's trunk and branch grid, from ucucraft-countries' paths.yml.
 A missing repo only leaves its facts out.
 """
 import argparse
@@ -526,6 +527,41 @@ def war_bands_page(site, creatures, by_key):
     site.pages[here] = '\n'.join(md)
 
 
+def path_trees(repos):
+    """Markdown for every country path in ucucraft-countries' paths.yml: its trunk and a grid of its branches."""
+    res = repos / 'ucucraft-countries/src/main/resources'
+    data, eras = yml(res / 'paths.yml'), yml(res / 'eras.yml')
+    if not data.get('paths'):
+        return '*The path list is missing from this build of the wiki.*'
+    names = {e['id']: plain(e.get('display', e['id'])) for e in eras.get('eras', [])}
+    milestones = (data.get('settings') or {}).get('milestones') or []
+    words = lambda lines: ' '.join(plain(l) for l in lines or [])
+    out = []
+    for p in data['paths'].values():
+        out.append(f"## {plain(p['display'])}\n\n{words(p.get('description'))}\n")
+        trunk = [f"- **{names.get(era, era)}:** {words(t.get('description'))}" for era, t in (p.get('tiers') or {}).items()]
+        if trunk:
+            out.append('Every country on this path gets:\n\n' + '\n'.join(trunk) + '\n')
+        branches = p.get('branches') or {}
+        if branches:
+            out.append('| Branch | ' + ' | '.join(names.get(m, m) for m in milestones) + ' |')
+            out.append('|---' * (len(milestones) + 1) + '|')
+            for b in branches.values():
+                nodes = b.get('nodes') or {}
+                row = [f"**{cell(plain(b['display']))}**<br>{cell(words(b.get('description')))}"]
+                for m in milestones:
+                    n = nodes.get(m)
+                    name = plain(n['display']) if n else ''
+                    text = words(n.get('description')) if n else ''
+                    if text.startswith(name + ': '):
+                        text = text[len(name) + 2:]
+                        text = text[:1].upper() + text[1:]
+                    row.append(f"**{cell(name)}**<br>{cell(text)}" if n else '')
+                out.append('| ' + ' | '.join(row) + ' |')
+            out.append('')
+    return '\n'.join(out)
+
+
 def section_of(place):
     return next(s for s in SECTIONS if s[0] == place)
 
@@ -839,8 +875,13 @@ def main():
 
     # Counts in the hand-written pages, the menu and the build record.
     counts = dict(creatures=len(creatures), ships=len(ships), items=len(things))
+    trees = None
     for page in docs.rglob('*.md'):
         text = page.read_text()
+        if '{{path-trees}}' in text:
+            trees = trees or path_trees(repos)
+            text = text.replace('{{path-trees}}', trees)
+            page.write_text(text)
         if '{{' in text:
             for k, v in counts.items():
                 text = text.replace('{{' + k + '}}', str(v))
@@ -850,7 +891,7 @@ def main():
     if '  # models\n' not in config:
         raise SystemExit('zensical.toml needs a "  # models" line inside nav = [...] for the generated menu')
     (out / 'zensical.toml').write_text(config.replace('  # models\n', menu))
-    sources = {r: commit(repos / r) for r in ('ucucraft-mobs', 'ucucraft-items', 'ucucraft-weather', 'ucucraft-farming')}
+    sources = {r: commit(repos / r) for r in ('ucucraft-mobs', 'ucucraft-items', 'ucucraft-weather', 'ucucraft-farming', 'ucucraft-countries')}
     sources['ucucraft.github.io'] = commit(args.site)
     (docs / 'build.json').write_text(json.dumps(dict(sources=sources, counts=counts), indent=1) + '\n')
     print(f"wiki: {counts['creatures']} creatures, {counts['ships']} ships, {counts['items']} items, {len(site.pages)} pages -> {out}")
