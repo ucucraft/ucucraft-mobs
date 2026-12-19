@@ -8,6 +8,8 @@ Today the drops say little about where a mob lived or what it was. A regional va
 
 This design gives every kill three layers: what the mob is, how tough it is, and where it lived. It also adds the hats and coats the mobs wear as cosmetics.
 
+Artifacts, salvaged gear, country relics and the extra rewards for resource-poor regions are designed separately in [RELICS.md](RELICS.md). They use this design's role tiers.
+
 ## Decisions
 
 | Topic | Decision |
