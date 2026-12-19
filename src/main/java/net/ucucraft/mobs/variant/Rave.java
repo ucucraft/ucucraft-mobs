@@ -30,23 +30,30 @@ import org.bukkit.scheduler.BukkitTask;
 
 /**
  * The rave crab throws a party. Every crab near it stops fighting, stands still and dances, and the
- * players around hear a dance tune on note blocks. When the rave crab dies or wanders off, the crabs
+ * players around hear its note block song. When the rave crab dies or wanders off, the crabs
  * go back to normal. It turns up now and then beside a crab that has just spawned, with a few more
  * crabs of its own; {@code /mobs test rave_crab} calls one up.
  */
 final class Rave implements Listener {
     static final String SLUG = "rave_crab";
 
-    /** An original bouncy tune in G major, four bars at 150 beats a minute. */
-    static final Map<String, String> CRAB_SHUFFLE = Map.of(
-            "pling", "D5 . D5 B4 . G4 . B4 . D5 . E5 D5 . B4 . | B4 . B4 G4 . E4 . G4 . B4 . D5 B4 . G4 . "
-                    + "| E5 . E5 C5 . G4 . C5 . E5 . D5 C5 . G4 . | D5 . D5 A4 . F#4 . A4 . D5 E5 F#5 . E5 D5 .",
-            "bass", "G3 . G3 . . G3 . G3 G3 . G3 . . G3 . G3 | E4 . E4 . . E4 . E4 E4 . E4 . . E4 . E4 "
-                    + "| C4 . C4 . . C4 . C4 C4 . C4 . . C4 . C4 | D4 . D4 . . D4 . D4 D4 . D4 . . D4 . D4",
-            "basedrum", "x . . . x . . . x . . . x . . . ".repeat(4),
-            "snare", ". . . . x . . . . . . . x . . . ".repeat(4),
-            "cow_bell", ". . x . . . x . . . x . . . x . ".repeat(4));
-    private static final Tune TUNE = Tune.of(2, CRAB_SHUFFLE);
+    /**
+     * The note block layout the server's players asked for, row by row from the screenshot they sent:
+     * N is a note block at its default pitch (F#3, harp), - is a plain block. One step a 1-tick
+     * repeater apart (2 game ticks); the eight rows play one after another and loop.
+     */
+    static final List<String> ROWS = List.of(
+            "---N---N---N---N",
+            "NNN-N-N-NN-N-NN-",
+            "N---N---N---N---",
+            "N-N-N-NN-NN-N-NN",
+            "---N---N---N---N",
+            "NNN-N-N-NN-N-NN-",
+            "N---N---N---N---",
+            "N-N-N-NN-NN-N-NN");
+    static final Map<String, String> CRAB_ROWS = Map.of("harp",
+            String.join(" | ", ROWS.stream().map(row -> String.join(" ", row.chars().mapToObj(c -> c == 'N' ? "F#3" : ".").toList())).toList()));
+    private static final Tune TUNE = Tune.of(2, CRAB_ROWS);
 
     /** A party: its host and the crabs dancing with it. */
     private static final class Party {
