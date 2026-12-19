@@ -98,7 +98,7 @@ War bands replaced swarms. Only the unit tests have run them so far.
 - [ ] Bands in caves come from cave pools, and bands during events or seasons use those mobs
 
 
-### Drops, artifacts and relics in game
+### Drops, artifacts and relics in game · #13
 
 **Kind:** Needs testing · **Environment:** real client on the Sundered Sea world with Natural Resources, Countries and Items
 
