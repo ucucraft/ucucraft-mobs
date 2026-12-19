@@ -18,7 +18,7 @@ The model rides on the hidden mob. When the mob's scale jumps, the model sinks f
 
 ## To test
 
-### Rave crab, new band mobs and band variety in game
+### Rave crab, new band mobs and band variety in game · #12
 
 **Kind:** Needs testing · **Environment:** staging server with a real client and the new model pack
 
