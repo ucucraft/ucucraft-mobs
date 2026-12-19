@@ -111,7 +111,9 @@ scaling:
 # of the land's own mobs. Nobody is told it is coming. A band follows a plan
 # and comes in squads from different sides, out of sight: fighters, archers,
 # flankers, creepers and big brutes, drawn from the land underfoot, the cave
-# pools underground, a running event (event-share) or the season (season-share).
+# pools underground, a running event (event-share), the season (season-share)
+# or another land (abroad-share). Each player's last bands are remembered
+# (memory: how many kinds), so the next band brings other mobs and another plan.
 # Killing band mobs rolls the "swarm" reward table below.
 # ---------------------------------------------------------------------------
 events:
@@ -151,9 +153,19 @@ events:
       pack: 2         # fast hunters with a brute behind them
       siege: 2        # creepers under escort
       skirmish: 2     # a line of archers behind a screen
-    # Chance that a squad comes from a running event or the season instead of the land.
+      raid: 3         # three squads at once from three sides
+      waves: 2        # three waves from one side, 12 seconds apart
+      pincer: 2       # fighters in front, hunters from behind
+      stalkers: 2     # hunters one at a time from all around
+      snipers: 2      # archers far out on two sides, creepers walking in
+      horde: 2        # a crowd of fighters with hunters on its edges
+      juggernaut: 1   # the big ones in front
+      blitz: 1        # creepers from three sides
+    # Chance that a squad comes from a running event, the season or another land instead of this one.
     event-share: 0.5
     season-share: 0.2
+    abroad-share: 0.25
+    memory: 24
     distance: 24           # Blocks from the players where squads appear; farther squads add to it.
     cave-distance: 16
     min-player-distance: 12
@@ -161,6 +173,17 @@ events:
     mobs: [SwarmWraith]
     spawn-radius: 12.0
     reward-table: swarm
+
+# The rave crab: now and then (chance) a rave crab turns up beside a crab that has
+# just spawned, with a few guest crabs. Every crab within radius stops fighting and
+# dances, and players within hear-radius hear a note block dance tune (music slider).
+rave:
+  enabled: true
+  chance: 0.04
+  guests: {min: 2, max: 5}
+  radius: 16
+  hear-radius: 32
+  volume: 0.8
 
 # Seasons, from UCUCraft Weather's calendar. Without Weather nothing here happens.
 seasons:

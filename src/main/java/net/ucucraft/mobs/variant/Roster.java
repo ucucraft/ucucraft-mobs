@@ -151,6 +151,11 @@ final class Roster {
     }
 
     /** All the mobs of a pool, of every species. */
+    /** Every land pool that a map region names. */
+    List<String> lands() {
+        return regions.values().stream().distinct().sorted().toList();
+    }
+
     List<Variant> members(String pool) {
         return pool == null ? List.of() : members.getOrDefault(pool, List.of());
     }

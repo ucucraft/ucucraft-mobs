@@ -16,13 +16,18 @@ The model rides on the hidden mob. When the mob's scale jumps, the model sinks f
 
 - Let it run with players online (skip players near spawn), or say clearly in its output that it stopped and why.
 
-### `verifyContent` fails on `bloom_creeper`, so `sh gradlew build` fails · #10
-
-On main at d2f0311, `tools/test_content.py` fails `test_builds_and_fuses_show` with `AssertionError: False is not true : bloom_creeper`: the mob is not `plain` and has no entry in `fuses.FUSES`. `sh gradlew jar` still builds the plugin.
-
-- Give `bloom_creeper` a fuse in `fuses.FUSES`, or make its role `plain`.
-
 ## To test
+
+### Rave crab, new band mobs and band variety in game
+
+**Kind:** Needs testing · **Environment:** staging server with a real client and the new model pack
+
+Checked on a local server without a client: the rave crab and three guests stop and dance, turn on the beat, and wake up when the host dies.
+
+- `/mobs test rave_crab` near crabs: the crabs dance (the `dance` clip), nobody attacks you, and you hear the tune within 32 blocks, on the music slider.
+- Kill the rave crab: the music stops and the crabs fight again.
+- The 30 new band mobs and the rave crab show with the right models.
+- `/mobs swarm` a few times in a row: the server log names a different plan each time, and the mobs differ from the last band.
 
 ### Several players at once · #4
 

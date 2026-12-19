@@ -1,8 +1,12 @@
 # UCUCraft Mobs
 
-[Browse the 373 mobs](BESTIARY.md) · [Spawn rules and drops](REGIONAL_VARIANTS.md) · [Design a mob](MOB_DESIGN.md)
+[Browse the 420 mobs](BESTIARY.md) · [Spawn rules and drops](REGIONAL_VARIANTS.md) · [Design a mob](MOB_DESIGN.md)
 
 Targets Paper 26.4 build 61 and Java 25. BetterMob manages the native Minecraft mobs. UCUCraft puts a full animated BetterModel body over each one, hides the vanilla body, selects pools, applies combat traits, steers sea creatures, sends pirate ships, scales difficulty and sends war bands.
+
+**War bands.** Every 10 minutes each group of players may meet a band of the land's own mobs, with no message. A band follows one of thirteen plans (war band, ambush, pack, siege, skirmish, raid, waves, pincer, stalkers, snipers, horde, juggernaut, blitz) and comes in squads from different sides. A squad may come from a running event, the season or another land. The last kinds each player met (`memory`) and their last plan are left out when there is a choice, so the next band looks different. Every land has two band mobs of its own besides its leader and mender.
+
+**The rave crab.** Now and then (`rave.chance`) a Rave Crab turns up beside a crab that has just spawned, with a few guest crabs. Crabs within 16 blocks stop fighting, stand still and dance, and players nearby hear an original note block tune on the music slider. When the rave crab dies the crabs go back to normal.
 
 ## Visual design
 

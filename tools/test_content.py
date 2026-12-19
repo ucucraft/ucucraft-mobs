@@ -36,7 +36,7 @@ class IndexTest(unittest.TestCase):
 
     def test_coverage(self):
         mobs = list(roster())
-        self.assertEqual(389, len(mobs))
+        self.assertEqual(420, len(mobs))
         self.assertEqual({'fauna': 36, 'mount': 6, 'elemental': 9, 'sea': 14, 'salamander': 7, 'plain': 32, 'newt': 8, 'tortoise': 4, 'golem': 4, 'sporeling': 3, 'mimic': 4, 'snapper': 3, 'antlion': 3, 'borer': 1, 'wasp': 2, 'imp': 2, 'harpy': 1}, {r: sum(m.role == r for m in mobs) for r in {m.role for m in mobs} - {'-'}})
         self.assertEqual(set(SEA), {m.slug for m in mobs if m.role == 'sea'})
         self.assertEqual({'spring': 5, 'summer': 5, 'autumn': 5, 'winter': 5}, {s: sum(m.pool == s for m in mobs) for s in ('spring', 'summer', 'autumn', 'winter')})

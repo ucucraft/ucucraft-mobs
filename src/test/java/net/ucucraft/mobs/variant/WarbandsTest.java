@@ -74,4 +74,53 @@ class WarbandsTest {
             assertTrue(hard.stream().anyMatch(m -> m.delay() >= 25), "reinforcements at the highest difficulty");
         }
     }
+
+    @Test void theNextBandBringsOtherKinds() {
+        var land = roster.members("heartland").stream().filter(v -> Warbands.role(v) != null).toList();
+        var abroad = roster.members("westwood").stream().filter(v -> Warbands.role(v) != null).toList();
+        var sources = new Warbands.Sources(land, List.of(), List.of(), abroad, false);
+        var c = new MemoryConfiguration();
+        int remembered = 0, forgotten = 0;
+        for (boolean memory : new boolean[]{true, false}) {
+            var bands = new Warbands(null, null, null, new SplittableRandom(11));
+            for (int i = 0; i < 60; i++) {
+                var first = slugs(bands.muster(sources, 6, 20, c));
+                var second = slugs(bands.muster(sources, 6, 20, c, memory ? first : java.util.Set.of(), java.util.Set.of()));
+                second.retainAll(first);
+                if (memory) remembered += second.size(); else forgotten += second.size();
+            }
+        }
+        assertTrue(remembered * 2 < forgotten, "kinds met last time come back far less often: " + remembered + " vs " + forgotten);
+    }
+
+    private static java.util.Set<String> slugs(List<Warbands.Muster> band) {
+        return band.stream().flatMap(m -> m.members().stream()).map(m -> m.variant().slug()).collect(java.util.stream.Collectors.toSet());
+    }
+
+    @Test void everyPlanCanBeDrawnSomewhere() {
+        var bands = new Warbands(null, null, null, new SplittableRandom(3));
+        var all = new java.util.ArrayList<Roster.Variant>();
+        for (String land : LANDS) all.addAll(roster.members(land).stream().filter(v -> Warbands.role(v) != null).toList());
+        var sources = new Warbands.Sources(all, List.of(), List.of(), false);
+        var seen = java.util.EnumSet.noneOf(Warbands.Plan.class);
+        var c = new MemoryConfiguration();
+        for (int i = 0; i < 400 && seen.size() < Warbands.Plan.values().length; i++) {
+            bands.muster(sources, 10, 40, c, java.util.Set.of(), seen);
+            seen.add(bands.lastPlan());
+        }
+        assertEquals(java.util.EnumSet.allOf(Warbands.Plan.class), seen);
+        for (var plan : Warbands.Plan.values())
+            assertEquals(1, plan.squads.stream().mapToDouble(Warbands.Squad::share).sum(), .02, plan + " shares add up");
+    }
+
+    @Test void theRaveCrabStaysOutOfBands() {
+        var rave = roster.byId.get("sea_rave_crab");
+        assertNotNull(rave);
+        for (String land : LANDS) assertFalse(roster.members(land).contains(rave));
+        assertTrue(Rave.crab(rave) && Rave.crab(roster.byId.get("sea_terracotta_crab")) && !Rave.crab(roster.byId.get("sea_harvest_reeve")));
+    }
+
+    @Test void theRaveTuneIsFourEvenBars() {
+        Rave.CRAB_SHUFFLE.forEach((track, notes) -> assertEquals(4 * 16 * 2, Tune.of(2, java.util.Map.of(track, notes)).ticks(), track));
+    }
 }

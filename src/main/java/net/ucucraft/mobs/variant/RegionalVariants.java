@@ -48,6 +48,7 @@ public final class RegionalVariants implements Listener, Stage {
     private final Warbands warbands;
     private Stables stables;
     private Roster roster;
+    private final Rave rave;
 
     public RegionalVariants(JavaPlugin plugin, RandomGenerator random, MobTags tags, BetterMobAPI engine, SpawnGuard guard) {
         this.tags = tags;
@@ -62,6 +63,8 @@ public final class RegionalVariants implements Listener, Stage {
         moves = new Moves(plugin, random, bodies);
         seasons = new Seasons(plugin, random);
         warbands = new Warbands(plugin, this, seasons, random);
+        rave = new Rave(plugin, random, bodies, this::variant);
+        Bukkit.getPluginManager().registerEvents(rave, plugin);
         new SeasonAnimals(plugin, random, seasons);
         harness = new Harness(bodies, id -> roster.byId.get(id), this::variant, this::land, at -> underground(at, at.getBlock().getBiome().getKey().toString()));
         bodies.lamps(harness::lamps);
@@ -83,6 +86,7 @@ public final class RegionalVariants implements Listener, Stage {
         var yaml = YamlConfiguration.loadConfiguration(file);
         roster = new Roster(Objects.requireNonNull(plugin.getResource("roster.tsv")));
         fauna.reload(roster);
+        rave.use(this, roster);
         roster.biome("mushroom_fields", "mooshroom");
         // Without a configured pack the server must supply the models some other way, so show them to everyone.
         bodies.packRequired(packConfigured(plugin.getConfig().getString("model-pack.url", ""),
@@ -232,6 +236,7 @@ public final class RegionalVariants implements Listener, Stage {
         next.addPotionEffects(original.getActivePotionEffects());
         if (eclipse) next.getPersistentDataContainer().set(ECLIPSE, PersistentDataType.BYTE, (byte) 1);
         original.remove();
+        rave.maybe(next, v);
     }
 
     @EventHandler
@@ -257,6 +262,7 @@ public final class RegionalVariants implements Listener, Stage {
         if (v.fauna() && entity instanceof Animals animal) fauna.show(animal, v);
         moves.enlist(entity, v);
         if (v.sea()) voyages.adopt(entity, v, true);
+        if (Rave.SLUG.equals(v.slug())) rave.host(entity);
     }
 
     @EventHandler
@@ -274,12 +280,20 @@ public final class RegionalVariants implements Listener, Stage {
         if (v.fauna() && entity instanceof Animals animal) fauna.show(animal, v);
         moves.enlist(entity, v);
         if (v.sea()) voyages.adopt(entity, v, false);
+        // A crab saved mid-dance wakes up again; a rave crab starts its party again.
+        if (Rave.crab(v) && entity instanceof Mob mob && !mob.isAware()) mob.setAware(true);
+        if (Rave.SLUG.equals(v.slug())) rave.host(entity);
     }
 
     Moves moves() { return moves; }
     Roster roster() { return roster; }
     /** War bands drawn from these pools, for the encounter event. */
     public Warbands warbands() { return warbands; }
+
+    /** Spawn a themed mob outside the natural spawn, such as a rave crab and its guests. */
+    LivingEntity summon(Variant v, Location at) {
+        return installed(v) ? guard.spawn(engine, v.id(), at, MobTags.Origin.VARIANT) : null;
+    }
 
     /** Spawn one mob of a band. Bands are planned, so they ignore the cap on themed mobs. */
     LivingEntity raise(Variant v, Location at) {
@@ -299,6 +313,7 @@ public final class RegionalVariants implements Listener, Stage {
     public void voyages() { voyages.encounters(roster, this::installed); }
 
     public void stop() {
+        rave.stop();
         fauna.stop();
         voyages.stop();
         moves.stop();

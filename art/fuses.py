@@ -204,6 +204,29 @@ def _(f):
     f.flash('#c77ae6', 0, strength=.45)
 
 
+@fuse('bloom_creeper')
+def _(f):
+    # The spring flowers open wide and the blossom swells.
+    f.grow(('flower',), 1.8, (0, 26, 0))
+    f.grow(('blossom',), (1.2, 1.15, 1.45), 'mid')
+    f.flash('#f08aa4', 0, strength=.42)
+
+
+@fuse('melon_creeper', 'gourd_creeper')
+def _(f):
+    # Ripe to bursting: the rind swells, the stalk shakes loose.
+    f.puff(1.14, 1.06)
+    f.grow(('stalk', 'leaf', 'vine'), (1.4, 1.6, 1.4), (0, 26.4, 0))
+    f.flash('#ffd27a' if f.m.name.endswith('gourd_creeper') else '#ff7a6a', 0, strength=.45)
+
+
+@fuse('tinsel_creeper')
+def _(f):
+    f.grow(('light', 'bulb'), 1.8, 'mid')
+    f.puff(1.08, 1.02)
+    f.flash('#e6b53c', 12, strength=.55)
+
+
 @fuse('firefly_creeper')
 def _(f):
     # The swarm comes home and lights it from inside.
@@ -438,6 +461,31 @@ def _(f):
     f.grow(('crystal',), (1.75, 1.2, 1.8), bone='body')
     f.grow(('lining',), (1.2, 1.4, 1), 'mid')
     f.flash('#d9a0ff', 12, strength=.55)
+
+
+@fuse('shardspitter_creeper')
+def _(f):
+    f.grow(('crystal',), (1.4, 1.8, 1.4), (0, 26, 0), bone='hi_head')
+    f.grow(('crystal',), (1.6, 1.3, 1.6), bone='body')
+    f.flash('#fff2ca', 10, strength=.55)
+
+
+@fuse('kiln_bombardier')
+def _(f):
+    # The lid rattles, the bands strain and the fuse burns down to the spark.
+    f.puff(1.1, 1.04)
+    f.move('hi_head', lambda t: (.6 * shiver(t, 70), 0, .6 * shiver(t, 64)))
+    f.grow(('band',), (1.12, 1.4, 1.2), 'mid')
+    f.grow(('spark',), 2.6, 'mid')
+    f.flash('#ffb04a', 14, strength=.7)
+
+
+@fuse('mycelium_creeper')
+def _(f):
+    f.grow(('toadstool', 'stem'), (1.5, 1.4, 1.5), (0, 26, 0))
+    f.grow(('mycelium',), (1.15, 1.1, 1.4), 'mid')
+    f.puff(1.08, .96)
+    f.flash('#ffdf7c', 6, strength=.42)
 
 
 @fuse('prism_creeper')

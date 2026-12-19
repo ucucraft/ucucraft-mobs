@@ -59,6 +59,17 @@ def _crab(m, opt):
         tracks['leg_' + s + '1', 'rotation'] = ease([(0, ZERO), (.2, (0, 0, 14 * k)), (.36, (0, 10 * k, -4 * k)), (1, ZERO)])
         tracks['leg_' + s + '4', 'rotation'] = ease([(0, ZERO), (.2, (0, 0, -10 * k)), (.36, (0, 12 * k, 4 * k)), (1, ZERO)])
     m.anim('attack', .6, tracks, False); m.anims['attack']['step'] = .05
+    # A party: claws pumped overhead in turn, a bounce on every beat, the shell wiggling, legs shuffling.
+    shuffle = {('leg_' + s + n, 'rotation'): (lambda t, k=k, p=p: (0, k * 12 * cos(2 * t + p), k * 14 * max(0, sin(2 * t + p))))
+               for s, k in (('r', 1), ('l', -1)) for n, p in (('1', 0), ('2', 1.6), ('3', 3.1), ('4', 4.7))}
+    _loop(m, 'dance', .8, {**shuffle,
+                           ('claw_r', 'rotation'): lambda t: (40 + 32 * sin(t), -12 + 8 * cos(t), 0),
+                           ('claw_l', 'rotation'): lambda t: (40 - 32 * sin(t), 12 + 8 * cos(t), 0),
+                           ('pinch_r', 'rotation'): lambda t: (0, 24 * max(0, sin(2 * t)), 0),
+                           ('pinch_l', 'rotation'): lambda t: (0, -24 * max(0, -sin(2 * t)), 0),
+                           ('body', 'position'): lambda t: (1.4 * sin(t), 1.8 * abs(sin(t)), 0),
+                           ('body', 'rotation'): lambda t: (0, 12 * sin(t), 0),
+                           ('rear', 'rotation'): lambda t: (0, 0, 8 * sin(2 * t))})
     # Claws held wide in a threat while it stands its ground.
     m.anim('aggro', 1.2, {**{('claw_' + s, 'rotation'): (lambda t, k=k: (44 + 5 * sin(t), -16 * k, 0)) for s, k in (('r', 1), ('l', -1))}, **{('pinch_' + s, 'rotation'): (lambda t, k=k: (0, k * (16 + 16 * sin(2 * t)), 0)) for s, k in (('r', 1), ('l', -1))}})
     m.anim('hurt', .3, {('body', 'rotation'): ease([(0, ZERO), (.35, (8, 0, 6)), (1, ZERO)])}, False)
