@@ -184,6 +184,9 @@ rave:
   radius: 16
   hear-radius: 32
   volume: 0.8
+  # A Note Block Studio song (.nbs) in this plugin's folder, such as music/rave.nbs, played instead
+  # of the built-in tune, on a loop. Only vanilla instruments are heard. Apply with /mobs reload.
+  song: ""
 
 # Seasons, from UCUCraft Weather's calendar. Without Weather nothing here happens.
 seasons:

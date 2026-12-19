@@ -6,7 +6,7 @@ Targets Paper 26.4 build 61 and Java 25. BetterMob manages the native Minecraft 
 
 **War bands.** Every 10 minutes each group of players may meet a band of the land's own mobs, with no message. A band follows one of thirteen plans (war band, ambush, pack, siege, skirmish, raid, waves, pincer, stalkers, snipers, horde, juggernaut, blitz) and comes in squads from different sides. A squad may come from a running event, the season or another land. The last kinds each player met (`memory`) and their last plan are left out when there is a choice, so the next band looks different. Every land has two band mobs of its own besides its leader and mender.
 
-**The rave crab.** Now and then (`rave.chance`) a Rave Crab turns up beside a crab that has just spawned, with a few guest crabs. Crabs within 16 blocks stop fighting, stand still and dance, and players nearby hear an original note block tune on the music slider. When the rave crab dies the crabs go back to normal.
+**The rave crab.** Now and then (`rave.chance`) a Rave Crab turns up beside a crab that has just spawned, with a few guest crabs. Crabs within 16 blocks stop fighting, stand still and dance, and players nearby hear an original note block tune on the music slider. When the rave crab dies the crabs go back to normal. To play a song of your own, put a Note Block Studio file (`.nbs`) in `plugins/UcucraftMobs/`, set `rave.song` to its name (for example `music/rave.nbs`) and run `/mobs reload`. Only the 16 vanilla instruments are heard.
 
 ## Visual design
 

@@ -68,6 +68,8 @@ final class Rave implements Listener {
     private Roster roster;
     private RegionalVariants variants;
     private BukkitTask ticker;
+    /** The built-in tune, or the song file named in rave.song. */
+    private Tune tune = TUNE;
 
     Rave(JavaPlugin plugin, RandomGenerator random, Bodies bodies, Function<Entity, Variant> identify) {
         this.plugin = plugin;
@@ -80,6 +82,24 @@ final class Rave implements Listener {
         this.variants = variants;
         this.roster = roster;
         if (ticker == null) ticker = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 10, 10);
+        tune = song(config().getString("song", ""));
+    }
+
+    /** The Note Block Studio song in the plugin folder that rave.song names, or the built-in tune. */
+    private Tune song(String name) {
+        if (name == null || name.isBlank()) return TUNE;
+        java.nio.file.Path folder = plugin.getDataFolder().toPath().toAbsolutePath().normalize();
+        java.nio.file.Path file = folder.resolve(name).normalize();
+        try {
+            if (!file.startsWith(folder)) throw new java.io.IOException("outside the plugin folder");
+            Tune song = Tune.nbs(java.nio.file.Files.readAllBytes(file));
+            if (song.notes().isEmpty()) throw new java.io.IOException("no notes on vanilla instruments");
+            plugin.getLogger().info("The rave crab plays " + name + ": " + song.notes().size() + " notes, " + song.ticks() / 20 + " s.");
+            return song;
+        } catch (java.io.IOException | RuntimeException e) {
+            plugin.getLogger().warning("rave.song " + name + ": " + e.getMessage() + ". The rave crab plays its own tune.");
+            return TUNE;
+        }
     }
 
     private ConfigurationSection config() {
@@ -120,7 +140,7 @@ final class Rave implements Listener {
         parties.put(host.getUniqueId(), party);
         double hear = config().getDouble("hear-radius", 32);
         float volume = (float) config().getDouble("volume", 0.8);
-        party.music = TUNE.play(plugin, () -> host.isValid()
+        party.music = tune.play(plugin, () -> host.isValid()
                 ? new ArrayList<>(host.getLocation().getNearbyPlayers(hear)) : List.<Player>of(), 0, volume);
     }
 
