@@ -120,12 +120,17 @@ class WarbandsTest {
         assertTrue(Rave.crab(rave) && Rave.crab(roster.byId.get("sea_terracotta_crab")) && !Rave.crab(roster.byId.get("sea_harvest_reeve")));
     }
 
-    @Test void theRaveTuneIsEightRowsAtDefaultPitch() {
-        Rave.ROWS.forEach(row -> assertEquals(16, row.length(), row));
-        Tune tune = Tune.of(2, Rave.CRAB_ROWS);
-        assertEquals(8 * 16 * 2, tune.ticks());
-        assertEquals(Rave.ROWS.stream().mapToLong(r -> r.chars().filter(c -> c == 'N').count()).sum(), tune.notes().size());
-        tune.notes().forEach(n -> assertEquals(.5f, n.pitch(), 1e-4));
-        tune.notes().forEach(n -> assertEquals("minecraft:block.note_block.harp", n.sound()));
+    @Test void theRavePlaysTheSentSequence() {
+        Tune tune = Tune.of(2, Rave.CRAB_SEQUENCE);
+        assertEquals(20, tune.notes().size());
+        assertEquals(32 * 2, tune.ticks(), "the delays add up to 32 redstone ticks");
+        int step = 0;
+        for (int i = 0; i < Rave.SEQUENCE.length; i++) {
+            var note = tune.notes().get(i);
+            assertEquals(step, note.step());
+            assertEquals(Math.pow(2, (Rave.SEQUENCE[i][0] - 12) / 12.0), note.pitch(), 1e-4, "block " + (i + 1));
+            assertEquals("minecraft:block.note_block.harp", note.sound());
+            step += Rave.SEQUENCE[i][1];
+        }
     }
 }

@@ -38,22 +38,21 @@ final class Rave implements Listener {
     static final String SLUG = "rave_crab";
 
     /**
-     * The note block layout the server's players asked for, row by row from the screenshot they sent:
-     * N is a note block at its default pitch (F#3, harp), - is a plain block. One step a 1-tick
-     * repeater apart (2 game ticks); the eight rows play one after another and loop.
+     * The note block sequence the server's players sent: for each block, the right-clicks on the note
+     * block (0 is F#3) and the repeater delay after it in redstone ticks (1 = 2 game ticks). Harp,
+     * looping; 32 steps, 3.2 seconds a pass.
      */
-    static final List<String> ROWS = List.of(
-            "---N---N---N---N",
-            "NNN-N-N-NN-N-NN-",
-            "N---N---N---N---",
-            "N-N-N-NN-NN-N-NN",
-            "---N---N---N---N",
-            "NNN-N-N-NN-N-NN-",
-            "N---N---N---N---",
-            "N-N-N-NN-NN-N-NN");
-    static final Map<String, String> CRAB_ROWS = Map.of("harp",
-            String.join(" | ", ROWS.stream().map(row -> String.join(" ", row.chars().mapToObj(c -> c == 'N' ? "F#3" : ".").toList())).toList()));
-    private static final Tune TUNE = Tune.of(2, CRAB_ROWS);
+    static final int[][] SEQUENCE = {
+            {8, 2}, {16, 2}, {13, 2}, {13, 1},     // opening phrase
+            {8, 2}, {8, 1}, {15, 2}, {11, 2},      // drop
+            {11, 1}, {8, 2}, {8, 1}, {15, 2},      // turnaround
+            {11, 2}, {11, 1}, {6, 2}, {6, 2},      // climb
+            {10, 2}, {10, 1}, {11, 1}, {10, 1}};   // resolve
+    private static final String[] CLICKS = {"F#3", "G3", "G#3", "A3", "A#3", "B3", "C4", "C#4", "D4", "D#4", "E4", "F4",
+            "F#4", "G4", "G#4", "A4", "A#4", "B4", "C5", "C#5", "D5", "D#5", "E5", "F5", "F#5"};
+    static final Map<String, String> CRAB_SEQUENCE = Map.of("harp", java.util.Arrays.stream(SEQUENCE)
+            .map(b -> CLICKS[b[0]] + " .".repeat(b[1] - 1)).collect(java.util.stream.Collectors.joining(" ")));
+    private static final Tune TUNE = Tune.of(2, CRAB_SEQUENCE);
 
     /** A party: its host and the crabs dancing with it. */
     private static final class Party {
