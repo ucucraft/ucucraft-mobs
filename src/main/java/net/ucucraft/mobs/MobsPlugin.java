@@ -10,6 +10,8 @@ import net.ucucraft.mobs.companion.Stables;
 import net.ucucraft.mobs.config.ConfigManager;
 import net.ucucraft.mobs.difficulty.DifficultyService;
 import net.ucucraft.mobs.hook.CountriesHook;
+import net.ucucraft.mobs.drops.DropService;
+import net.ucucraft.mobs.drops.Perks;
 import eu.northsoft.bettermob.api.BetterMobAPI;
 import net.ucucraft.mobs.lang.LangManager;
 import net.ucucraft.mobs.metric.MetricService;
@@ -42,6 +44,7 @@ public final class MobsPlugin extends JavaPlugin {
     private SwarmService swarm;
     private Pirates pirates;
     private Stables stables;
+    private DropService drops;
 
     @Override
     public void onEnable() {
@@ -61,6 +64,12 @@ public final class MobsPlugin extends JavaPlugin {
         swarm = new SwarmService(this, new ClusterFinder(), engine, tags, guard, difficulty, random);
 
         variants = new RegionalVariants(this, random, tags, engine, guard);
+        drops = new DropService(this, random, countries, lang, id -> {
+            if (!getServer().getPluginManager().isPluginEnabled("UcucraftItems")) return null;
+            var items = getServer().getServicesManager().load(net.ucucraft.items.api.ItemsApi.class);
+            return items == null ? null : items.create(id, 1);
+        });
+        variants.drops(drops);
         swarm.warbands(variants.warbands());
         showcase = new MobShowcase(this, engine, guard, tags, variants);
         getServer().getPluginManager().registerEvents(showcase, this);
@@ -73,6 +82,8 @@ public final class MobsPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, variants::voyages, 400, 400);
 
         getServer().getPluginManager().registerEvents(variants, this);
+        getServer().getPluginManager().registerEvents(drops, this);
+        getServer().getPluginManager().registerEvents(new Perks(drops, lang, random, RegionalVariants::regionAt), this);
         getServer().getPluginManager().registerEvents(spawnScaling, this);
         getServer().getPluginManager().registerEvents(new IgnoreTargetListener(difficulty, tags), this);
         getServer().getPluginManager().registerEvents(new SwarmDeathListener(tags, rewards), this);
@@ -101,6 +112,7 @@ public final class MobsPlugin extends JavaPlugin {
         difficulty.reload(config.section("difficulty"));
         spawnScaling.reload(config.section("scaling"));
         variants.reload();
+        drops.reload();
         rewards.reload(config.section("rewards"));
         swarm.reload(config.section("events.swarm"));
     }

@@ -94,7 +94,7 @@ An artifact is a plain vanilla item of the craftable tier: a stone, copper, iron
 
 It has the same damage, speed and durability as the vanilla item underneath. Its worth is the look, the story and a free weapon of your era. It drops at 60–100% durability. Some artifacts are storied and carry one small perk, described below.
 
-The game's difficulty metric already ranks weapons by material, so a diamond artifact counts as a diamond sword. Bows, crossbows and shields have no material, so Items stores the tier on the item instead:
+The game's difficulty metric already ranks weapons by material, so a diamond artifact counts as a diamond sword. Bows and shields have no material, so Mobs stores the tier on the item instead:
 
 | Tier | Bow arrow damage | Bow durability | Shield durability |
 |---|---:|---:|---:|
@@ -103,24 +103,23 @@ The game's difficulty metric already ranks weapons by material, so a diamond art
 | Iron | ×1.05 | 550 | 480 |
 | Diamond | ×1.1 | 700 | 600 |
 
-Items applies the damage factor in `EntityShootBowEvent` and sets durability with the `max_damage` component.
+Mobs applies the damage factor in `EntityShootBowEvent` and sets durability with the `max_damage` component. No mob drops a shield artifact yet; the shield perk and durabilities are there for one.
 
 ### Which mobs drop one
 
-94 of the 394 models carry a weapon or tool. Lamps, torches, nets and tiny hook hands are left out because they are not weapons. That leaves 25 mobs with a distinctive weapon and 65 archers.
+94 of the 394 models carry a weapon or tool. Lamps, torches, nets and tiny hook hands are left out because they are not weapons. That leaves 22 mobs with a distinctive weapon and 77 archers.
 
 | Base | Mobs (piece in the model) |
 |---|---|
-| Sword | Floe Admiral (ice cutlass), Moray Corsair (gilt cutlass), Chainhook Boatswain (chain hook) |
+| Sword | Floe Admiral (ice cutlass), Moray Corsair (gilt cutlass) |
 | Axe | Pine Marauder, Fjord Reaver (axes); Basalt Mason, Rail Layer, Geode Smasher (mauls); Smith Zombie (hammer); Threshing Brute (flail); Sporecap Thug (club) |
 | Pickaxe | Ochre Prospector, Calcite Delver, Lost Miner, Frozen Miner, Sulfur Digger |
 | Shovel | Peat Cutter (slane) |
 | Hoe | Salt Harvester (rake) |
 | Spear | Rime Lantern (crook), Lost Caravaner (staff), Moonblind Nomad (cane), Newt Mystic (root staff), Sooty Gunner (linstock), Wreckmaw Shark (harpoon) |
-| Shield | Sunspot Observer |
-| Bow | Every archer whose skeleton body has its own `bowmat`, 65 in all, such as the Whitehart Ranger, Frostglass Archer, Rime Jarl and Mesa Standardbearer |
+| Bow | Every archer whose skeleton body has its own `bowmat`, 77 in all, such as the Sunspot Observer, the Whitehart Ranger, Frostglass Archer, Rime Jarl and Mesa Standardbearer |
 
-The archers' bows share one shape in different materials, so there is one bow per habitat. Each land, cave, event and season pool with archers gets one bow in its palette, 29 in all. Every archer in that pool drops it under the pool's name, such as *Glacier Bow* or *Blood Moon Bow*. The lore line still names the mob.
+The archers' bows share one shape in different materials, so there is one bow per habitat. Each land, cave, event and season pool with archers gets one bow in its palette, 32 in all. Every archer in that pool drops it under the pool's name, such as *Glacier Bow* or *Blood Moon Bow*. The lore line still names the mob.
 
 ### Odds
 
@@ -152,7 +151,9 @@ Perks are keyed by base, not by mob. All storied pickaxes do the same thing, so 
 
 ### Art
 
-A new `art/artifacts.py` sits next to the cosmetics export described in DROPS.md. It reads each listed mob's model and keeps the cubes under `arm_r` (or `arm_l` for the Moonblind Nomad's cane) whose names match the table: blade, hilt, guard, axe, maul, hammer, flail, club, pickaxe, shaft, rake, staff, crook, cane, linstock, fork, harpoon, hook, shield and the skeleton bow. It moves them into an item model with the handle at the hand point and writes them into the Items pack. Items gets one definition per artifact (`artifact_<slug>`) with a `base` of `sword`, `axe`, `bow` and so on. Items builds the actual stack for a given tier when Mobs asks for `artifact_<slug>` at `tier=iron`.
+`art/artifacts.py` reads each listed mob's model and keeps the weapon's cubes: those under `arm_r` (or `arm_l` for the Moonblind Nomad's cane, and the body for the Rime Lantern's crook and the harpoon stuck in the Wreckmaw Shark) whose names match blade, hilt, guard, axe, maul, hammer, flail, club, pick, shaft, rake, staff, crook, cane, linstock, harpoon or the skeleton bow. It turns the weapon so its far end points up and right as a vanilla tool does, draws it from the side into a 32 px sprite, and `art/items.py` writes it into the Items pack as `artifact_<slug>` (or `artifact_bow_<pool>`). Mobs builds the stack itself: the vanilla base of the killer's craftable tier with that `item_model`, a name, lore and the tier and perk in its persistent data. Bows show the same sprite while drawn.
+
+The eight country relics are 3D props in `art/relics.py`, with 16 px inventory sprites, registered like the mob drop materials.
 
 ## Salvaged gear
 
@@ -169,7 +170,7 @@ One armour piece (helmet, chestplate, leggings or boots, chosen evenly) of the c
 
 ### How they work
 
-A relic is an item with its own model. It does nothing in an inventory. The leader or an officer places it in the country's shrine from `/country` → Relics, and the whole country gets its perk. Taking it out returns the item. A shrine slot that was just emptied can't take a new relic for 24 hours, so relics can't be swapped back and forth for every situation.
+A relic is an item with its own model. It does nothing in an inventory. The leader, or a citizen who may take from the vault, places it in the country's shrine from `/country` → Shrine (or `/country relic place`), and the whole country gets its perk. Taking it out returns the item. A shrine slot that was just emptied can't take a new relic for 24 hours, so relics can't be swapped back and forth for every situation.
 
 | Country era | Shrine slots |
 |---|---:|
@@ -177,7 +178,7 @@ A relic is an item with its own model. It does nothing in an inventory. The lead
 | Iron to Letters | 2 |
 | Gunpowder and later | 3 |
 
-A shrine holds one relic of each kind at most. A relic works at full strength when the country's capital chunk lies in a poor or barren region, and at half strength anywhere else. Relics are tradeable, so a poor country can sell what it finds. The half strength keeps rich countries from buying up all the help that was meant for poor ones.
+A shrine holds one relic of each kind at most. A relic works at full strength when most of the country's claimed chunks lie in a poor or barren region, and at half strength anywhere else. Countries reads the regions from Natural Resources; without it every relic works at half strength. A disbanded country's relics go back to whoever disbands it. Relics are tradeable, so a poor country can sell what it finds. The half strength keeps rich countries from buying up all the help that was meant for poor ones.
 
 The perks reuse Countries' path effect types and scopes, so most of them need no new code. Two need a small hook in another plugin.
 
@@ -300,9 +301,11 @@ limits:
   daily: {gear: 3, artifacts: 2, old-relics: 1}
 ```
 
-Countries keeps the relic perks in a new `relics.yml` in the same shape as a path node, with `effects:` lists and the same types and scopes. `/country admin reload` applies it live.
+Countries keeps the relic perks in `relics.yml`, with a `full:` and a `half:` list of effects per relic in the same types and scopes as `paths.yml`, plus `temper` and `growth`. It also lists the shrine slots by era and the poor regions. `/country admin reload` applies it live. Relic war notice adds to the path's, where two path notices take the larger.
 
 ## Work by plugin
+
+All of it is built (December 2026). In detail:
 
 1. **Mobs**
    - the hardship lookup and the winter supply roll;
@@ -312,15 +315,12 @@ Countries keeps the relic perks in a new `relics.yml` in the same shape as a pat
    - reading the killer's country era, which the difficulty metric already does;
    - `art/artifacts.py`;
    - the field guide's drop section.
-2. **Items**
-   - `artifact_<slug>` definitions with a `base`, and a `create(id, tier)` call in `ItemsApi`;
-   - bow damage and bow and shield durability by tier;
-   - the eight storied perks, one listener per base, and the ore province table for the pickaxe;
-   - eight relic items and their models;
-   - the *Salvaged* lore line.
+   - the artifact stacks, bow damage and bow and shield durability by tier, the *Salvaged* lore line;
+   - the eight storied perks, one listener per base, with the ore province table for the pickaxe (`drops.yml` `prospect`).
+2. **Items**: the eight relic items, and the artifact and relic models in its pack.
 3. **Countries**
    - `relics.yml`;
-   - the Relics screen in the country menu, with shrine slots by era, a 24-hour refill wait and the capital-region check (a soft dependency on Natural Resources);
+   - the Relics screen in the country menu, with shrine slots by era, a 24-hour refill wait and the land-region check (read from Natural Resources' service, no build dependency);
    - relic effects that go through the same buff code as paths;
    - a `temper` and `growth` query in the Countries API for the two hooks below.
 4. **Weather**: shift the felt temperature toward mild by the country's `temper` inside its claims.

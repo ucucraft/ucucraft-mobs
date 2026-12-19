@@ -553,6 +553,8 @@ def export(root):
     sprites.export(write)   # the original items as flat pixel sprites: rose gold, hammer, lockpick, shimmer, ores
     import fish
     fish.export(write)      # the fishing plugin's fish, one 16x16 sprite per species
+    import artifacts
+    artifacts.export(write)  # mob weapon artifacts as tool sprites, docs/RELICS.md
     (Path(root) / 'files.txt').write_text('\n'.join(files) + '\n')
     return previews
 
@@ -565,6 +567,7 @@ def sheet(previews, path):
 def main():
     import farm  # noqa: F401  (registers the crops, seeds, produce and dishes)
     import materials  # noqa: F401  (registers the mob drop materials, docs/DROPS.md)
+    import relics  # noqa: F401  (registers the country relics, docs/RELICS.md)
     out = sys.argv[1]
     previews = export(out)
     if '--sheet' in sys.argv:

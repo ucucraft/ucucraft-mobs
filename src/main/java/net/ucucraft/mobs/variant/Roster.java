@@ -129,6 +129,12 @@ final class Roster {
         return own != null ? own : biomes.get(biome);
     }
 
+    /** The land pool of a map region, or null. */
+    String habitat(String region) { return region == null ? null : regions.get(region); }
+    boolean landPool(String pool) { return regions.containsValue(pool) || biomes.containsValue(pool); }
+    boolean cavePool(String pool) { return caves.containsValue(pool); }
+    boolean eventPool(String pool) { return events.contains(pool); }
+
     boolean animal(String type) { return fauna.contains(type); }
 
     List<Variant> fauna(String region, String biome, String type) {

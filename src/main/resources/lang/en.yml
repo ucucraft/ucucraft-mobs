@@ -74,3 +74,22 @@ event:
 mount:
   no-water: "It needs deep water near you"
   no-room: "There is no room for it here"
+
+drops:
+  artifact:
+    name: "<white><mob>'s <piece>"
+    bow: "<white><pool> Bow"
+    origin: "<gray>Taken from a <mob> in <place>"
+    storied: "<gold>Storied</gold> <dark_gray>·</dark_gray> <gray><perk>"
+  perk:
+    sword: "kills give a quarter more experience"
+    axe: "logs sometimes drop twice"
+    pickaxe: "right-click stone to name the richest ores here"
+    shovel: "sand, gravel, clay, mud and snow sometimes drop twice"
+    hoe: "ripe crops sometimes give one more"
+    spear: "what it hits glows for a moment"
+    bow: "sometimes keeps the arrow"
+    shield: "less knockback while blocking"
+  salvaged: "<gray>Salvaged"
+  prospect: "<gray>This ground is richest in <white><first></white> and <white><second></white>."
+  prospect-none: "<gray>Nothing here stands out."

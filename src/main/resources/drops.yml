@@ -1,0 +1,645 @@
+# Mob drops: docs/DROPS.md (species and place layers) and docs/RELICS.md (hardship, artifacts, salvaged gear,
+# country relics and old relics). Reloads with /mobs reload. Lowercase ids are UCUCraft Items ids, uppercase
+# names are vanilla materials. "ID 2-4" gives an amount. Season and weather items and Runesmith templates by
+# pool stay under item-drops in config.yml.
+#
+# Everything here needs a player kill of a natural or variant mob. Spawner, encounter and test mobs keep
+# their vanilla drops only. Every chance is multiplied by the difficulty factor (1 + score/100) and, where
+# noted, by the hardship band of the region where the mob dies. No chance goes above 1.
+enabled: true
+
+# Role tiers. A species below names its tier; a mob missing there gets one from its roster line.
+tiers:
+  common:   {common: 0.30, count: 1-1, trophy: 0.03, places: 1}
+  skilled:  {common: 0.40, count: 1-2, trophy: 0.05, places: 1}
+  champion: {common: 0.60, count: 1-2, trophy: 0.15, places: 2}
+  elite:    {common: 1.00, count: 1-3, trophy: 1.00, places: 3}
+# A trophy marked rare rolls at this share of the tier's trophy chance.
+rare-trophy: 0.25
+
+# Common drop for a mob without its own, by trait.
+traits: {bulky: LEATHER, swift: FEATHER, scout: ARROW, drain: SLIME_BALL, root: STICK, mark: GLOWSTONE_DUST,
+         slow: COBWEB, spore: BROWN_MUSHROOM, gust: WIND_CHARGE, frost: SNOWBALL, ember: CHARCOAL, dust: SAND,
+         hush: SCULK_VEIN, sturdy: IRON_NUGGET}
+
+# Species layer (DROPS.md appendix A). Sea life rolls only its trophy; SeaLife.java keeps its own catch.
+species:
+  harvest_warden: {tier: skilled, common: "WHEAT"}
+  apiary_lookout: {tier: common, common: "HONEYCOMB", trophy: "beeswax"}
+  scarecrow_drifter: {tier: skilled, common: "WHEAT"}
+  orchard_skitter: {tier: skilled, common: "APPLE"}
+  thistle_creeper: {tier: common, common: "ALLIUM"}
+  firefly_creeper: {tier: common, common: "GLOWSTONE_DUST"}
+  amber_wasp: {tier: skilled, common: "wasp_stinger", trophy: "HONEY_BOTTLE"}
+  hollow_oak: {tier: skilled, common: "OAK_SAPLING", trophy: "oak_gall"}
+  bracket_cap: {tier: common, common: "BROWN_MUSHROOM"}
+  leafblind_scout: {tier: common, common: "ARROW"}
+  mossback_weaver: {tier: skilled, common: "STRING"}
+  puffball_creeper: {tier: common, common: "BROWN_MUSHROOM"}
+  briar_regent: {tier: champion, common: "SWEET_BERRIES", trophy: "herald_sigil"}
+  moss_strider: {tier: skilled, common: "MOSS_BLOCK"}
+  puffcap_sporeling: {tier: skilled, common: "spore_sac", trophy: "BROWN_MUSHROOM"}
+  paperbark_walker: {tier: common, common: "PAPER"}
+  catkin_watcher: {tier: common, common: "BIRCH_SAPLING"}
+  whitehart_ranger: {tier: skilled, common: "LEATHER"}
+  birch_moth: {tier: common, common: "STRING"}
+  sapwell_creeper: {tier: common, common: "SUGAR", trophy: "birch_tar"}
+  charcoal_burner: {tier: skilled, common: "CHARCOAL", trophy: "birch_tar"}
+  cairn_keeper: {tier: common, common: "FLINT"}
+  lichen_surveyor: {tier: common, common: "GLOW_LICHEN"}
+  crag_leaper: {tier: skilled, common: "STRING"}
+  squall_creeper: {tier: common, common: "WIND_CHARGE"}
+  hailstone_creeper: {tier: common, common: "ICE"}
+  gale_herald: {tier: champion, common: "FEATHER", trophy: "herald_sigil"}
+  gale_sprite: {tier: champion, common: "WIND_CHARGE", trophy: "gale_essence"}
+  boulder_golem: {tier: elite, common: "golem_core", trophy: "RAW_IRON 2-4"}
+  cliff_harpy: {tier: champion, common: "harpy_plume", trophy: "gale_feather"}
+  peat_cutter: {tier: skilled, common: "peat_brick"}
+  rootblind_archer: {tier: skilled, common: "HANGING_ROOTS"}
+  siltmask_diver: {tier: common, common: "CLAY_BALL"}
+  lily_pad_lurker: {tier: skilled, common: "LILY_PAD"}
+  leech_creeper: {tier: common, common: "SLIME_BALL"}
+  fen_lamplighter: {tier: common, common: "GLOWSTONE_DUST"}
+  marsh_newt: {tier: skilled, common: "newt_hide", trophy: "SLIME_BALL"}
+  rime_lantern: {tier: common, common: "GLOWSTONE_DUST"}
+  snowbound_porter: {tier: skilled, common: "LEATHER"}
+  frostglass_archer: {tier: skilled, common: "ARROW", trophy: "rime_crystal"}
+  blue_ice_scuttler: {tier: skilled, common: "PACKED_ICE"}
+  hoarfrost_creeper: {tier: common, common: "SNOWBALL"}
+  whiteout_watcher: {tier: common, common: "SNOWBALL"}
+  rime_sprite: {tier: champion, common: "SNOWBALL", trophy: "frost_essence"}
+  frost_strider: {tier: skilled, common: "PACKED_ICE", trophy: "rime_crystal"}
+  frostshell_tortoise: {tier: skilled, common: "TURTLE_SCUTE", trophy: "rime_crystal"}
+  pinecone_sentry: {tier: common, common: "SPRUCE_SAPLING"}
+  pitchwood_trapper: {tier: skilled, common: "pine_pitch"}
+  needleglen_tick: {tier: skilled, common: "STRING"}
+  pitch_creeper: {tier: common, common: "pine_pitch"}
+  elkhide_walker: {tier: skilled, common: "LEATHER"}
+  snowshoe_hunter: {tier: common, common: "RABBIT_HIDE"}
+  ice_keel_diver: {tier: skilled, common: "PACKED_ICE"}
+  barnacled_pilot: {tier: common, common: "NAUTILUS_SHELL"}
+  tuskfin: {tier: skilled, common: "BONE", trophy: "tusk_ivory"}
+  floe_admiral: {tier: champion, common: "PRISMARINE_SHARD", trophy: "herald_sigil"}
+  anchor_bearer: {tier: skilled, common: "IRON_CHAIN"}
+  deepwater_flare: {tier: common, common: "GLOW_INK_SAC"}
+  dune_scribe: {tier: common, common: "PAPER"}
+  kiln_keeper: {tier: skilled, common: "BRICK"}
+  cactus_sentinel: {tier: skilled, common: "CACTUS"}
+  sandglass_scarab: {tier: skilled, common: "SAND", trophy: "fulgurite"}
+  sandveil_creeper: {tier: common, common: "SAND"}
+  salt_mummy: {tier: skilled, common: "PAPER"}
+  dune_zephyr: {tier: champion, common: "SAND", trophy: "gale_essence"}
+  dune_strider: {tier: skilled, common: "SAND"}
+  pitjaw_antlion: {tier: skilled, common: "antlion_mandible", trophy: "SANDSTONE"}
+  ochre_prospector: {tier: skilled, common: "ochre"}
+  mesa_cartographer: {tier: common, common: "PAPER", trophy: "MAP"}
+  cinder_creeper: {tier: common, common: "CHARCOAL"}
+  terracotta_crab: {tier: skilled, common: "TERRACOTTA"}
+  copper_assayer: {tier: common, common: "RAW_COPPER"}
+  bullhide_drifter: {tier: skilled, common: "LEATHER"}
+  canopy_runner: {tier: skilled, common: "FEATHER"}
+  bamboo_surveyor: {tier: common, common: "BAMBOO"}
+  melon_thief: {tier: skilled, common: "MELON_SLICE"}
+  orchid_creeper: {tier: common, common: "BLUE_ORCHID"}
+  silkfruit_weaver: {tier: skilled, common: "STRING", trophy: "silk_cocoon"}
+  parrot_mask: {tier: common, common: "FEATHER"}
+  petal_zephyr: {tier: champion, common: "PINK_PETALS", trophy: "bloom_essence"}
+  orchid_strider: {tier: skilled, common: "BLUE_ORCHID"}
+  mossback_tortoise: {tier: skilled, common: "TURTLE_SCUTE", trophy: "MOSS_BLOCK"}
+  snapjaw_vine: {tier: skilled, common: "vine_fang", trophy: "VINE"}
+  orchid_hornet: {tier: skilled, common: "wasp_stinger", trophy: "silk_cocoon"}
+  bilge_keeper: {tier: common, common: "GOLD_NUGGET"}
+  ballast_diver: {tier: skilled, common: "IRON_NUGGET"}
+  reef_breaker: {tier: skilled, common: "PRISMARINE_SHARD"}
+  bell_diver: {tier: skilled, common: "COPPER_INGOT", trophy: "brass_fitting"}
+  kelp_entangler: {tier: skilled, common: "KELP"}
+  moray_corsair: {tier: skilled, common: "GOLD_NUGGET", trophy: "brass_fitting"}
+  cask_hermit: {tier: skilled, common: "GLASS_BOTTLE"}
+  salt_strider: {tier: skilled, common: "PRISMARINE_CRYSTALS"}
+  sunken_coffer: {tier: elite, common: "GOLD_INGOT", trophy: "brass_fitting"}
+  ashen_ranger: {tier: common, common: "ARROW"}
+  resin_gatherer: {tier: skilled, common: "RESIN_CLUMP"}
+  ghost_moth: {tier: common, common: "STRING"}
+  hushwood_creeper: {tier: common, common: "PALE_OAK_SAPLING"}
+  wax_mourner: {tier: skilled, common: "CANDLE"}
+  knotted_archer: {tier: common, common: "STICK"}
+  pale_strider: {tier: skilled, common: "RESIN_CLUMP"}
+  geode_listener: {tier: common, common: "AMETHYST_SHARD"}
+  calcite_delver: {tier: skilled, common: "CALCITE"}
+  glowmite: {tier: skilled, common: "GLOWSTONE_DUST"}
+  shard_creeper: {tier: common, common: "AMETHYST_SHARD"}
+  basalt_mason: {tier: skilled, common: "BASALT"}
+  echo_singer: {tier: skilled, common: "AMETHYST_SHARD"}
+  geode_strider: {tier: skilled, common: "AMETHYST_SHARD", trophy: "geode_core"}
+  geode_tortoise: {tier: skilled, common: "TURTLE_SCUTE", trophy: "AMETHYST_SHARD 2-4"}
+  crystal_golem: {tier: elite, common: "golem_core", trophy: "geode_core"}
+  spotted_puffcap: {tier: common, common: "RED_MUSHROOM"}
+  mycelium_grazer: {tier: common, common: "BROWN_MUSHROOM"}
+  lost_miner: {tier: skilled, common: "COAL"}
+  rubble_sleeper: {tier: skilled, common: "GRAVEL"}
+  coal_hauler: {tier: common, common: "COAL"}
+  mushroom_forager: {tier: skilled, common: "BROWN_MUSHROOM"}
+  rail_layer: {tier: skilled, common: "RAIL"}
+  fossil_archer: {tier: skilled, common: "BONE"}
+  tunnel_torchbearer: {tier: common, common: "TORCH"}
+  buried_sentinel: {tier: skilled, common: "IRON_NUGGET"}
+  ore_picker: {tier: common, common: "RAW_IRON"}
+  blind_weaver: {tier: skilled, common: "STRING"}
+  oreback_spider: {tier: common, common: "RAW_COPPER"}
+  tunnel_huntsman: {tier: skilled, common: "STRING"}
+  coal_seam_creeper: {tier: common, common: "COAL"}
+  gravel_creeper: {tier: common, common: "FLINT"}
+  blasting_creeper: {tier: skilled, common: "GUNPOWDER", trophy: "saltpeter"}
+  gilded_creeper: {tier: common, common: "GOLD_NUGGET"}
+  cave_salamander: {tier: skilled, common: "salamander_skin", trophy: "GLOW_INK_SAC"}
+  ember_salamander: {tier: skilled, common: "salamander_skin", trophy: "flame_essence"}
+  blind_olm: {tier: skilled, common: "salamander_skin", trophy: "cave_pearl"}
+  stone_pillbug: {tier: skilled, common: "FLINT"}
+  lamplight_strider: {tier: skilled, common: "GLOWSTONE_DUST"}
+  newt_stalker: {tier: skilled, common: "newt_hide", trophy: "INK_SAC"}
+  newt_spearfisher: {tier: skilled, common: "newt_hide", trophy: "COD"}
+  newt_mystic: {tier: skilled, common: "newt_hide", trophy: "cave_pearl"}
+  boulderback_tortoise: {tier: skilled, common: "TURTLE_SCUTE", trophy: "COBBLESTONE"}
+  cave_golem: {tier: elite, common: "golem_core", trophy: "RAW_GOLD 1-3"}
+  redcap_sporeling: {tier: skilled, common: "spore_sac", trophy: "RED_MUSHROOM"}
+  hungry_chest: {tier: elite, common: "GOLD_INGOT", trophy: "GOLD_INGOT 2-4"}
+  stalagmite_walker: {tier: skilled, common: "POINTED_DRIPSTONE"}
+  dripstone_archer: {tier: skilled, common: "POINTED_DRIPSTONE"}
+  stalactite_spider: {tier: skilled, common: "POINTED_DRIPSTONE"}
+  dripstone_creeper: {tier: common, common: "POINTED_DRIPSTONE", trophy: "cave_pearl"}
+  glowberry_gatherer: {tier: skilled, common: "GLOW_BERRIES"}
+  azalea_archer: {tier: common, common: "AZALEA"}
+  sporebloom_creeper: {tier: common, common: "SPORE_BLOSSOM"}
+  moss_salamander: {tier: skilled, common: "salamander_skin", trophy: "lumen_spores"}
+  mossgill_newt: {tier: skilled, common: "newt_hide", trophy: "MOSS_BLOCK"}
+  glowmaw_lily: {tier: skilled, common: "vine_fang", trophy: "lumen_spores"}
+  frozen_miner: {tier: skilled, common: "COAL"}
+  icicle_archer: {tier: skilled, common: "ARROW"}
+  icefall_creeper: {tier: common, common: "PACKED_ICE"}
+  frost_salamander: {tier: skilled, common: "salamander_skin", trophy: "frost_essence"}
+  rimegill_newt: {tier: skilled, common: "newt_hide", trophy: "rime_crystal"}
+  frozen_strongbox: {tier: elite, common: "GOLD_INGOT", trophy: "rime_crystal"}
+  sulfur_digger: {tier: skilled, common: "sulfur"}
+  brimstone_creeper: {tier: common, common: "sulfur"}
+  vent_spider: {tier: skilled, common: "STRING"}
+  brine_salamander: {tier: skilled, common: "salamander_skin", trophy: "sulfur"}
+  brinegill_newt: {tier: skilled, common: "newt_hide", trophy: "sulfur"}
+  sculk_host: {tier: skilled, common: "SCULK_VEIN", trophy: "sculk_ichor"}
+  warden_cultist: {tier: skilled, common: "SCULK_VEIN", trophy: "sculk_ichor"}
+  shrieker_creeper: {tier: common, common: "SCULK_VEIN"}
+  deepslate_crawler: {tier: common, common: "COBBLED_DEEPSLATE"}
+  abyss_salamander: {tier: skilled, common: "salamander_skin", trophy: "sculk_ichor"}
+  sculk_strider: {tier: skilled, common: "SCULK_VEIN", trophy: "sculk_ichor"}
+  gloomgill_newt: {tier: skilled, common: "newt_hide", trophy: "ECHO_SHARD", rare: true}
+  glowcap_sporeling: {tier: skilled, common: "spore_sac", trophy: "GLOW_LICHEN"}
+  glasswind_courier: {tier: skilled, common: "GLASS_PANE", trophy: "fulgurite"}
+  buried_vizier: {tier: champion, common: "GOLD_NUGGET", trophy: "herald_sigil"}
+  thirstbound: {tier: skilled, common: "PAPER"}
+  mirage_walker: {tier: common, common: "SAND"}
+  dune_horncaller: {tier: champion, common: "BONE", trophy: "herald_sigil"}
+  amber_signal: {tier: champion, common: "GLOWSTONE_DUST", trophy: "herald_sigil"}
+  saltpan_tracker: {tier: common, common: "ARROW"}
+  sailback_scarab: {tier: skilled, common: "SAND"}
+  shale_crawler: {tier: skilled, common: "FLINT"}
+  sand_skimmer: {tier: skilled, common: "SAND"}
+  lost_caravaner: {tier: skilled, common: "GOLD_NUGGET"}
+  sirocco_pilgrim: {tier: common, common: "SAND"}
+  bellows_creeper: {tier: common, common: "WIND_CHARGE"}
+  hourglass_creeper: {tier: common, common: "SAND", trophy: "fulgurite"}
+  quicksand_creeper: {tier: common, common: "SAND"}
+  sun_kiln_creeper: {tier: common, common: "BRICK"}
+  simoom: {tier: champion, common: "SAND", trophy: "gale_essence"}
+  glass_antlion: {tier: skilled, common: "antlion_mandible", trophy: "fulgurite"}
+  dune_borer: {tier: champion, common: "borer_plate", trophy: "SANDSTONE"}
+  corona_witness: {tier: skilled, common: "GLOWSTONE_DUST"}
+  umbra_pilgrim: {tier: skilled, common: "INK_SAC"}
+  black_sun_regent: {tier: champion, common: "GOLD_NUGGET", trophy: "herald_sigil"}
+  zenith_archer: {tier: skilled, common: "ARROW"}
+  sunspot_observer: {tier: common, common: "SPYGLASS"}
+  dusk_harrier: {tier: common, common: "PHANTOM_MEMBRANE"}
+  cold_ray: {tier: common, common: "PACKED_ICE"}
+  last_light: {tier: common, common: "GLOWSTONE_DUST"}
+  shadow_sundial: {tier: skilled, common: "CLOCK"}
+  orbit_weaver: {tier: skilled, common: "STRING"}
+  velvet_occultor: {tier: common, common: "STRING"}
+  totality_creeper: {tier: common, common: "INK_SAC"}
+  solar_wind_creeper: {tier: common, common: "WIND_CHARGE"}
+  diamond_ring_creeper: {tier: common, common: "GLOWSTONE_DUST"}
+  flare_creeper: {tier: common, common: "GLOWSTONE_DUST"}
+  eclipse_strider: {tier: skilled, common: "INK_SAC"}
+  umbral_imp: {tier: champion, common: "FIRE_CHARGE", trophy: "imp_horn"}
+  red_hart: {tier: skilled, common: "LEATHER"}
+  crimson_courier: {tier: skilled, common: "REDSTONE"}
+  marrow_stitcher: {tier: skilled, common: "BONE"}
+  scarlet_herald: {tier: champion, common: "REDSTONE", trophy: "herald_sigil"}
+  sanguine_piper: {tier: common, common: "BONE"}
+  rust_moon_ranger: {tier: skilled, common: "ARROW"}
+  garnet_widow: {tier: common, common: "STRING"}
+  red_rot: {tier: skilled, common: "RED_MUSHROOM"}
+  crimson_angler: {tier: skilled, common: "GLOW_INK_SAC"}
+  moonblind_nomad: {tier: skilled, common: "REDSTONE"}
+  vein_runner: {tier: skilled, common: "SPIDER_EYE"}
+  shroud_weaver: {tier: skilled, common: "STRING"}
+  leechheart_creeper: {tier: common, common: "SLIME_BALL"}
+  red_moon_creeper: {tier: common, common: "REDSTONE"}
+  nightfall_creeper: {tier: common, common: "INK_SAC"}
+  thornheart_creeper: {tier: common, common: "SWEET_BERRIES"}
+  crimson_strider: {tier: skilled, common: "REDSTONE"}
+  grave_coffer: {tier: elite, common: "GOLD_INGOT", trophy: "blood_garnet"}
+  bloodthorn: {tier: skilled, common: "vine_fang", trophy: "blood_garnet"}
+  lava_crust: {tier: skilled, common: "MAGMA_BLOCK"}
+  obsidian_caller: {tier: skilled, common: "OBSIDIAN"}
+  magma_vent_creeper: {tier: common, common: "MAGMA_BLOCK"}
+  cinder_wraith: {tier: champion, common: "CHARCOAL", trophy: "flame_essence"}
+  ember_strider: {tier: skilled, common: "CHARCOAL"}
+  magma_golem: {tier: elite, common: "golem_core", trophy: "MAGMA_CREAM 2-3"}
+  cinder_imp: {tier: champion, common: "FIRE_CHARGE", trophy: "flame_essence"}
+  riptide_herald: {tier: champion, common: "PRISMARINE_SHARD", trophy: "herald_sigil"}
+  foam_crab: {tier: skilled, common: "PRISMARINE_SHARD"}
+  undertow_creeper: {tier: common, common: "KELP"}
+  spindrift: {tier: champion, common: "PRISMARINE_SHARD", trophy: "tide_essence"}
+  salt_harvester: {tier: skilled, common: "sun_salt"}
+  fever_bearer: {tier: skilled, common: "CHARCOAL"}
+  drought_creeper: {tier: common, common: "DEAD_BUSH"}
+  mirage_flame: {tier: champion, common: "CHARCOAL", trophy: "flame_essence"}
+  ice_needle: {tier: skilled, common: "ARROW", trophy: "rime_crystal"}
+  drifting_snow: {tier: skilled, common: "SNOW_BLOCK"}
+  black_ice_creeper: {tier: common, common: "BLUE_ICE"}
+  ribbon_dancer: {tier: skilled, common: "GLOWSTONE_DUST"}
+  polar_surveyor: {tier: common, common: "COMPASS"}
+  prism_creeper: {tier: common, common: "PRISMARINE_CRYSTALS"}
+  aurora_veil: {tier: champion, common: "GLOWSTONE_DUST", trophy: "aurora_shard"}
+  comet_tail: {tier: skilled, common: "STRING"}
+  falling_star: {tier: skilled, common: "GLOWSTONE_DUST"}
+  crater_creeper: {tier: common, common: "FLINT"}
+  fault_walker: {tier: skilled, common: "COBBLED_DEEPSLATE"}
+  rubble_hauler: {tier: common, common: "GRAVEL"}
+  aftershock_creeper: {tier: common, common: "TUFF"}
+  faultline_antlion: {tier: skilled, common: "antlion_mandible", trophy: "fault_crystal"}
+  blossom_gardener: {tier: skilled, common: "PINK_PETALS"}
+  petal_archer: {tier: skilled, common: "ARROW"}
+  bloom_creeper: {tier: common, common: "POPPY"}
+  dew_weaver: {tier: skilled, common: "STRING"}
+  rainpool_wader: {tier: common, common: "CLAY_BALL"}
+  sunburnt_beachcomber: {tier: skilled, common: "SAND"}
+  sunbleached_archer: {tier: skilled, common: "ARROW"}
+  melon_creeper: {tier: common, common: "MELON_SLICE"}
+  firefly_weaver: {tier: skilled, common: "GLOWSTONE_DUST"}
+  heatstroke_wanderer: {tier: common, common: "SAND"}
+  leafpile_shambler: {tier: skilled, common: "OAK_LEAVES"}
+  jack_lantern_archer: {tier: skilled, common: "PUMPKIN_SEEDS"}
+  gourd_creeper: {tier: common, common: "PUMPKIN"}
+  leaf_litter_spider: {tier: skilled, common: "STRING"}
+  chanterelle_picker: {tier: common, common: "BROWN_MUSHROOM"}
+  snowman_shambler: {tier: skilled, common: "SNOWBALL"}
+  frostbitten_caroler: {tier: common, common: "SNOWBALL"}
+  tinsel_creeper: {tier: common, common: "GLOWSTONE_DUST"}
+  frost_lace_spider: {tier: skilled, common: "STRING"}
+  yule_sentinel: {tier: skilled, common: "ARROW"}
+  harbor_gull: {tier: common, common: "FEATHER"}
+  moon_jelly: {tier: common, common: "SLIME_BALL"}
+  wreckmaw_shark: {tier: skilled, common: "PRISMARINE_SHARD", trophy: "shark_tooth"}
+  sunscale_flyingfish: {tier: common, common: "COD"}
+  sailwing_manta: {tier: common, common: "PRISMARINE_SHARD"}
+  stormcap_jelly: {tier: common, common: "SLIME_BALL", trophy: "GLOW_INK_SAC"}
+  isleback_turtle: {tier: common, common: "SEAGRASS", trophy: "TURTLE_SCUTE"}
+  frostfin_shark: {tier: skilled, common: "PRISMARINE_SHARD", trophy: "shark_tooth"}
+  floeback_whale: {tier: common, common: "KELP", trophy: "ambergris"}
+  lantern_whale: {tier: common, common: "KELP", trophy: "ambergris"}
+  gulper_angler: {tier: skilled, common: "GLOW_INK_SAC", trophy: "glow_lure"}
+  squall_petrel: {tier: skilled, common: "FEATHER", trophy: "gale_feather"}
+  tidecoil_serpent: {tier: elite, common: "PRISMARINE_CRYSTALS", trophy: "serpent_scale"}
+  deckhand: {tier: common, common: "GOLD_NUGGET"}
+  powder_monkey: {tier: skilled, common: "GUNPOWDER"}
+  crowsnest_marksman: {tier: skilled, common: "ARROW", trophy: "SPYGLASS"}
+  sooty_gunner: {tier: skilled, common: "GUNPOWDER"}
+  chainhook_boatswain: {tier: champion, common: "IRON_CHAIN", trophy: "brass_fitting"}
+  captain_blacktide: {tier: elite, common: "GOLD_INGOT 2-4", trophy: "sea_chart"}
+  keelhauled: {tier: common, common: "IRON_CHAIN"}
+  bilge_rat: {tier: common, common: "GOLD_NUGGET"}
+  broadside_hermit: {tier: common, common: "GUNPOWDER"}
+  plunder_macaw: {tier: common, common: "GOLD_NUGGET", trophy: "message_bottle"}
+  skeletalminion: {tier: common, common: "BONE"}
+  infernalarcher: {tier: champion, common: "ARROW", trophy: "flame_essence"}
+  voidstalker: {tier: champion, common: "ENDER_PEARL"}
+  swarmwraith: {tier: common, common: "PHANTOM_MEMBRANE"}
+
+# Place layer. A roll walks the ladder and stops at the first hit. Land variants use their habitat, cave
+# mobs the cave biome where they die ("cave:any" outside a named one, "cave:deep" below Y -32 and in the
+# deep dark), event mobs their event. Season, sea, pirate, swarm and encounter mobs make no place roll.
+places:
+  heartland:
+    - {chance: 0.008, scroll: blacksmith}
+    - {chance: 0.035, template: spire}
+    - {chance: 0.08,  item: beeswax}
+    - {chance: 0.12,  item: LAPIS_LAZULI, amount: 1-3}
+  westwood:
+    - {chance: 0.008, scroll: hunter}
+    - {chance: 0.035, template: wild}
+    - {chance: 0.08,  item: oak_gall}
+    - {chance: 0.12,  item: GOLD_NUGGET, amount: 1-3}
+  silverbirch:
+    - {chance: 0.008, scroll: runesmith}
+    - {chance: 0.035, template: sentry}
+    - {chance: 0.08,  item: birch_tar}
+    - {chance: 0.12,  item: LAPIS_LAZULI, amount: 1-3}
+  stormcrown:
+    - {chance: 0.008, scroll: warrior}
+    - {chance: 0.035, template: dune}
+    - {chance: 0.08,  item: gale_feather}
+    - {chance: 0.12,  item: AMETHYST_SHARD, amount: 1-3}
+  blackmere:
+    - {chance: 0.008, scroll: thief}
+    - {chance: 0.035, template: vex}
+    - {chance: 0.08,  item: peat_brick}
+    - {chance: 0.12,  item: LAPIS_LAZULI, amount: 1-3}
+  glacier:
+    - {chance: 0.008, scroll: blacksmith}
+    - {chance: 0.035, template: rime}
+    - {chance: 0.08,  item: rime_crystal}
+    - {chance: 0.12,  item: RAW_COPPER, amount: 1-3}
+  snowpine:
+    - {chance: 0.008, scroll: hunter}
+    - {chance: 0.035, template: bolt}
+    - {chance: 0.08,  item: pine_pitch}
+    - {chance: 0.12,  item: LAPIS_LAZULI, amount: 1-3}
+  shiverfjord:
+    - {chance: 0.008, scroll: hunter}
+    - {chance: 0.035, template: coast}
+    - {chance: 0.08,  item: tusk_ivory}
+    - {chance: 0.12,  item: LAPIS_LAZULI, amount: 1-3}
+  dunesea:
+    - {chance: 0.008, scroll: blacksmith}
+    - {chance: 0.035, template: snout}
+    - {chance: 0.08,  item: fulgurite}
+    - {chance: 0.12,  item: RAW_IRON, amount: 1-3}
+  aurum:
+    - {chance: 0.008, scroll: warrior}
+    - {chance: 0.035, template: lancer}
+    - {chance: 0.08,  item: ochre}
+    - {chance: 0.12,  item: RAW_IRON, amount: 1-3}
+  verdhollow:
+    - {chance: 0.008, scroll: hunter}
+    - {chance: 0.035, template: bramble}
+    - {chance: 0.08,  item: silk_cocoon}
+    - {chance: 0.12,  item: AMETHYST_SHARD, amount: 1-3}
+  wreckers:
+    - {chance: 0.008, scroll: thief}
+    - {chance: 0.035, template: salvager}
+    - {chance: 0.08,  item: brass_fitting}
+    - {chance: 0.12,  item: LAPIS_LAZULI, amount: 1-3}
+  palehollow:
+    - {chance: 0.008, scroll: runesmith}
+    - {chance: 0.035, template: ward}
+    - {chance: 0.08,  item: RESIN_CLUMP}
+    - {chance: 0.12,  item: GOLD_NUGGET, amount: 1-3}
+  geodehaven:
+    - {chance: 0.008, scroll: runesmith}
+    - {chance: 0.035, template: prospector}
+    - {chance: 0.08,  item: geode_core}
+    - {chance: 0.12,  item: RAW_IRON, amount: 1-3}
+  mooshroom:
+    - {chance: 0.08,  item: MYCELIUM}
+  "cave:any":
+    - {chance: 0.006, scroll: blacksmith}
+    - {chance: 0.08,  item: saltpeter}
+    - {chance: 0.12,  item: COAL, amount: 1-3}
+  "cave:dripstone_caves":
+    - {chance: 0.08,  item: cave_pearl}
+    - {chance: 0.12,  item: RAW_COPPER, amount: 1-3}
+  "cave:lush_caves":
+    - {chance: 0.08,  item: lumen_spores}
+    - {chance: 0.12,  item: GLOW_BERRIES, amount: 2-4}
+  "cave:ice_caves":
+    - {chance: 0.08,  item: rime_crystal}
+    - {chance: 0.12,  item: RAW_IRON, amount: 1-2}
+  "cave:sulfur_caves":
+    - {chance: 0.08,  item: sulfur}
+    - {chance: 0.12,  item: REDSTONE, amount: 2-4}
+  "cave:deep":
+    - {chance: 0.006, scroll: runesmith}
+    - {chance: 0.08,  item: sculk_ichor}
+    - {chance: 0.12,  item: RAW_GOLD, amount: 1-2}
+  "event:sandstorm":
+    - {chance: 0.01,  scroll: hunter}
+    - {chance: 0.12,  item: fulgurite}
+    - {chance: 0.15,  item: GOLD_NUGGET, amount: 1-3}
+  "event:solar_eclipse":
+    - {chance: 0.01,  scroll: runesmith}
+    - {chance: 0.15,  item: GLOWSTONE_DUST, amount: 2-4}
+  "event:blood_moon":
+    - {chance: 0.01,  scroll: warrior}
+    - {chance: 0.12,  item: blood_garnet}
+    - {chance: 0.15,  item: REDSTONE, amount: 2-4}
+  "event:volcanic_eruption":
+    - {chance: 0.01,  scroll: blacksmith}
+    - {chance: 0.15,  item: RAW_GOLD, amount: 1-2}
+  "event:tsunami":
+    - {chance: 0.12,  item: sea_glass}
+    - {chance: 0.15,  item: PRISMARINE_SHARD, amount: 1-3}
+  "event:heat_wave":
+    - {chance: 0.12,  item: sun_salt}
+  "event:cold_snap":
+    - {chance: 0.12,  item: rime_crystal}
+    - {chance: 0.15,  item: PACKED_ICE, amount: 1-2}
+  "event:aurora":
+    - {chance: 0.01,  scroll: runesmith}
+    - {chance: 0.15,  item: LAPIS_LAZULI, amount: 1-3}
+  "event:meteor_shower":
+    - {chance: 0.15,  item: RAW_IRON, amount: 1-2}
+  "event:earthquake":
+    - {chance: 0.12,  item: fault_crystal}
+    - {chance: 0.15,  item: RAW_COPPER, amount: 1-3}
+# Cave depth: every cave chance is scaled by the first row whose 'below' the mob died under.
+depth:
+  - {below: -32, scale: 1.5}
+  - {below: 0, scale: 1.25}
+
+# Hardship (RELICS.md): the band of the region where the mob dies, from Natural Resources' climate map.
+# Regions not listed, open sea and worlds without the map are normal.
+hardship:
+  bands:
+    barren: [floes, glacier, mooshroom, coralmere, wreckers]
+    poor: [deepeye, skerry, breezespire, dunesea, marblehold, blackmere, shiverfjord, mirewood, palehollow,
+           pyre, snowpine, westwood]
+  factors:
+    normal: {place: 1.0,  loot: 1.0, step-up: false, relics: 0.0}
+    poor:   {place: 1.25, loot: 1.5, step-up: true,  relics: 1.0}
+    barren: {place: 1.5,  loot: 2.0, step-up: true,  relics: 1.5}
+
+# One extra roll for tiered mobs dying in these regions, times the place factor.
+winter-supply:
+  regions: [floes, glacier, mooshroom]
+  chance: 0.10
+  drops:
+    - {item: CHARCOAL, amount: 1-3, weight: 40}
+    - {item: DRIED_KELP, amount: 2-4, weight: 40}
+    - {item: SPRUCE_SAPLING, weight: 20}
+
+# What the killer's country can craft, by era index (Stone = 0). A player without a country counts as 0.
+craftable: [stone, stone, copper, copper, iron, iron, iron, iron, iron, diamond, diamond, diamond]
+
+# Artifacts: the weapon a mob carries in its model, as a vanilla item of the craftable tier with the mob's
+# look (item model ucucraft:artifact_<id>). 'base' is the vanilla item; bows go by the mob's pool.
+artifacts:
+  odds: {common: 0.015, skilled: 0.025, champion: 0.08, elite: 0.25}
+  durability: 0.6-1.0
+  # Champions and Elites always drop a storied artifact, anything else this often.
+  storied: 0.10
+  mobs:
+    floe_admiral:        {base: sword, piece: Cutlass}
+    moray_corsair:       {base: sword, piece: Cutlass}
+    pine_marauder:       {base: axe, piece: Axe}
+    fjord_reaver:        {base: axe, piece: Axe}
+    basalt_mason:        {base: axe, piece: Maul}
+    rail_layer:          {base: axe, piece: Maul}
+    geode_smasher:       {base: axe, piece: Maul}
+    smith_zombie:        {base: axe, piece: Hammer}
+    threshing_brute:     {base: axe, piece: Flail}
+    sporecap_thug:       {base: axe, piece: Club}
+    ochre_prospector:    {base: pickaxe, piece: Pick}
+    calcite_delver:      {base: pickaxe, piece: Pick}
+    lost_miner:          {base: pickaxe, piece: Pick}
+    frozen_miner:        {base: pickaxe, piece: Pick}
+    sulfur_digger:       {base: pickaxe, piece: Pick}
+    peat_cutter:         {base: shovel, piece: Slane}
+    salt_harvester:      {base: hoe, piece: Rake}
+    rime_lantern:        {base: spear, piece: Crook}
+    lost_caravaner:      {base: spear, piece: Staff}
+    moonblind_nomad:     {base: spear, piece: Cane}
+    newt_mystic:         {base: spear, piece: Root Staff}
+    sooty_gunner:        {base: spear, piece: Linstock}
+    wreckmaw_shark:      {base: spear, piece: Harpoon}
+  # Archers drop their pool's bow, artifact_bow_<pool>, named after the pool ("Glacier Bow").
+  bows:
+    aurora: [ribbon_dancer]
+    aurum: [copper_assayer, mesa_cartographer, mesa_standardbearer]
+    autumn: [chanterelle_picker, jack_lantern_archer]
+    black_sails: [crowsnest_marksman]
+    blackmere: [fen_lamplighter, reedbow_poacher, rootblind_archer]
+    blood_moon: [garnet_widow, red_rot, rust_moon_ranger, sanguine_piper, scarlet_herald]
+    caves: [buried_sentinel, fossil_archer, ore_picker, tunnel_torchbearer]
+    cold_snap: [ice_needle]
+    dripstone_caves: [dripstone_archer]
+    dunesea: [cactus_sentinel, sunbleached_bowman]
+    encounters: [infernalarcher, skeletalminion]
+    geodehaven: [echo_singer, geode_listener]
+    glacier: [frostglass_archer, rime_jarl, rime_lantern, whiteout_watcher]
+    heartland: [apiary_lookout, hedgerow_archer]
+    ice_caves: [icicle_archer]
+    lush_caves: [azalea_archer]
+    meteor_shower: [falling_star]
+    palehollow: [ashen_ranger, hollow_sniper, knotted_archer, pale_bellringer]
+    sandstorm: [amber_signal, dune_horncaller, saltpan_tracker]
+    shiverfjord: [skerry_bowman]
+    silverbirch: [barkhorn_warden, birchbone_archer, catkin_watcher, whitehart_ranger]
+    snowpine: [pinecone_sentry, snowblind_hunter, snowshoe_hunter]
+    solar_eclipse: [cold_ray, dusk_harrier, last_light, sunspot_observer, zenith_archer]
+    spring: [petal_archer]
+    stormcrown: [cairn_keeper, gale_herald, gale_skirmisher]
+    summer: [sunbleached_archer]
+    the_deep: [warden_cultist]
+    verdhollow: [bamboo_surveyor, parrot_mask]
+    volcanic_eruption: [obsidian_caller]
+    westwood: [bracket_cap, leafblind_scout]
+    winter: [frostbitten_caroler, yule_sentinel]
+    wreckers: [saltbow_scavenger]
+
+# Salvaged gear: one unenchanted, damaged armour piece of the craftable tier.
+gear:
+  odds: {common: 0.005, skilled: 0.01, champion: 0.04, elite: 0.15}
+  durability: 0.15-0.45
+  # Iron tier: this share of pieces is chainmail.
+  chainmail: 0.33
+
+# Country relics: dropped only in poor and barren regions, by Champions and Elites. Countries reads them.
+relics:
+  odds: {champion: 0.01, elite: 0.10}
+  regions:
+    floes: [relic_hearth_ember]
+    glacier: [relic_hearth_ember]
+    mooshroom: [relic_hearth_ember]
+    dunesea: [relic_sun_urn]
+    pyre: [relic_sun_urn]
+    snowpine: [relic_seed_reliquary]
+    shiverfjord: [relic_seed_reliquary]
+    breezespire: [relic_seed_reliquary]
+    deepeye: [relic_prospectors_idol]
+    marblehold: [relic_prospectors_idol]
+    skerry: [relic_prospectors_idol]
+    coralmere: [relic_drowned_bell]
+    wreckers: [relic_drowned_bell]
+    blackmere: [relic_bog_lantern]
+    mirewood: [relic_bog_lantern]
+    palehollow: [relic_pale_censer]
+    westwood: [relic_grove_antler]
+
+# Old relics: vanilla items the Relics era asks for, in poor and barren regions only.
+old-relics:
+  odds: {champion: 0.005, elite: 0.05}
+  tables:
+    coast:
+      regions: [coralmere, wreckers, skerry, shiverfjord, floes]
+      drops:
+        - {item: NAUTILUS_SHELL, weight: 60}
+        - {item: PRISMARINE_SHARD, amount: 4-8, weight: 30}
+        - {item: HEART_OF_THE_SEA, weight: 10, elite-only: true}
+    cold:
+      regions: [glacier, mooshroom, deepeye, marblehold]
+      drops:
+        - {item: ECHO_SHARD, amount: 1-2, weight: 70}
+        - {item: TRIAL_KEY, weight: 30}
+    wind:
+      regions: [snowpine, breezespire]
+      drops:
+        - {item: BREEZE_ROD, weight: 60}
+        - {item: WIND_CHARGE, amount: 2-4, weight: 40}
+    dry:
+      regions: [dunesea, pyre, blackmere, mirewood, palehollow, westwood]
+      drops:
+        - {item: TRIAL_KEY, weight: 50}
+        - {item: ECHO_SHARD, weight: 40}
+        - {item: OMINOUS_TRIAL_KEY, weight: 10, elite-only: true}
+
+# Storied pickaxes name the region's two richest ores (OreProvinces.TABLE, richness over vanilla).
+prospect:
+  heartland: [coal, iron]
+  westwood: [coal, iron]
+  stormcrown: [iron, emerald]
+  blackmere: [coal, iron]
+  silverbirch: [coal, iron]
+  glacier: [iron, emerald]
+  snowpine: [iron, coal]
+  shiverfjord: [iron, emerald]
+  sunscar: [copper, redstone]
+  dunesea: [lapis, copper]
+  emberleaf: [coal, iron]
+  deepeye: [amethyst, iron]
+  rustreach: [iron, coal]
+  marblehold: [lapis, amethyst]
+  beryl: [emerald, iron]
+  verdigris: [copper, iron]
+  wreckers: [coal, iron]
+  whisperdeep: [redstone, amethyst]
+  lanternport: [coal, iron]
+  kharadun: [gold, copper]
+  breezespire: [copper, iron]
+  aurum: [gold, copper]
+  pyre: [gold, redstone]
+  verdhollow: [copper, gold]
+  coralmere: [iron, coal]
+  palehollow: [redstone, lapis]
+  geodehaven: [amethyst, iron]
+  mirewood: [iron, coal]
+  mooshroom: [coal, iron]
+  starfall: [iron, diamond]
+  floes: [iron, coal]
+  skerry: [iron, coal]
+
+# Against farms. Fatigue and caps apply to the hardship factor and to everything from RELICS.md;
+# the species and place layers are not affected.
+limits:
+  # Players must have dealt at least this share of the mob's damage for any of this file's drops.
+  player-damage-share: 0.5
+  fatigue: {column: 32, window-minutes: 60, full: 40, zero: 80}
+  daily: {gear: 3, artifacts: 2, old-relics: 1}

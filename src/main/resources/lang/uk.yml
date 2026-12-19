@@ -74,3 +74,22 @@ event:
 mount:
   no-water: "Поруч потрібна глибока вода"
   no-room: "Тут для неї замало місця"
+
+drops:
+  artifact:
+    name: "<white><piece> (<mob>)"
+    bow: "<white>Лук: <pool>"
+    origin: "<gray>Здобуто з <mob>, <place>"
+    storied: "<gold>Легендарне</gold> <dark_gray>·</dark_gray> <gray><perk>"
+  perk:
+    sword: "убивства дають на чверть більше досвіду"
+    axe: "колоди іноді падають подвійно"
+    pickaxe: "ПКМ по каменю називає найбагатші руди тут"
+    shovel: "пісок, гравій, глина, багно і сніг іноді падають подвійно"
+    hoe: "стиглі культури іноді дають ще одну"
+    spear: "те, що влучило, на мить світиться"
+    bow: "іноді зберігає стрілу"
+    shield: "менше відкидання під час блокування"
+  salvaged: "<gray>Уцілілий трофей"
+  prospect: "<gray>Ця земля найбагатша на <white><first></white> і <white><second></white>."
+  prospect-none: "<gray>Тут нічого не вирізняється."

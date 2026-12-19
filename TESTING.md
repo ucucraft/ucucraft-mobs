@@ -97,3 +97,16 @@ War bands replaced swarms. Only the unit tests have run them so far.
 - [ ] The 16 new leader and mender mobs show their models
 - [ ] Bands in caves come from cave pools, and bands during events or seasons use those mobs
 
+
+### Drops, artifacts and relics in game
+
+**Kind:** Needs testing · **Environment:** real client on the Sundered Sea world with Natural Resources, Countries and Items
+
+The drop tables (`drops.yml`, docs/RELICS.md) ran on the local test server without Natural Resources: species drops, trophies, salvaged gear and stone-tier artifacts dropped, and the daily cap of two artifacts held. The rest needs the real world and a real client.
+
+- [ ] A mob killed in a poor region (Shiverfjord, Marblehold) drops gear and artifacts more often than in Heartland, and Champions there sometimes drop a country relic
+- [ ] Floes, Glacier and Mooshroom mobs sometimes drop charcoal, dried kelp or spruce saplings (winter supply)
+- [ ] Killing more than 32 mobs in one area within the hour slows the bonus drops, and a mob mostly damaged by others gives no bonus
+- [ ] Artifacts show their weapon sprite in hand and in the inventory, with the killer's era tier underneath (iron era: iron sword), and bows show their pool's bow
+- [ ] Storied artifacts: the sword's extra experience, the pickaxe's right-click ore hint on stone, the spear's glow, the bow keeping arrows
+- [ ] The eight relics show their 3D props in hand, on the ground and in frames, and their 16 px sprites in the inventory

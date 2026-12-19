@@ -6,6 +6,7 @@ import eu.northsoft.bettermob.api.event.mob.BetterMobLoadEvent;
 import kr.toxicity.model.api.BetterModel;
 import net.kyori.adventure.text.Component;
 import net.ucucraft.mobs.companion.Stables;
+import net.ucucraft.mobs.drops.Tier;
 import net.ucucraft.mobs.mob.MobTags;
 import net.ucucraft.mobs.pirate.Stage;
 import net.ucucraft.mobs.scaling.SpawnGuard;
@@ -47,6 +48,7 @@ public final class RegionalVariants implements Listener, Stage {
     private final Seasons seasons;
     private final Warbands warbands;
     private Stables stables;
+    private net.ucucraft.mobs.drops.DropService drops;
     private Roster roster;
     private final Rave rave;
 
@@ -75,6 +77,10 @@ public final class RegionalVariants implements Listener, Stage {
     public net.ucucraft.mobs.companion.Wardrobe wardrobe() { return harness; }
     /** Wild and tame mounts live there. This class only passes them on. */
     public void stables(Stables stables) { this.stables = stables; }
+    /** Species, place, artifact, gear and relic drops from drops.yml. */
+    public void drops(net.ucucraft.mobs.drops.DropService drops) { this.drops = drops; }
+    /** The region where something stands, for the drop perks. */
+    public static String regionAt(Location at) { return WorldHooks.region(at); }
 
     private String land(Location at) {
         return roster.land(WorldHooks.region(at), at.getBlock().getBiome().getKey().toString());
@@ -340,16 +346,7 @@ public final class RegionalVariants implements Listener, Stage {
      * pattern, otherwise glinting paper tagged ucucraftskills:trim_pattern for the Skills trim table.
      */
     static ItemStack template(String id) {
-        Material vanilla = Material.matchMaterial(id.toUpperCase(java.util.Locale.ROOT) + "_ARMOR_TRIM_SMITHING_TEMPLATE");
-        if (vanilla != null) return new ItemStack(vanilla);
-        var item = new ItemStack(Material.PAPER);
-        item.editMeta(meta -> {
-            meta.displayName(Component.text(Character.toUpperCase(id.charAt(0)) + id.substring(1) + " Template"));
-            meta.setEnchantmentGlintOverride(true);
-            meta.getPersistentDataContainer().set(new NamespacedKey("ucucraftskills", "trim_pattern"),
-                    PersistentDataType.STRING, id);
-        });
-        return item;
+        return net.ucucraft.mobs.drops.Scrolls.template(id);
     }
 
     private Variant variant(Entity mob) {
@@ -480,6 +477,52 @@ public final class RegionalVariants implements Listener, Stage {
         }
     }
 
+    /** The new drop layers (docs/DROPS.md, docs/RELICS.md) in place of the old regional finds. */
+    private void dropsFor(EntityDeathEvent event, LivingEntity entity, Variant v) {
+        var tables = drops.tables();
+        Tier tier = tables.tier(v.slug());
+        if (tier == null) tier = tier(v);
+        if (tier == null) return;
+        Location at = entity.getLocation();
+        String biome = at.getBlock().getBiome().getKey().toString();
+        String region = WorldHooks.region(at);
+        String place = null;
+        double scale = 1;
+        var extra = new ArrayList<String>();
+        if (roster.cavePool(v.pool())) {
+            String path = biome.substring(biome.indexOf(':') + 1);
+            place = at.getBlockY() < -32 || path.equals("deep_dark") ? "cave:deep"
+                    : tables.hasPlace("cave:" + path) ? "cave:" + path : "cave:any";
+            scale = tables.depthScale(at.getBlockY());
+            if ("geodehaven".equals(roster.habitat(region))) extra.add("geodehaven");
+        } else if (roster.eventPool(v.pool())) {
+            place = "event:" + v.pool();
+        } else if (roster.landPool(v.pool())) {
+            place = v.pool();
+        }
+        drops.kill(entity.getKiller(), entity, v.slug(), v.pool(), tier, v.trait(), v.sea(), place, scale, extra, region,
+                1.0 + Math.clamp(tags.difficulty(entity), 0, 100) / 100.0, displayName(v),
+                region == null ? net.ucucraft.mobs.drops.DropService.title(v.pool()) : net.ucucraft.mobs.drops.DropService.title(region),
+                event.getDrops());
+    }
+
+    private static final Set<Kin> SMALL = EnumSet.of(Kin.NEWT, Kin.SALAMANDER, Kin.TORTOISE, Kin.SPORELING, Kin.SNAPPER, Kin.ANTLION, Kin.WASP);
+
+    /** The tier rule of docs/DROPS.md for a mob drops.yml does not list. Null for mobs without a tier. */
+    static Tier tier(Variant v) {
+        if (v.plain() || v.fauna() || v.mount() || v.pool().equals("companions") || v.pool().equals("rave")) return null;
+        Kin kin = v.kin();
+        if (kin == Kin.GOLEM || kin == Kin.MIMIC) return Tier.ELITE;
+        if (v.elemental() || kin == Kin.IMP || kin == Kin.HARPY || kin == Kin.BORER || v.moves().contains(Move.RALLY)) return Tier.CHAMPION;
+        if (!v.moves().isEmpty() || SMALL.contains(kin) || (v.sea() && SeaLife.of(v.slug()).mood.hostile())) return Tier.SKILLED;
+        return Tier.COMMON;
+    }
+
+    /** "frostglass_archer" -> "Frostglass Archer". */
+    static String displayName(Variant v) {
+        return net.ucucraft.mobs.drops.DropService.title(v.slug());
+    }
+
     @EventHandler(ignoreCancelled = true)
     public void onDeath(EntityDeathEvent event) {
         var entity = event.getEntity();
@@ -490,7 +533,8 @@ public final class RegionalVariants implements Listener, Stage {
             // Bones, rotten flesh and raw cod belong to the hidden animal.
             event.getDrops().clear();
             Kin kin = v.kin();
-            if (kin != null && kin.loot != null && origin != MobTags.Origin.TEST && random.nextDouble() < .6)
+            boolean listed = drops != null && drops.enabled() && drops.tables().hasSpecies(v.slug());
+            if (kin != null && kin.loot != null && !listed && origin != MobTags.Origin.TEST && random.nextDouble() < .6)
                 event.getDrops().add(new ItemStack(Material.valueOf(kin.loot), random.nextInt(1, kin == Kin.MIMIC || kin == Kin.GOLEM ? 5 : 3)));
             if (v.sea() && origin != MobTags.Origin.TEST) {
                 var life = SeaLife.of(v.slug());
@@ -505,6 +549,10 @@ public final class RegionalVariants implements Listener, Stage {
         }
         if (entity.getKiller() == null || (origin != MobTags.Origin.NATURAL && origin != MobTags.Origin.VARIANT)) return;
         if (v != null) itemDrops(v, event.getDrops(), 1.0 + Math.clamp(tags.difficulty(entity), 0, 100) / 100.0);
+        if (v != null && drops != null && drops.enabled()) {
+            dropsFor(event, entity, v);
+            return;
+        }
         var find = finds.get(entity.getPersistentDataContainer().get(identity, PersistentDataType.STRING));
         if (find == null) return;
         double multiplier = 1.0 + Math.clamp(tags.difficulty(entity), 0, 100) / 100.0;
