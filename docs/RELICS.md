@@ -2,7 +2,7 @@
 
 [Drops design](DROPS.md) · [Roster](../roster.txt) · [Country paths](../../ucucraft-countries/docs/PATHS.md) · [Ore provinces](../../ucucraft-map/mod/src/main/java/sea/OreProvinces.java) · [Living resources](../../ucucraft-map/LIVING_RESOURCES_HANDOFF.md)
 
-Status: design. Decisions dated 2026-12-20. Nothing here is built yet.
+Status: design. Decisions dated 2026-12-20, open questions settled the same day. Nothing here is built yet.
 
 [DROPS.md](DROPS.md) gives every kill a species drop, a place drop and cosmetics, all of them materials or looks. This design adds the rewards that make a fight worth seeking out. It also makes up for regions that the map left short of ore, crops and trees.
 
@@ -21,6 +21,10 @@ Status: design. Decisions dated 2026-12-20. Nothing here is built yet.
 | Artifact stats | Exactly a vanilla item of the killer's craftable tier, never better than diamond. The model is the mob's own weapon. Artifacts drop everywhere. |
 | Gear ceiling | The killer's craftable tier. Champions and Elites in poor and barren regions can drop one tier higher. Only Elites drop diamond. Always unenchanted and damaged. |
 | Anti-farming | Area fatigue plus a daily cap per player. The base layers of DROPS.md are not affected. |
+| Artifact perks | Storied artifacts (from Champions and Elites, and one artifact in ten otherwise) carry one small utility perk. No combat stats. |
+| Archer bows | One bow model per habitat, not one per archer. |
+| Raids | Relics are never taken in a raid. A shrine is safe. |
+| Winter supply | The barren polar regions get one extra supply roll for fuel, food and wood. |
 | Enchantments | None on anything here, as in DROPS.md. Rune templates stay the only way to enchant. |
 
 ## Hardship bands
@@ -52,6 +56,18 @@ Deepeye scores 0.88 but holds the kimberlite diamond pipes, so it is moved down 
 
 The place layer gets the smallest boost on purpose, because the answer to poverty here is relics rather than piles of raw materials. The hardship factor multiplies with the existing difficulty factor (1 + score/100). No chance goes above 100%.
 
+### Winter supply
+
+The polar barren regions, Floes, Glacier and Mooshroom, have almost no fuel, few crops and no native trees. A tiered mob that dies there makes one extra roll, apart from the place ladder: 10%, times the place factor (×1.5), for one of these.
+
+| Drop | Share of hits |
+|---|---|
+| Charcoal 1–3 | 40% |
+| Dried kelp 2–4 | 40% |
+| Spruce sapling | 20% |
+
+Spruce has polar to temperate home belts, so it grows at kindred speed in all three regions. Cloudberries are left out because they are native there already.
+
 ## Craftable tier
 
 Artifacts and gear follow the era of the killer's country. A player without a country counts as Stone.
@@ -76,7 +92,7 @@ An artifact is a plain vanilla item of the craftable tier: a stone, copper, iron
 - a name, such as *Floe Admiral's Cutlass*;
 - one lore line saying where it came from, such as *Taken from a Floe Admiral in Glacier*.
 
-It has the same damage, speed and durability as the vanilla item underneath, and no perk. Its worth is the look, the story and a free weapon of your era. It drops at 60–100% durability.
+It has the same damage, speed and durability as the vanilla item underneath. Its worth is the look, the story and a free weapon of your era. It drops at 60–100% durability. Some artifacts are storied and carry one small perk, described below.
 
 The game's difficulty metric already ranks weapons by material, so a diamond artifact counts as a diamond sword. Bows, crossbows and shields have no material, so Items stores the tier on the item instead:
 
@@ -91,7 +107,7 @@ Items applies the damage factor in `EntityShootBowEvent` and sets durability wit
 
 ### Which mobs drop one
 
-94 of the 394 models carry a weapon or tool. Lamps, torches, nets and tiny hook hands are left out because they are not weapons. That leaves 25 mobs with a distinctive weapon and about 58 archers.
+94 of the 394 models carry a weapon or tool. Lamps, torches, nets and tiny hook hands are left out because they are not weapons. That leaves 25 mobs with a distinctive weapon and 65 archers.
 
 | Base | Mobs (piece in the model) |
 |---|---|
@@ -102,9 +118,9 @@ Items applies the damage factor in `EntityShootBowEvent` and sets durability wit
 | Hoe | Salt Harvester (rake) |
 | Spear | Rime Lantern (crook), Lost Caravaner (staff), Moonblind Nomad (cane), Newt Mystic (root staff), Sooty Gunner (linstock), Wreckmaw Shark (harpoon) |
 | Shield | Sunspot Observer |
-| Bow | Every archer whose skeleton body has its own `bowmat`, about 58, such as the Whitehart Ranger, Frostglass Archer, Rime Jarl and Mesa Standardbearer |
+| Bow | Every archer whose skeleton body has its own `bowmat`, 65 in all, such as the Whitehart Ranger, Frostglass Archer, Rime Jarl and Mesa Standardbearer |
 
-The archers' bows share one shape in different materials. Export one per archer, review them on a contact sheet, and merge look-alikes so each habitat has two or three distinct bows.
+The archers' bows share one shape in different materials, so there is one bow per habitat. Each land, cave, event and season pool with archers gets one bow in its palette, 29 in all. Every archer in that pool drops it under the pool's name, such as *Glacier Bow* or *Blood Moon Bow*. The lore line still names the mob.
 
 ### Odds
 
@@ -116,6 +132,23 @@ These apply only to the mobs in the table above, by their DROPS.md tier, before 
 | Skilled | 2.5% |
 | Champion | 8% |
 | Elite | 25% |
+
+### Storied artifacts
+
+An artifact dropped by a Champion or an Elite is always storied. Any other artifact is storied one time in ten. A storied artifact has a gold name and the lore line *Storied*, and it carries the one perk of its base. The perks help with work or travel and never raise damage, armour or speed.
+
+| Base | Perk |
+|---|---|
+| Sword | Mobs killed with it give 25% more experience. |
+| Axe | A broken log has a 10% chance to drop a second log. |
+| Pickaxe | Right-click on stone names the region's two richest ores, from the ore province table. 60-second cooldown. |
+| Shovel | Sand, gravel, clay, mud and snow have a 10% chance to drop one more. |
+| Hoe | A fully grown crop has a 10% chance to drop one more of its crop. |
+| Spear | A mob it hits glows for 3 seconds, which helps you find it in the dark. |
+| Bow | An arrow is kept 15% of the time. It never stacks with Infinity. |
+| Shield | You take 20% less knockback while blocking. |
+
+Perks are keyed by base, not by mob. All storied pickaxes do the same thing, so there is one listener per base in Items and no balance work per artifact. A storied artifact counts against the same daily cap of two.
 
 ### Art
 
@@ -169,6 +202,8 @@ At half strength each number moves halfway toward no effect: 3 °C, 37.5%, ×1.1
 | Elite | 10% |
 
 These rates apply only in poor regions, ×1.5 in barren ones. The relic dropped is a random kind from those listed for that region. Common and Skilled mobs never drop relics. Event Champions and Elites count, so a blood moon over Glacier can drop a Hearth Ember.
+
+Raids never take a relic. A country loses one only by taking it out of the shrine itself.
 
 ## Old relics
 
@@ -239,7 +274,14 @@ hardship:
 artifacts:
   odds: {common: 0.015, skilled: 0.025, champion: 0.08, elite: 0.25}
   durability: 0.6-1.0
+  storied: {from-tiers: [champion, elite], otherwise: 0.10}
   mobs: {floe_admiral: artifact_floe_admiral, pine_marauder: artifact_pine_marauder}   # and so on
+  bows: {glacier: artifact_bow_glacier, blood_moon: artifact_bow_blood_moon}           # one per pool
+winter-supply:
+  regions: [floes, glacier, mooshroom]
+  chance: 0.10
+  drops: [{item: CHARCOAL, amount: 1-3, weight: 40}, {item: DRIED_KELP, amount: 2-4, weight: 40},
+          {item: SPRUCE_SAPLING, weight: 20}]
 gear:
   odds: {common: 0.005, skilled: 0.01, champion: 0.04, elite: 0.15}
   durability: 0.15-0.45
@@ -263,7 +305,7 @@ Countries keeps the relic perks in a new `relics.yml` in the same shape as a pat
 ## Work by plugin
 
 1. **Mobs**
-   - the hardship lookup;
+   - the hardship lookup and the winter supply roll;
    - artifact, gear, relic and old-relic rolls;
    - the damage share check;
    - area fatigue and daily caps, kept in the player's persistent data;
@@ -273,6 +315,7 @@ Countries keeps the relic perks in a new `relics.yml` in the same shape as a pat
 2. **Items**
    - `artifact_<slug>` definitions with a `base`, and a `create(id, tier)` call in `ItemsApi`;
    - bow damage and bow and shield durability by tier;
+   - the eight storied perks, one listener per base, and the ore province table for the pickaxe;
    - eight relic items and their models;
    - the *Salvaged* lore line.
 3. **Countries**
@@ -292,8 +335,11 @@ Suggested order:
 
 ## Open questions
 
-1. **Raids.** Should a successful raid carry off one relic from the defender's shrine? This would make relics worth defending, but it would hit poor countries hardest.
-2. **Artifact perks.** Artifacts are pure looks for now. Should Elite artifacts later get one small perk, such as a pickaxe that reveals the ore province, or does that slide toward power creep?
-3. **Bows.** Should there be one bow per archer (about 58 models, auto-exported) or two or three per habitat after merging look-alikes?
-4. **Trade eras.** When the trade-era proposal adds consignments, poor regions may become rich in trade. Should the bands be scored again then?
-5. **Hardship on the base layers.** The place layer gets ×1.25 and ×1.5. Is that enough for the north on top of the relics, or should Glacier and Floes also get a winter supply row (charcoal, dried kelp, cloudberries)?
+1. **Trade eras.** When the trade-era proposal adds consignments, poor regions may become rich in trade. Score the bands again then.
+
+### Settled
+
+- **Raids** never take relics.
+- **Artifact perks**: storied artifacts get one utility perk by base.
+- **Bows**: one per habitat.
+- **Winter supply**: yes, for Floes, Glacier and Mooshroom.
