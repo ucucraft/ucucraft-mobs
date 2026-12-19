@@ -9,7 +9,7 @@ the build folder and adds a page for every model drawn in this art kit, each wit
   ships/      the pirate fleet, with crews on deck and the captured block builds
   items/      season and weather items, crops at each stage, seeds, harvests and dishes
 plus thumbnails, one JSON file per model (assets/models) and the viewer (javascripts/models.js). The generated
-menu replaces the `# models` line in zensical.toml, and {{creatures}}, {{ships}} and {{items}} in the site's
+menu fills the "@creatures", "@ships" and "@items" marks in zensical.toml (or replaces its `# models` line), and {{creatures}}, {{ships}} and {{items}} in the site's
 pages become the counts.
 
 Item facts come from the sibling repos' configs and language files: ucucraft-items (names, lore, food, recipes),
@@ -43,6 +43,7 @@ import items  # noqa: E402
 
 SEASON_ITEMS = list(items.ITEMS)
 import farm  # noqa: E402,F401  (registers the crops, seeds, produce and dishes)
+import relics  # noqa: E402,F401  (registers the country relics)
 from render import Scene  # noqa: E402
 
 DISHES = ['rice_bowl', 'chili_stew', 'garden_salad', 'roasted_corn', 'hot_tea', 'iced_tea', 'coffee']
@@ -56,8 +57,10 @@ CATEGORIES = dict(
     crop=('crops', 'Crops', '7db9e8 dcefe0 6b4a2e', 'Plants grown on farmland, at every growth stage. Each grows best in its home lands.'),
     seeds=('seeds', 'Seeds', '8fc3e4 e8f0dc 6b4a2e', 'Seeds, cuttings and runners. Break grass or ferns in a crop\'s home lands to find them.'),
     produce=('harvest', 'Harvest', '8cc7e6 f7e6b8 a0784a', 'What the crops give. Some are eaten raw, the rest go into the kitchen.'),
-    dish=('kitchen', 'Kitchen', 'd9b28a f8e8cc 8a5a3a', 'Dishes cooked from the harvest. Hot ones warm you and cold ones cool you.'))
-KIND = dict(head='Hat', worn='Clothing', held='Held in either hand', gem='Find', crop='Crop', seeds='Seed', produce='Harvest', dish='Dish')
+    dish=('kitchen', 'Kitchen', 'd9b28a f8e8cc 8a5a3a', 'Dishes cooked from the harvest. Hot ones warm you and cold ones cool you.'),
+    relic=('relics', 'Country relics', 'b8a888 efe6d2 6a5a44', 'Trophies of the poor lands. Tough monsters drop them there, and a country sets them in its shrine for an effect it shares.'))
+KIND = dict(head='Hat', worn='Clothing', held='Held in either hand', gem='Find', crop='Crop', seeds='Seed', produce='Harvest', dish='Dish',
+            relic='Country relic, set in a country shrine')
 SLOT = dict(chest='on the body', feet='on the feet', head='on the head', legs='on the legs')
 # Where each creature section's mobs live: place in the guide entry, folder, title, one page per pool, intro.
 SECTIONS = [
@@ -71,6 +74,8 @@ SECTIONS = [
     ('Pirate ship', 'pirates', 'Pirates', False, 'The crews of the Black Sails. They sail on the pirate ships and board yours.'),
     ('Encounter', 'encounters', 'War bands', False, 'Bands of the land\'s own monsters that come for players, and the rave crab.'),
 ]
+# Which regions drop which country relic, from Mobs' drops.yml.
+RELIC_REGIONS = (yaml.safe_load((HERE.parent / 'src/main/resources/drops.yml').read_text()).get('relics') or {}).get('regions') or {}
 FINDS = {'meteoric-iron': ('meteoric_iron', 'meteors that land in a meteor shower'),
          'pumice': ('pumice', 'lava bombs from a volcanic eruption'),
          'obsidian-glass': ('obsidian_glass', 'lava bombs from a volcanic eruption'),
@@ -272,7 +277,9 @@ def item_models(facts):
         if id in SEASON_ITEMS or id.startswith('crop_'):
             continue
         model = built[id][2]
-        if id.endswith('_seeds'):
+        if id.startswith('relic_'):
+            out.append(entry(id, 'relic', model))
+        elif id.endswith('_seeds'):
             out.append(entry(id, 'seeds', model, crop=id[:-6]))
         elif id in DISHES:
             out.append(entry(id, 'dish', model))
@@ -686,7 +693,7 @@ def item_page(site, facts, creatures, e):
                'Pick a stage above the model to see the plant grow.\n']
     else:
         md.append(table(rows))
-    get = []
+    get, uses = [], []
     for k, chance in facts.drop_sources(id):
         target, label = pool_key(site, creatures, k)
         get.append(f"Dropped by {site.link(here, target, label) if target else label} ({pct(chance)})")
@@ -696,11 +703,16 @@ def item_page(site, facts, creatures, e):
         home = (facts.growing(crop) or [('', '')])[0][1]
         get.append(f'Breaking grass or ferns in its home lands ({home}) now and then')
         get.append(f"Harvesting the {site.link(here, ('item', 'crop_' + crop), facts.crop_names.get(crop, crop) + ' plant')}")
+    if cat == 'relic':
+        regions = [r.title() for r, ids in RELIC_REGIONS.items() if id in ids]
+        shrine = os.path.relpath('mechanics/shrine.md', os.path.dirname(here))
+        drops = os.path.relpath('mechanics/drops.md', os.path.dirname(here))
+        get.append(f"Dropped by Champions (1%) and Elites (10%) in {', '.join(regions)} ([drops]({drops}#relics))")
+        uses.append(f"Set it in your country's [shrine]({shrine}) for an effect the whole country shares")
     if cat == 'produce' and crop:
         get.append(f"Harvesting the {site.link(here, ('item', 'crop_' + crop), facts.crop_names.get(crop, crop) + ' plant')}")
     if get and cat != 'crop':
         md += ['## How to get it\n', *[f'- {g}' for g in get], '']
-    uses = []
     for r in facts.used_in(id):
         result = r.get('result') or {}
         target = site.link(here, ('item', result['item']), facts.name(result['item'])) if 'item' in result else MATERIALS.get(result.get('material'), str(result.get('material', '')).title())
@@ -802,6 +814,25 @@ def nav(site, creatures, ships, things):
     return out
 
 
+def menu_into(config, sections):
+    """Put the generated menu into zensical.toml's nav. The site either keeps its own Creatures, Ships and
+    Items sections and marks where the generated pages go with the strings "@creatures", "@ships" and
+    "@items" (the site lists each section's index page itself), or has a "  # models" line that becomes all
+    three sections."""
+    marks = {'Creatures': '"@creatures"', 'Ships': '"@ships"', 'Items': '"@items"'}
+    if any(mark in config for mark in marks.values()):
+        for section in sections:
+            (title, children), = section.items()
+            mark = marks[title]
+            if mark not in config:
+                raise SystemExit(f'zensical.toml marks some generated sections but not {mark}')
+            config = config.replace(mark, ', '.join(toml(child) for child in children[1:]))
+        return config
+    if '  # models\n' not in config:
+        raise SystemExit('zensical.toml needs "@creatures", "@ships" and "@items" in nav, or a "  # models" line')
+    return config.replace('  # models\n', ''.join(f'  {toml(item)},\n' for item in sections))
+
+
 def toml(value):
     if isinstance(value, str):
         return json.dumps(value, ensure_ascii=False)
@@ -887,10 +918,7 @@ def main():
                 text = text.replace('{{' + k + '}}', str(v))
             page.write_text(text)
     config = (args.site / 'zensical.toml').read_text()
-    menu = ''.join(f'  {toml(item)},\n' for item in nav(site, creatures, ships, things))
-    if '  # models\n' not in config:
-        raise SystemExit('zensical.toml needs a "  # models" line inside nav = [...] for the generated menu')
-    (out / 'zensical.toml').write_text(config.replace('  # models\n', menu))
+    (out / 'zensical.toml').write_text(menu_into(config, nav(site, creatures, ships, things)))
     sources = {r: commit(repos / r) for r in ('ucucraft-mobs', 'ucucraft-items', 'ucucraft-weather', 'ucucraft-farming', 'ucucraft-countries')}
     sources['ucucraft.github.io'] = commit(args.site)
     (docs / 'build.json').write_text(json.dumps(dict(sources=sources, counts=counts), indent=1) + '\n')
