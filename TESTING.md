@@ -29,6 +29,15 @@ Checked on a local server without a client: the rave crab and three guests stop 
 - The 30 new band mobs and the rave crab show with the right models.
 - `/mobs swarm` a few times in a row: the server log names a different plan each time, and the mobs differ from the last band.
 
+### Tinsel Creeper fairy lights blinking on fuse
+
+**Kind:** Needs testing · **Environment:** staging server with a real client and the new model pack
+
+The `swell` clip now gives each garland bulb its own bone and a bright twin (glow 15) tucked inside it. The lights chase on and off, quicker and quicker, twinkle in size, and all stay lit for the last tenth. Checked only in the offline renderer.
+
+- `/mobs test tinsel_creeper` in a dark cave, let it fuse: the bulbs blink in turn, glow brighter than the calm bulbs, and no lit twin shows while it is idle or walking.
+- The 0.05 s keyframe step does not blur the late, fast chase into a steady glow.
+
 ### Several players at once · #4
 
 **Kind:** Needs testing · **Environment:** staging server with three or more real clients

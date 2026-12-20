@@ -350,10 +350,28 @@ final class Bodies implements Runnable {
         }
     }
 
-    /** A burning fuse lights the cave more and more. */
+    /** Fuses whose lights chase round a garland, by bulb count. The swell clip draws the chase (art/fuses.py). */
+    private static final Map<String, Integer> GARLANDS = Map.of("tinsel_creeper", 5);
+
+    /** A burning fuse lights the cave more and more. Under a chasing garland it flickers with the bulbs. */
     private static int lamp(Body body) {
         int calm = body.variant.light(), flare = body.variant.flare();
-        return body.swelling && flare > 0 ? Math.round(calm + (flare - calm) * body.fuse) : calm;
+        if (!body.swelling || flare <= 0) return calm;
+        float level = calm + (flare - calm) * body.fuse;
+        Integer bulbs = GARLANDS.get(body.variant.slug());
+        if (bulbs != null) level *= .5f + .5f * chased(body.fuse, bulbs);
+        return Math.max(1, Math.round(level));
+    }
+
+    /** Share of the bulbs lit at this point of the fuse: the same chase the swell clip draws. */
+    static float chased(float t, int bulbs) {
+        if (t > .88f) return 1;
+        int on = 0;
+        for (int i = 0; i < bulbs; i++) {
+            double phase = 2 * t + 5 * t * t + i / (double) bulbs;
+            if (phase - Math.floor(phase) < .3 + .35 * t) on++;
+        }
+        return on / (float) bulbs;
     }
 
     private static void smoulder(LivingEntity entity, String trait) {

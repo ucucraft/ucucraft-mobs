@@ -222,7 +222,35 @@ def _(f):
 
 @fuse('tinsel_creeper')
 def _(f):
-    f.grow(('light', 'bulb'), 1.8, 'mid')
+    # The fairy lights chase round the garland, quicker and quicker, twinkling, until every one is lit.
+    m = f.m
+    bulbs = [c for c in m.cubes if c.name == 'bulb']
+    for i, cube in enumerate(bulbs):
+        mid = tuple(a + s / 2 for a, s in zip(cube.at, cube.size))
+        bulb = m.bone(f'fuse{f.count}', mid, cube.bone)
+        cube.bone = bulb
+        # A brighter twin kept inside the bulb, like a flash skin. Lit, it bursts out past the glass.
+        halo = m.bone(f'fuse{f.count}_lit', mid, bulb)
+        f.count += 1
+        inner = tuple(s / 2 for s in cube.size)
+        lit = Box(*inner)
+        color = np.clip(cube.box.side[0, 0, :3] * .65 + 255 * .35, 0, 255).astype(np.uint8)
+        for face in (lit.side, lit.top, lit.bottom):
+            face[..., :3], face[..., 3] = color, 255
+        m.cube(halo, tuple(c - s / 2 for c, s in zip(mid, inner)), inner, lit, name='flash', glow=15)
+
+        def on(t, k=i / len(bulbs)):
+            # A chase that runs quicker and quicker, its gaps closing, then every bulb stays on.
+            return t > .88 or (2 * t + 5 * t * t + k) % 1 < .3 + .35 * t
+
+        def scale(t, k=i, on=on):
+            if not on(t):
+                return 1, 1, 1
+            s = 2.7 + .8 * late(t) + .35 * math.sin(t * 90 + k * 2.3)  # The twinkle.
+            return s, s, s
+        f.set(halo, 'scale', scale)
+        f.set(bulb, 'scale', lambda t: (1 + .35 * late(t),) * 3)
+        f.turn(bulb, lambda t, k=i: (0, 0, 9 * math.sin(t * 34 + k * 1.9) * (1 - .5 * t)))  # The garland sways.
     f.puff(1.08, 1.02)
     f.flash('#e6b53c', 12, strength=.55)
 
