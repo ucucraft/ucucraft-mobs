@@ -553,6 +553,8 @@ def export(root):
     sprites.export(write)   # the original items as flat pixel sprites: rose gold, hammer, lockpick, shimmer, ores
     import fish
     fish.export(write)      # the fishing plugin's fish, one 16x16 sprite per species
+    import wings
+    wings.export(write)     # glider wings worn like an elytra, one pair per mob family
     import artifacts
     artifacts.export(write)  # mob weapon artifacts as tool sprites, docs/RELICS.md
     (Path(root) / 'files.txt').write_text('\n'.join(files) + '\n')
