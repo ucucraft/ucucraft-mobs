@@ -29,7 +29,7 @@ Checked on a local server without a client: the rave crab and three guests stop 
 - The 30 new band mobs and the rave crab show with the right models.
 - `/mobs swarm` a few times in a row: the server log names a different plan each time, and the mobs differ from the last band.
 
-### Tinsel Creeper fairy lights blinking on fuse
+### Tinsel Creeper fairy lights blinking on fuse · #14
 
 **Kind:** Needs testing · **Environment:** staging server with a real client and the new model pack
 
@@ -120,7 +120,7 @@ The drop tables (`drops.yml`, docs/RELICS.md) ran on the local test server witho
 - [ ] Storied artifacts: the sword's extra experience, the pickaxe's right-click ore hint on stone, the spear's glow, the bow keeping arrows
 - [ ] The eight relics show their 3D props in hand, on the ground and in frames, and their 16 px sprites in the inventory
 
-### Cosmetic drops in game
+### Cosmetic drops in game · #15
 
 **Kind:** Needs testing · **Environment:** real client on the Sundered Sea world with Items
 
