@@ -482,7 +482,11 @@ public final class RegionalVariants implements Listener, Stage {
         var tables = drops.tables();
         Tier tier = tables.tier(v.slug());
         if (tier == null) tier = tier(v);
-        if (tier == null) return;
+        if (tier == null) {
+            // Everyday outfits have no tier and drop only the clothes they wear (DROPS.md).
+            if (v.plain()) drops.cosmetics(entity, v.slug(), 1.0 + Math.clamp(tags.difficulty(entity), 0, 100) / 100.0, event.getDrops());
+            return;
+        }
         Location at = entity.getLocation();
         String biome = at.getBlock().getBiome().getKey().toString();
         String region = WorldHooks.region(at);

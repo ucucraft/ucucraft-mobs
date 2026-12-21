@@ -89,6 +89,8 @@ $ART_PYTHON art/wiki.py --site ../ucucraft.github.io --out /tmp/wiki
 cd /tmp/wiki && $ART_PYTHON -m zensical serve   # or zensical build, then open site/index.html
 ```
 
+`$ART_PYTHON art/cosmetics.py ../ucucraft-items/src/main/resources` cuts the hats and coats the mobs wear (docs/DROPS.md, Appendix B) out of their models and writes them, with `cosmetics.yml`, into the Items pack. Add `--sheet review.png` for a contact sheet. Rerun it after changing a clothed mob's model, then rebuild Items.
+
 The generated YAML leaves `Model` explicitly empty. Omitting it defaults to the mob ID and BetterMob then attaches a second body. Deploy the plugin, YAML, models and new client pack together.
 
 ### Skin research and import

@@ -147,4 +147,19 @@ class DropTablesTest {
         assertEquals(1.25, TABLES.depthScale(-1));
         assertEquals(1, TABLES.depthScale(10));
     }
+
+    @Test
+    void cosmeticsRollPerPieceAtTheTierChance() {
+        var r = RandomGenerator.of("L64X128MixRandom");
+        int elite = 0, everyday = 0, n = 100_000;
+        for (int i = 0; i < n; i++) {
+            elite += TABLES.cosmetics("captain_blacktide", Tier.ELITE, 1, id -> true, r).size();
+            everyday += TABLES.cosmetics("plaid_zombie", null, 1, id -> true, r).size();
+        }
+        assertEquals(2 * n * .10, elite, n * .006);       // a hat and a coat, 10% each
+        assertEquals(2 * n * .01, everyday, n * .002);    // everyday outfits: 1% a piece
+        assertEquals(List.of(), TABLES.cosmetics("plaid_zombie", null, 1, id -> false, r));
+        assertEquals(List.of("straw_hat", "coat_straw_hat_skeleton"), TABLES.cosmeticPieces("straw_hat_skeleton"));
+        assertEquals(List.of("hat_deckhand", "coat_deckhand"), TABLES.cosmeticPieces("deckhand"));
+    }
 }

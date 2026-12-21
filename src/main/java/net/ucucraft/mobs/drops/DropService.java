@@ -132,7 +132,8 @@ public final class DropService implements Listener {
         int era = Math.max(0, countries.eraIndex(killer.getUniqueId()));
         var kill = new Kill(slug, pool, tier, trait, sea, place, placeScale, extraPlaces, region, difficulty, era, fatigue, bonus,
                 new Kill.Caps(tables.daily().gear() - caps[0], tables.daily().artifacts() - caps[1], tables.daily().oldRelics() - caps[2]));
-        var rolled = tables.roll(kill, random);
+        var rolled = new ArrayList<>(tables.roll(kill, random));
+        if (bonus) rolled.addAll(tables.cosmetics(slug, tier, difficulty, this::known, random));
         for (Loot loot : rolled) {
             var stack = build(loot, mobName, regionName);
             if (stack == null) continue;
@@ -146,6 +147,22 @@ public final class DropService implements Listener {
         }
         store(killer.getPersistentDataContainer(), caps);
         return rolled;
+    }
+
+    /** Cosmetics of a mob without a tier (an everyday outfit): 1% a piece by default. */
+    public List<Loot> cosmetics(LivingEntity mob, String slug, double difficulty, List<ItemStack> drops) {
+        if (!enabled() || !earned(mob)) return List.of();
+        var rolled = tables.cosmetics(slug, null, difficulty, this::known, random);
+        for (Loot loot : rolled) {
+            var stack = plain(loot.id(), 1);
+            if (stack != null) drops.add(stack);
+        }
+        return rolled;
+    }
+
+    /** Whether Items has this id: cosmetics exist only for the pieces a mob really wears. */
+    private boolean known(String id) {
+        return items.apply(id) != null;
     }
 
     /** Counts the kill in its area and returns how many the killer made there in the window. */

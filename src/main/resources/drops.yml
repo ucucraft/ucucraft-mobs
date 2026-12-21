@@ -10,12 +10,20 @@ enabled: true
 
 # Role tiers. A species below names its tier; a mob missing there gets one from its roster line.
 tiers:
-  common:   {common: 0.30, count: 1-1, trophy: 0.03, places: 1}
-  skilled:  {common: 0.40, count: 1-2, trophy: 0.05, places: 1}
-  champion: {common: 0.60, count: 1-2, trophy: 0.15, places: 2}
-  elite:    {common: 1.00, count: 1-3, trophy: 1.00, places: 3}
+  common:   {common: 0.30, count: 1-1, trophy: 0.03, places: 1, cosmetic: 0.015}
+  skilled:  {common: 0.40, count: 1-2, trophy: 0.05, places: 1, cosmetic: 0.02}
+  champion: {common: 0.60, count: 1-2, trophy: 0.15, places: 2, cosmetic: 0.04}
+  elite:    {common: 1.00, count: 1-3, trophy: 1.00, places: 3, cosmetic: 0.10}
 # A trophy marked rare rolls at this share of the tier's trophy chance.
 rare-trophy: 0.25
+
+# Cosmetics (DROPS.md, Cosmetics): each hat and coat a mob wears rolls on its own, at its tier's cosmetic chance
+# above, or at everyday-cosmetic for everyday outfits, which have no tier. The pieces are the Items ids
+# hat_<slug> and coat_<slug> (cut from the models by art/cosmetics.py); a mob listed under cosmetic-pieces
+# drops those ids instead. Ids Items does not know are skipped. Needs a kill players earned.
+everyday-cosmetic: 0.01
+cosmetic-pieces:
+  straw_hat_skeleton: [straw_hat, coat_straw_hat_skeleton]
 
 # Common drop for a mob without its own, by trait.
 traits: {bulky: LEATHER, swift: FEATHER, scout: ARROW, drain: SLIME_BALL, root: STICK, mark: GLOWSTONE_DUST,

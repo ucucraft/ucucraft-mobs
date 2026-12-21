@@ -119,3 +119,14 @@ The drop tables (`drops.yml`, docs/RELICS.md) ran on the local test server witho
 - [ ] Artifacts show their weapon sprite in hand and in the inventory, with the killer's era tier underneath (iron era: iron sword), and bows show their pool's bow
 - [ ] Storied artifacts: the sword's extra experience, the pickaxe's right-click ore hint on stone, the spear's glow, the bow keeping arrows
 - [ ] The eight relics show their 3D props in hand, on the ground and in frames, and their 16 px sprites in the inventory
+
+### Cosmetic drops in game
+
+**Kind:** Needs testing · **Environment:** real client on the Sundered Sea world with Items
+
+Each hat and coat rolls on its own (`cosmetic` per tier in `drops.yml`, `everyday-cosmetic` for everyday outfits). Only the unit tests have run the rolls.
+
+- [ ] Killing clothed mobs over a long session drops their own `hat_` and `coat_` pieces, at roughly the tier odds, and never a piece the mob does not wear
+- [ ] Everyday outfits (Plaid Zombie and the like) drop their clothes about 1 in 100, and the Straw Hat Skeleton drops the existing straw hat
+- [ ] A mob mostly killed by other mobs or the environment drops no cosmetic
+

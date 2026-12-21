@@ -2,7 +2,7 @@
 
 [Spawn guide](../REGIONAL_VARIANTS.md) · [Roster](../roster.txt) · [Mob settings](../src/main/resources/config.yml) · [Item definitions](../../ucucraft-items/src/main/resources/config.yml)
 
-Status: design. Decisions dated 2026-12-18. The Items materials, their recipes and models are built; the Mobs drop tables, cosmetics and the Countries and Skills hooks are not.
+Status: decisions dated 2026-12-18. The Items materials, the Mobs drop tables and the cosmetics with the wardrobe are built (cosmetics 2026-12-22); the Countries and Skills hooks are not.
 
 Today the drops say little about where a mob lived or what it was. A regional variant keeps its vanilla drops and rolls one habitat find: a supply 12% of the time, a trim template 3.5% and a profession scroll 0.8%. There are 14 rows for 113 surface variants. Cave and event mobs have no loot of their own. A creature with its own body drops one item for its whole kind, so all eight newts drop slime balls and all four golems drop raw iron. The season and weather `item-drops` table added upstream is the only part that depends on the species.
 
@@ -225,7 +225,7 @@ Items owns the IDs, names and models, and Mobs owns where each item drops. The l
 | `ambergris` | Whales (rare) | | | Golden (luxury) |
 | `serpent_scale` | Tidecoil Serpent | | Blacksmith hammer catalyst | Diamond (elite trophies) |
 
-Items also needs one more item key, `cosmetic: head|chest`, for the wardrobe below.
+The cosmetics below are not in `items.yml`: Items reads them from `cosmetics.yml`, which `art/cosmetics.py` writes with the models.
 
 ## Uses
 
@@ -261,18 +261,27 @@ These amounts are a first pass for playtesting. The trade-era proposal in [TRADE
 
 Mobs that wear clothes drop them. Each piece is one item per mob, as decided. Growths such as horns, antlers, wings, fins, sprouts, crystals, cairns and mushroom caps are left out, as are spiders, crabs, creatures with their own body, elementals, sea life and fauna. Creepers can drop only head pieces and the Jumper Creeper's jumper.
 
-That gives **116 hats and 114 coats**, listed in [Appendix B](#appendix-b-cosmetics). The Straw Hat Skeleton drops the existing `straw_hat`, so it needs no duplicate. Upstream season items such as the Christmas hat and fur hood keep their Weather effects and stay separate from these cosmetics.
+That gives **115 hats and 114 coats**, listed in [Appendix B](#appendix-b-cosmetics). The Straw Hat Skeleton drops the existing `straw_hat`, so it needs no duplicate. The Sanguine Piper's cap is switched off in its model, so it drops only its mantle. Upstream season items such as the Christmas hat and fur hood keep their Weather effects and stay separate from these cosmetics.
 
 ### Wardrobe (Items)
 
-- **Slots.** Each player has two cosmetic slots, head and chest, kept in the player's persistent data. Right-click a cosmetic to wear it, and the piece it replaces goes back to the inventory. `/wardrobe` opens an mcgui menu that shows both slots, a show/hide toggle for each, and a preview.
-- **Drawing.** Other players see the cosmetic where the helmet or chestplate would be, sent with `Player#sendEquipmentChange`. The real armor still protects. The overlay is sent again when tracking starts (`PlayerTrackEntityEvent`), when armor changes, on respawn and on world change. It is hidden while the wearer is invisible. An elytra always shows over a chest cosmetic.
+- **Slots.** Each player has two cosmetic slots, head and chest, kept in the player's persistent data. Right-click a cosmetic to wear it, and the piece it replaces goes back to the inventory. `/wardrobe` opens a menu that shows both slots, a show/hide toggle for each, and a preview. Clicking a cosmetic in your own inventory wears it, and clicking a worn one takes it off.
+- **Drawing.** Other players see the cosmetic where the helmet or chestplate would be, sent with `Player#sendEquipmentChange`. The real armor still protects. The overlay is sent again when tracking starts (`PlayerTrackEntityEvent`), when armor changes, on join, respawn and world change, and every 5 seconds. It is hidden while the wearer is invisible. An elytra or glider always shows over a chest cosmetic. Long coats also draw their skirts in the legs slot.
+- **Own view.** The client draws your own player from your real inventory, so you do not see your own cosmetics. `/wardrobe preview` (or the menu's mirror) puts a mannequin of you, wearing what others see, in front of you for 8 seconds. Only you can see it.
 - **Keeping.** Worn cosmetics never drop on death. Take a piece out of the wardrobe to trade it.
-- **Models.** Hats are item models worn on the head, like the straw hat with `slot: head`. Coats need an equipment layer (`equippable-model`), like the rose gold armor.
+- **Models.** Hats are item models worn on the head, like the straw hat with `slot: head`. Coats are equipment layers (`equipment/coat_<slug>.json` with a `humanoid` texture, and `humanoid_leggings` for long coats).
+- **Names.** "<Mob> <Piece>" in English, "<piece> · <Mob>" in Ukrainian, because the mob names exist only in English. The piece words are the `cosmetic-pieces` keys in Items' lang files.
+- **Drops.** Each piece the mob wears rolls on its own at the tier's `cosmetic` chance, times the difficulty factor, for kills players earned (the damage-share rule). Everyday outfits have no tier and roll at `everyday-cosmetic`. A piece Items does not know is skipped.
 
 ### Art
 
-`art/items.py` already exports season items made from mob parts. A new `art/cosmetics.py` would read each mob's model and keep the cubes under its head bone whose names match head pieces (hood, brim, hat, cap, crown, visor, helmet, halo, tricorn, bandana, turban, beanie, nightcap, goggles, veil, mask). It would keep the clothing on the body (coat, robe, cloak, cape, apron, jumper, shirt, mantle, scarf, sash, pack). It then refits the pieces to player proportions and exports item models and equipment textures into the Items pack. Zombie, skeleton, husk, stray, drowned and bogged pieces are close to player size. Enderman and creeper pieces need rescaling. Review the pieces on a contact sheet with `art/sheet.py` before shipping.
+`art/cosmetics.py` reads Appendix B and each mob's model. A hat keeps the cubes on the head that are not face or growth parts, placed around the player's head and scaled down when they would not fit an item model. A coat keeps the clothing cubes (coat, robe, cape, apron, jumper, shirt, mantle, scarf, sash, pack and the like) and maps each onto the player's body, arm or leg box in proportion, so enderman and creeper pieces fit too. Capes and tails go on the back. It writes only `hat_*` and `coat_*` files into the Items pack, appends them to `files.txt` and writes `cosmetics.yml`, so it never touches the other item art:
+
+```sh
+$ART_PYTHON art/cosmetics.py ../ucucraft-items/src/main/resources [--sheet review.png] [--only hat_a,coat_b]
+```
+
+Review the pieces with `--sheet` before shipping.
 
 ## Configuration
 
@@ -302,14 +311,15 @@ places:
   "event:blood_moon":  [...]
   "event:winter":      [...]   # the old pool:winter row
 depth: [{below: 0, scale: 1.25}, {below: -32, scale: 1.5, table: "cave:deep"}]
-cosmetics: {}   # filled from the art export: slug -> {head: hat_<slug>, chest: coat_<slug>}
+cosmetic-pieces:   # mobs whose pieces are not hat_<slug> and coat_<slug>
+  straw_hat_skeleton: [straw_hat, coat_straw_hat_skeleton]
 ```
 
 **Migration.** On first start, read the old `item-drops.drops` into `species.*.items` and `places."event:*"`. Read `variants.yml` supply, trim, custom pattern and profession into `places.<habitat>`. Keep `regional-finds.*` as the ladder defaults. Leave both old sections in place and ignore them afterwards. `variants.yml` keeps its biome fallbacks, which still decide the habitat.
 
 ## Work by plugin
 
-1. **Items**: ~~the 41 materials and their recipes~~ (done), the `cosmetic` key, the wardrobe, the overlay, and 230 cosmetic models from the art export.
+1. **Items**: ~~the 41 materials and their recipes, the wardrobe, the overlay and the 229 cosmetic models~~ (done).
 2. **Mobs**: `drops.yml` and its loader, the tier rule from roster fields, replacing `onDeath`'s regional finds and the single drop per kind, `SeaLife` trophies, hoard additions, `art/cosmetics.py`, and an update to the field guide's drop section.
 3. **Countries**: a requirement type for Items IDs, and the era options above.
 4. **Skills**: Hunter cost entries that accept Items IDs, a hook for marked kills, and a Blacksmith catalyst slot. Runesmith catalysts wait for the enchanting rework.
@@ -319,8 +329,8 @@ Suggested order: Items materials → Mobs tables (playable without cosmetics) �
 ## Open questions
 
 1. **Peaceful sea life.** Whales and the Isleback Turtle give sailors Luck. Does `ambergris` make killing them too attractive? It could instead wash up on beaches near whale routes.
-2. **Cosmetics in your own view.** The client draws your own player from your real inventory, so you will not see your own cosmetics in third person. Is the wardrobe preview enough, or is a display-entity version that everyone sees worth its jitter?
-3. **230 cosmetics.** Ship them in waves (pirates and everyday outfits first, then events, then habitats), or all at once after one review sheet?
+2. ~~**Cosmetics in your own view.**~~ Settled: the `/wardrobe preview` mannequin, seen only by you.
+3. ~~**230 cosmetics.**~~ Settled: all at once, after one review sheet.
 4. **Fauna.** Regional animals keep vanilla food drops. Should they get small regional extras, such as Musk Ox wool or Highland Cow hide?
 5. **Mimic loot.** Should mimics roll a Loot Chests table on top of their gold?
 6. **Rune patterns.** Rib, Silence, Dune, Host, Vex and Raiser are newly used here. Which enchantments should they carve once enchanting is reworked?
@@ -854,7 +864,7 @@ Common and trophy odds come from the tier table. A count after a name overrides 
 
 ## Appendix B: cosmetics
 
-IDs are `hat_<slug>` and `coat_<slug>`. The second word is the piece as drawn. Names in game read "<Mob> <Piece>", for example Harvest Warden Hat.
+IDs are `hat_<slug>` and `coat_<slug>`. The second word is the piece as drawn. Names in game read "<Mob> <Piece>", for example Harvest Warden Hat, and "<piece> · <Mob>" in Ukrainian.
 
 | Pool | Mob | Head | Chest |
 |---|---|---|---|
@@ -939,7 +949,7 @@ IDs are `hat_<slug>` and `coat_<slug>`. The second word is the piece as drawn. N
 | blood moon | Red Hart | — | `coat_red_hart` Mantle |
 | blood moon | Crimson Courier | `hat_crimson_courier` Hood | `coat_crimson_courier` Cape |
 | blood moon | Scarlet Herald | `hat_scarlet_herald` Crown | `coat_scarlet_herald` Coat |
-| blood moon | Sanguine Piper | `hat_sanguine_piper` Cap | `coat_sanguine_piper` Mantle |
+| blood moon | Sanguine Piper | — (cap switched off in the model) | `coat_sanguine_piper` Mantle |
 | blood moon | Rust Moon Ranger | `hat_rust_moon_ranger` Hood | `coat_rust_moon_ranger` Cape |
 | blood moon | Garnet Widow | `hat_garnet_widow` Veil | — |
 | blood moon | Moonblind Nomad | `hat_moonblind_nomad` Turban | `coat_moonblind_nomad` Coat |

@@ -24,7 +24,7 @@ public final class DropTables {
         int amount(RandomGenerator r) { return counted() ? r.nextInt(min, max + 1) : 1; }
     }
 
-    record Odds(double common, int min, int max, double trophy, int places) {}
+    record Odds(double common, int min, int max, double trophy, int places, double cosmetic) {}
     record Species(Tier tier, Spec common, Spec trophy, boolean rare) {}
     record Step(double chance, Loot.Kind kind, List<Spec> items, String value) {}
     record Weighted(Spec spec, int weight, boolean eliteOnly) {}
@@ -38,6 +38,8 @@ public final class DropTables {
 
     final boolean enabled;
     final Map<Tier, Odds> tiers = new EnumMap<>(Tier.class);
+    final Map<String, List<String>> cosmeticPieces = new HashMap<>();
+    final double everydayCosmetic;
     final double rareTrophy;
     final Map<String, String> traits = new HashMap<>();
     final Map<String, Species> species = new HashMap<>();
@@ -68,9 +70,13 @@ public final class DropTables {
             var s = t == null ? null : t.getConfigurationSection(tier.key());
             if (s == null) continue;
             int[] count = range(s.getString("count", "1-1"));
-            tiers.put(tier, new Odds(s.getDouble("common"), count[0], count[1], s.getDouble("trophy"), s.getInt("places", 1)));
+            tiers.put(tier, new Odds(s.getDouble("common"), count[0], count[1], s.getDouble("trophy"), s.getInt("places", 1),
+                    s.getDouble("cosmetic")));
         }
         rareTrophy = yaml.getDouble("rare-trophy", .25);
+        everydayCosmetic = yaml.getDouble("everyday-cosmetic", .01);
+        var pieces = yaml.getConfigurationSection("cosmetic-pieces");
+        if (pieces != null) for (String slug : pieces.getKeys(false)) cosmeticPieces.put(slug, List.copyOf(pieces.getStringList(slug)));
         strings(yaml.getConfigurationSection("traits"), traits);
         var sp = yaml.getConfigurationSection("species");
         if (sp != null) for (String slug : sp.getKeys(false)) {
@@ -170,6 +176,26 @@ public final class DropTables {
     public String craftable(int era) {
         if (craftable.isEmpty()) return "stone";
         return craftable.get(Math.clamp(era, 0, craftable.size() - 1));
+    }
+
+    /** The cosmetic ids a mob may drop: hat_ and coat_ of its slug unless cosmetic-pieces lists its own. */
+    public List<String> cosmeticPieces(String slug) {
+        return cosmeticPieces.getOrDefault(slug, List.of("hat_" + slug, "coat_" + slug));
+    }
+
+    /**
+     * Layer 4: each piece the mob wears rolls on its own. tier is null for everyday outfits. known filters out
+     * pieces Items does not have (a mob with only a hat has no coat_ id).
+     */
+    public List<Loot> cosmetics(String slug, Tier tier, double difficulty, java.util.function.Predicate<String> known, RandomGenerator r) {
+        var out = new ArrayList<Loot>();
+        if (!enabled) return out;
+        Odds odds = tier == null ? null : tiers.get(tier);
+        double p = (odds == null ? everydayCosmetic : odds.cosmetic()) * Math.max(1, difficulty);
+        for (String id : cosmeticPieces(slug)) {
+            if (known.test(id) && chance(r, p)) out.add(Loot.item(id, 1));
+        }
+        return out;
     }
 
     public List<Loot> roll(Kill kill, RandomGenerator r) {
