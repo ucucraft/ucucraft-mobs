@@ -27,6 +27,7 @@ Every mob starts from the proportions of its vanilla counterpart and gets its ow
 | `art/guide.html` | Template for the interactive field guide |
 | `art/items.py`, `art/farm.py` | Season and weather items, crops at four stages, seeds, harvests and dishes (exported into the UcucraftItems pack) |
 | `art/wiki.py`, `art/wiki/` | The model pages of the UCUCraft wiki at https://ucucraft.github.io: a Markdown page per creature, ship and item, thumbnails, model files and the 3D viewer (`art/wiki/models.js`, `models.css`) |
+| `art/worn.py` | The wardrobe hats and coats for the wiki, read from the Items pack and worn by a mannequin |
 
 Clips are spawn, idle, walk, chase, aggro, carry, swim, attack, shoot, swell, leap, graze, hurt and death, where they apply, and one or two for each special move. Walk speed follows real ground speed. BetterModel plays the death clip and then removes the model. `Bodies.death` must clear every other clip first, because a clip with higher priority would hide it and leave the model standing.
 

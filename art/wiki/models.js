@@ -46,7 +46,7 @@ function start(root, m){
  prepare(m);for(const k in m.coats||{}){m.coats[k]={...m,coats:0,quads:0,box:0,...m.coats[k]};prepare(m.coats[k])}
  if(m.prize){Object.assign(m.prize,{bones:m.bones,clips:{},base:'ship',water:-2});prepare(m.prize)}
  for(const id in m.crewModels||{}){const c=m.crewModels[id];prepare(c);load(c.png)}
- const ship=m.base=='ship',sea=m.base=='sea creature';zoom=m.zoom||(ship?1.5:sea?1.45:1);yaw=sea||ship?58:28;
+ const ship=m.base=='ship',sea=m.base=='sea creature';zoom=m.zoom||(ship?1.5:sea?1.45:1);yaw=m.yaw??(sea||ship?58:28);
  const worn=f=>(f.tack||[]).filter(k=>tacked[k]).map(k=>[k,0]);
  function pose(f,t){const c=f.clips[clip];let a=t-t0;const on=f.clips[clip+'_on'];if(on){const A=c[0],B=clip=='burrow'?.5:Math.max(1.6,on[0]*2),C=clip=='burrow'?f.clips.spawn[0]:.1;a%=A+B+C+.7;const u=[['idle',t]];return a<A?[...u,[clip,a]]:a<A+B?[...u,[clip+'_on',a-A]]:clip=='burrow'?[...u,['spawn',a-A-B]]:u}if(c&&!c[1])a%=c[0]+.9;return[...new Set(UNDER[clip]||['idle'])].map(n=>[n,t]).concat([[clip,a]])}
  function paint(f,s,w,h){gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const b=frame(f),V=mul(rot(pitch,0,0),rot(0,180+yaw,0)),D=b.r*4.4/zoom,fov=3.6,asp=w/h;

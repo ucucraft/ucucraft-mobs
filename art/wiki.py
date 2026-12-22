@@ -7,9 +7,10 @@ The site repo owns the design and the hand-written pages (zensical.toml, docs/).
 the build folder and adds a page for every model drawn in this art kit, each with a turnable 3D view:
   creatures/  every mob, animal and mount, by where it lives
   ships/      the pirate fleet, with crews on deck and the captured block builds
-  items/      season and weather items, crops at each stage, seeds, harvests and dishes
+  items/      season and weather items, crops at each stage, seeds, harvests and dishes, and the wardrobe's hats
+              and coats worn by a mannequin (art/worn.py, from the models in ucucraft-items' pack)
 plus thumbnails, one JSON file per model (assets/models) and the viewer (javascripts/models.js). The generated
-menu fills the "@creatures", "@ships" and "@items" marks in zensical.toml (or replaces its `# models` line), and {{creatures}}, {{ships}} and {{items}} in the site's
+menu fills the "@creatures", "@ships" and "@items" marks in zensical.toml (or replaces its `# models` line), and {{creatures}}, {{ships}}, {{items}} and {{cosmetics}} in the site's
 pages become the counts.
 
 Item facts come from the sibling repos' configs and language files: ucucraft-items (names, lore, food, recipes),
@@ -44,6 +45,7 @@ import items  # noqa: E402
 SEASON_ITEMS = list(items.ITEMS)
 import farm  # noqa: E402,F401  (registers the crops, seeds, produce and dishes)
 import relics  # noqa: E402,F401  (registers the country relics)
+import worn  # noqa: E402  (the wardrobe cosmetics on a mannequin)
 from render import Scene  # noqa: E402
 
 DISHES = ['rice_bowl', 'chili_stew', 'garden_salad', 'roasted_corn', 'hot_tea', 'iced_tea', 'coffee']
@@ -58,9 +60,12 @@ CATEGORIES = dict(
     seeds=('seeds', 'Seeds', '8fc3e4 e8f0dc 6b4a2e', 'Seeds, cuttings and runners. Break grass or ferns in a crop\'s home lands to find them.'),
     produce=('harvest', 'Harvest', '8cc7e6 f7e6b8 a0784a', 'What the crops give. Some are eaten raw, the rest go into the kitchen.'),
     dish=('kitchen', 'Kitchen', 'd9b28a f8e8cc 8a5a3a', 'Dishes cooked from the harvest. Hot ones warm you and cold ones cool you.'),
-    relic=('relics', 'Country relics', 'b8a888 efe6d2 6a5a44', 'Trophies of the poor lands. Tough monsters drop them there, and a country sets them in its shrine for an effect it shares.'))
+    relic=('relics', 'Country relics', 'b8a888 efe6d2 6a5a44', 'Trophies of the poor lands. Tough monsters drop them there, and a country sets them in its shrine for an effect it shares.'),
+    mob_hat=('mob-hats', 'Mob hats', 'b9b3d6 f1e7ea 5f5668', 'Hats, hoods, crowns and masks cut from the mobs that wear them. Right-click one to wear it over your helmet: it only changes how you look.'),
+    mob_coat=('mob-coats', 'Mob coats', 'b9b3d6 f1e7ea 5f5668', 'Coats, capes, robes and scarves cut from the mobs that wear them. Right-click one to wear it over your chestplate: it only changes how you look.'))
+COSMETIC = ('mob_hat', 'mob_coat')
 KIND = dict(head='Hat', worn='Clothing', held='Held in either hand', gem='Find', crop='Crop', seeds='Seed', produce='Harvest', dish='Dish',
-            relic='Country relic, set in a country shrine')
+            relic='Country relic, set in a country shrine', mob_hat='Cosmetic, worn on the head', mob_coat='Cosmetic, worn on the body')
 SLOT = dict(chest='on the body', feet='on the feet', head='on the head', legs='on the legs')
 # Where each creature section's mobs live: place in the guide entry, folder, title, one page per pool, intro.
 SECTIONS = [
@@ -75,7 +80,8 @@ SECTIONS = [
     ('Encounter', 'encounters', 'War bands', False, 'Bands of the land\'s own monsters that come for players, and the rave crab.'),
 ]
 # Which regions drop which country relic, from Mobs' drops.yml.
-RELIC_REGIONS = (yaml.safe_load((HERE.parent / 'src/main/resources/drops.yml').read_text()).get('relics') or {}).get('regions') or {}
+DROPS = yaml.safe_load((HERE.parent / 'src/main/resources/drops.yml').read_text())
+RELIC_REGIONS = (DROPS.get('relics') or {}).get('regions') or {}
 FINDS = {'meteoric-iron': ('meteoric_iron', 'meteors that land in a meteor shower'),
          'pumice': ('pumice', 'lava bombs from a volcanic eruption'),
          'obsidian-glass': ('obsidian_glass', 'lava bombs from a volcanic eruption'),
@@ -85,7 +91,7 @@ MATERIALS = dict(POTION='Water Bottle', BOWL='Bowl', GLASS_BOTTLE='Glass Bottle'
 NEW = '!!! note "Not on the server yet"\n    {} is drawn but not on the server yet.\n'
 # Fields the viewer does not need.
 TEXT_ONLY = {'facts', 'words', 'cmd', 'trait', 'name', 'pool', 'place', 'build', 'span', 'new', 'light', 'home', 'ride',
-             'fleet', 'guns', 'hull', 'speed', 'kind', 'noun', 'thumb', 'id', 'cat', 'crop', 'slot'}
+             'fleet', 'guns', 'hull', 'speed', 'kind', 'noun', 'thumb', 'id', 'cat', 'crop', 'slot', 'mob'}
 
 
 def yml(path):
@@ -141,6 +147,14 @@ class Facts:
         self.belts = flang.get('belts') or {}
         drops = yml(HERE.parent / 'src/main/resources/config.yml').get('item-drops') or {}
         self.drops = (drops.get('drops') or {}) if drops.get('enabled', True) else {}
+        # The wardrobe: names and lore the way Items' Wardrobe builds them.
+        self.pack = res / 'pack'
+        self.cosmetics = yml(res / 'cosmetics.yml').get('cosmetics') or {}
+        pieces, lore = lang.get('cosmetic-pieces') or {}, lang.get('cosmetic-lore') or {}
+        for id, c in self.cosmetics.items():
+            template = lang.get('cosmetic-name') or '<mob> <piece>'
+            self.names[id] = plain(template.replace('<piece>', pieces.get(c['piece'], c['piece'])).replace('<mob>', c['mob']))
+            self.lore[id] = ' '.join(plain(x) for x in lore.get(c['slot']) or [])
 
     def name(self, id):
         return self.names.get(id) or id.replace('_', ' ').title()
@@ -182,6 +196,13 @@ class Facts:
             for item_id, chance in (self.drops.get(key) or {}).items():
                 out.append((item_id, chance, key.startswith('pool:')))
         return out
+
+    def cosmetic_drops(self, slug_):
+        """(item, chance) for the hat and coat a mob drops: DropTables.cosmetics in Java."""
+        tier = ((DROPS.get('species') or {}).get(slug_) or {}).get('tier')
+        chance = DROPS['tiers'][tier].get('cosmetic', 0) if tier else DROPS.get('everyday-cosmetic', .01)
+        own = (DROPS.get('cosmetic-pieces') or {}).get(slug_) or [f'hat_{slug_}', f'coat_{slug_}']
+        return [(id, chance) for id in own if id in self.cosmetics or id in self.defs]
 
     def finds(self, id):
         return [(self.gear['drops'][k], where) for k, (item_id, where) in FINDS.items()
@@ -286,6 +307,9 @@ def item_models(facts):
         else:
             crop = next((c for c, spec in facts.crops.items() if spec.get('produce', c) == id), None)
             out.append(entry(id, 'produce', model, crop=crop))
+    for id, c in facts.cosmetics.items():
+        cat = 'mob_hat' if c['slot'] == 'head' else 'mob_coat'
+        out.append(entry(id, cat, worn.model(facts.pack, id, c['slot'], c.get('legs')), mob='sea_' + id.split('_', 1)[1]))
     order = list(CATEGORIES)
     out.sort(key=lambda e: order.index(e['cat']))
     return out
@@ -635,9 +659,12 @@ def creature_page(site, facts, creatures, e):
     if e.get('moves'):
         md += ['## Special moves\n', *[f'- **{label}**: {text}.' for _, label, text in e['moves']], '']
     drops = facts.mob_drops(e['id'].replace('sea_', ''), slug(e['pool']).replace('-', '_'))
-    if drops:
+    wears = facts.cosmetic_drops(e['id'].replace('sea_', '')) if e['place'] not in ('Mounts', 'Animals') else []
+    if drops or wears:
         md += ['## Drops\n', '| Item | Chance | |', '|---|---|---|']
         md += [f"| {site.link(here, ('item', i))} | {pct(c)} | {'every ' + e['pool'] + ' mob' if via else ''} |" for i, c, via in drops]
+        wardrobe = os.path.relpath('mechanics/wardrobe.md', os.path.dirname(here))
+        md += [f"| {site.link(here, ('item', i))} | {pct(c)} | for your [wardrobe]({wardrobe}) |" for i, c in wears]
         md.append('')
     crews = [s for s in site.ships if any(c[0] == e['id'] for c in s['crew'])]
     if crews:
@@ -705,6 +732,10 @@ def item_page(site, facts, creatures, e):
     for k, chance in facts.drop_sources(id):
         target, label = pool_key(site, creatures, k)
         get.append(f"Dropped by {site.link(here, target, label) if target else label} ({pct(chance)})")
+    for mob in creatures:
+        if mob['place'] not in ('Mounts', 'Animals'):
+            get += [f"Dropped by {site.link(here, ('creature', mob['id']))}, which wears it ({pct(c)}, more at high difficulty)"
+                    for i, c in facts.cosmetic_drops(mob['id'].replace('sea_', '')) if i == id]
     get += [f'Found {pct(c)} of the time from {where}' for c, where in facts.finds(id)]
     get += [recipe_text(site, facts, here, r) for r in facts.made_by(id)]
     if cat == 'seeds':
@@ -717,6 +748,8 @@ def item_page(site, facts, creatures, e):
         drops = os.path.relpath('mechanics/drops.md', os.path.dirname(here))
         get.append(f"Dropped by Champions (1%) and Elites (10%) in {', '.join(regions)} ([drops]({drops}#relics))")
         uses.append(f"Set it in your country's [shrine]({shrine}) for an effect the whole country shares")
+    if cat in COSMETIC:
+        uses.append(f"Wear it in your [wardrobe]({os.path.relpath('mechanics/wardrobe.md', os.path.dirname(here))}): others see it over your armour")
     if cat == 'produce' and crop:
         get.append(f"Harvesting the {site.link(here, ('item', 'crop_' + crop), facts.crop_names.get(crop, crop) + ' plant')}")
     if get and cat != 'crop':
@@ -787,16 +820,29 @@ def index_pages(site, creatures, ships, things, by_key):
     # Items
     here = 'items/index.md'
     md = ['# Items\n', f'{len(things)} custom items: clothing, instruments and finds from the seasons and the weather, and the crops, seeds, '
-          'harvests and dishes of the farms. Each page says what the item does, where it comes from and what it makes.\n']
+          'harvests and dishes of the farms, and the hats and coats mobs drop for your wardrobe. Each page says what the item does, where it comes from and what it makes.\n']
     for cat, (folder, title, _, intro) in CATEGORIES.items():
         group = [('item', e['id']) for e in things if e['cat'] == cat]
         if group:
-            md += [f"## {site.link(here, ('category', cat))}\n", intro + '\n', site.grid(here, group, by_key)]
+            md += [f"## {site.link(here, ('category', cat))}\n", intro + '\n', site.grid(here, group[:8] if cat in COSMETIC else group, by_key)]
+            if cat in COSMETIC and len(group) > 8:
+                md.append(f"And {len(group) - 8} more in {site.link(here, ('category', cat))}.\n")
     site.pages[here] = '\n'.join(md)
     for cat, (folder, title, _, intro) in CATEGORIES.items():
         group = [e for e in things if e['cat'] == cat]
         cat_here = site.paths[('category', cat)]
-        site.pages[cat_here] = '\n'.join([f'# {title}\n', intro + '\n', site.grid(cat_here, [('item', e['id']) for e in group], by_key)])
+        md = [f'# {title}\n', intro + '\n']
+        if cat in COSMETIC:
+            # By where the mobs live, in the order of the Creatures tab.
+            md.append(f"How wearing them works: [the wardrobe]({os.path.relpath('mechanics/wardrobe.md', os.path.dirname(cat_here))}).\n")
+            place_of = {e['id']: e['place'] for e in creatures}
+            for place, _, name, _, _ in SECTIONS:
+                here_from = [('item', e['id']) for e in group if place_of[e['mob']] == place]
+                if here_from:
+                    md += [f"## {site.link(cat_here, ('section', place), name)}\n", site.grid(cat_here, here_from, by_key)]
+        else:
+            md.append(site.grid(cat_here, [('item', e['id']) for e in group], by_key))
+        site.pages[cat_here] = '\n'.join(md)
 
 
 def nav(site, creatures, ships, things):
@@ -901,7 +947,7 @@ def main():
         if key[0] == 'ship':
             data['crewModels'] = {id: crew_models[id] for id in dict.fromkeys(c[0] for c in e['crew']) if id in crew_models}
         (models / model_name(key)).write_text(json.dumps(data, separators=(',', ':')))
-        jobs.append((e, str(thumbs / thumb_name(key)), dict(yaw=58, pitch=16) if key[0] == 'ship' else {}))
+        jobs.append((e, str(thumbs / thumb_name(key)), dict(yaw=58, pitch=16) if key[0] == 'ship' else dict(yaw=e['yaw']) if 'yaw' in e else {}))
     with ProcessPoolExecutor() as pool:
         list(pool.map(thumbnail, jobs, chunksize=8))
     home = docs / 'assets/home'
@@ -913,7 +959,7 @@ def main():
     hero(*pick(ships, 'ship_galleon', 'ship_brig'), home / 'hero.png')
 
     # Counts in the hand-written pages, the menu and the build record.
-    counts = dict(creatures=len(creatures), ships=len(ships), items=len(things))
+    counts = dict(creatures=len(creatures), ships=len(ships), items=len(things), cosmetics=len(facts.cosmetics))
     trees = None
     for page in docs.rglob('*.md'):
         text = page.read_text()
