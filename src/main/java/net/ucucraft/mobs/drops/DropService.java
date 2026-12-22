@@ -161,7 +161,7 @@ public final class DropService implements Listener {
     }
 
     /** Whether Items has this id: cosmetics exist only for the pieces a mob really wears. */
-    private boolean known(String id) {
+    public boolean known(String id) {
         return items.apply(id) != null;
     }
 
@@ -201,6 +201,9 @@ public final class DropService implements Listener {
             case ARTIFACT -> artifact(loot, mobName, regionName);
         };
     }
+
+    /** An example of a drop for the bestiary, or null when nothing on this server has that id. */
+    public ItemStack sample(Loot loot, String mobName, String regionName) { return build(loot, mobName, regionName); }
 
     private ItemStack plain(String id, int amount) {
         if (!id.equals(id.toUpperCase(Locale.ROOT))) {

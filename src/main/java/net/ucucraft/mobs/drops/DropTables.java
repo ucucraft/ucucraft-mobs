@@ -198,6 +198,46 @@ public final class DropTables {
         return out;
     }
 
+    /** A drop and its chance before difficulty, hardship and fatigue. */
+    public record Listed(Loot loot, double chance) {
+        /** Two separate rolls for the same thing. */
+        public Listed and(double other) { return new Listed(loot, 1 - (1 - chance) * (1 - Math.min(1, other))); }
+    }
+
+    /**
+     * What a mob can drop, for the bestiary: its own things first, then those of its place. The rolls every fighter
+     * shares (salvaged armour and relics) are left out. A null tier is an everyday outfit, which drops only clothes.
+     */
+    public List<Listed> listing(String slug, String trait, boolean sea, Tier tier, String place, java.util.function.Predicate<String> known) {
+        var out = new ArrayList<Listed>();
+        if (!enabled) return out;
+        Odds odds = tier == null ? null : tiers.get(tier);
+        if (odds != null) {
+            Species sp = species.get(slug);
+            Spec common = sp != null && sp.common() != null ? sp.common() : Spec.parse(traits.get(trait));
+            if (!sea && common != null) out.add(new Listed(Loot.item(common.id(), 1), odds.common()));
+            if (sp != null && sp.trophy() != null)
+                out.add(new Listed(Loot.item(sp.trophy().id(), 1), odds.trophy() * (sp.rare() ? rareTrophy : 1)));
+            Weapon weapon = weapons.get(slug);
+            String bow = weapon == null ? archers.get(slug) : null;
+            if (weapon != null || bow != null) out.add(new Listed(new Loot(Loot.Kind.ARTIFACT,
+                    weapon != null ? "artifact_" + slug : "artifact_bow_" + bow, 1, TIERS.getFirst(), weapon != null ? weapon.base() : "bow",
+                    weapon != null ? weapon.piece() : bow, tier.tough(), 1), artifactOdds.getOrDefault(tier, 0.)));
+        }
+        if (tier == null || odds != null) for (String id : cosmeticPieces(slug))
+            if (known.test(id)) out.add(new Listed(Loot.item(id, 1), odds == null ? everydayCosmetic : odds.cosmetic()));
+        if (odds != null && place != null) for (Step step : places.getOrDefault(place, List.of())) {
+            if (step.kind() != Loot.Kind.ITEM) {
+                out.add(new Listed(Loot.of(step.kind(), step.value(), 1), 1 - Math.pow(1 - step.chance(), odds.places())));
+                continue;
+            }
+            double each = step.chance() / step.items().size();
+            for (Spec spec : step.items()) out.add(new Listed(Loot.item(spec.id(), 1), 1 - Math.pow(1 - each, odds.places())));
+        }
+        out.removeIf(listed -> listed.chance() <= 0);
+        return out;
+    }
+
     public List<Loot> roll(Kill kill, RandomGenerator r) {
         var out = new ArrayList<Loot>();
         if (!enabled || kill.tier() == null) return out;

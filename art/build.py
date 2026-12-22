@@ -7,6 +7,7 @@ import math
 import re
 import sys
 import zlib
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -18,6 +19,7 @@ from core import dump
 from morphs import recolour
 from kit import DESIGNS
 from sheet import build as draw
+import icons
 import ships
 
 for module in sorted(HERE.glob('mobs_*.py')):
@@ -105,7 +107,7 @@ def guide_entry(mob, data):
 
 def build(out):
     build_pack.build(out)
-    entries, wrong, count = [], {}, 0
+    entries, wrong, count, portraits = [], {}, 0, []
     with ZipFile(out / 'sea-content.zip', 'w', ZIP_DEFLATED) as pack:
         def write(name, text):  # Fixed timestamps keep rebuilds byte-identical.
             info = ZipInfo(name, (2026, 1, 1, 0, 0, 0))
@@ -118,6 +120,7 @@ def build(out):
                 wrong[mob.name] = light(model)
             write(f'BetterModel/models/sea_{mob.slug}.bbmodel', text)
             data = json.loads(text)
+            portraits.append((mob.slug, data))
             entry = guide_entry(mob, data)
             entries.append(entry)
             count += 1
@@ -132,6 +135,10 @@ def build(out):
                 else:
                     entry.setdefault('morphs', {})[colour] = skin['textures'][0]['source'].split(',')[1]
                 count += 1
+        with ProcessPoolExecutor(4) as pool:
+            for slug, sizes in pool.map(icons.pictures, portraits, chunksize=8):
+                for size, png in sizes.items():
+                    write(f'UcucraftMobs/bestiary/{size}/{slug}.png', png)
         write('BetterMob/mobs/sea.yml', (out / 'sea.yml').read_text())
     entries[:0] = ships.entries()
     entries.sort(key=lambda e: e['place'] != 'Mounts')

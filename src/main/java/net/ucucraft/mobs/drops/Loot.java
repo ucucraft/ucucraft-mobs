@@ -8,6 +8,6 @@ package net.ucucraft.mobs.drops;
 public record Loot(Kind kind, String id, int amount, String tier, String base, String piece, boolean storied, double durability) {
     public enum Kind { ITEM, SCROLL, TEMPLATE, ARTIFACT, GEAR, RELIC, OLD_RELIC }
 
-    static Loot item(String id, int amount) { return new Loot(Kind.ITEM, id, amount, null, null, null, false, 1); }
-    static Loot of(Kind kind, String id, int amount) { return new Loot(kind, id, amount, null, null, null, false, 1); }
+    public static Loot item(String id, int amount) { return new Loot(Kind.ITEM, id, amount, null, null, null, false, 1); }
+    public static Loot of(Kind kind, String id, int amount) { return new Loot(kind, id, amount, null, null, null, false, 1); }
 }

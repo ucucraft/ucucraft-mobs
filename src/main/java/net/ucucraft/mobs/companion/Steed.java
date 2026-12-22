@@ -45,6 +45,8 @@ public enum Steed {
     }
 
     public String slug() { return name().toLowerCase(Locale.ROOT); }
+    /** The land pool it lives in, empty for the cave and sea ones. */
+    public String home() { return home; }
     public boolean raft() { return this == ISLEBACK_TURTLE; }
     public boolean swims() { return body == Nautilus.class; }
     /** Sea creatures are drawn at half size. */

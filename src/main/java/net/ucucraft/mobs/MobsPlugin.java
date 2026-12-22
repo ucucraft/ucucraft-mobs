@@ -73,7 +73,9 @@ public final class MobsPlugin extends JavaPlugin {
         swarm.warbands(variants.warbands());
         showcase = new MobShowcase(this, engine, guard, tags, variants);
         getServer().getPluginManager().registerEvents(showcase, this);
+        var bestiary = new net.ucucraft.mobs.variant.Bestiary(this, variants, drops, tags, lang);
         reloadAll();
+        bestiary.start();
         stables = new Stables(this, variants.wardrobe(), lang, random);
         variants.stables(stables);
         if (Pirates.possible()) pirates = new Pirates(this, variants, lang, rewards, difficulty, random);
@@ -88,6 +90,8 @@ public final class MobsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new IgnoreTargetListener(difficulty, tags), this);
         getServer().getPluginManager().registerEvents(new SwarmDeathListener(tags, rewards), this);
 
+        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> event.registrar()
+                .register("bestiary", "Mobs you have met", List.of("бестіарій"), bestiary));
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> event.registrar()
                 .register("mobs", "UCUCraft mobs", List.of(),
                         new MobsCommand(lang, difficulty, swarm, showcase, pirates, stables, this::reloadAll)));

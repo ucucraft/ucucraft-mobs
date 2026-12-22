@@ -6,6 +6,8 @@ import eu.northsoft.bettermob.api.event.mob.BetterMobLoadEvent;
 import kr.toxicity.model.api.BetterModel;
 import net.kyori.adventure.text.Component;
 import net.ucucraft.mobs.companion.Stables;
+import net.ucucraft.mobs.drops.DropTables;
+import net.ucucraft.mobs.drops.Loot;
 import net.ucucraft.mobs.drops.Tier;
 import net.ucucraft.mobs.mob.MobTags;
 import net.ucucraft.mobs.pirate.Stage;
@@ -349,7 +351,38 @@ public final class RegionalVariants implements Listener, Stage {
         return net.ucucraft.mobs.drops.Scrolls.template(id);
     }
 
-    private Variant variant(Entity mob) {
+    /** Everything the bestiary lists for a mob: its body's leavings, drops.yml and item-drops, one row for each item. */
+    List<DropTables.Listed> listing(Variant v) {
+        var rows = new ArrayList<DropTables.Listed>();
+        boolean on = drops != null && drops.enabled();
+        if (v.sea()) {
+            var life = SeaLife.of(v.slug());
+            if (life.loot != null) rows.add(new DropTables.Listed(Loot.item(life.loot, 1), Math.min(1, life.lootChance)));
+            if (life.boss()) rows.add(new DropTables.Listed(Loot.item("HEART_OF_THE_SEA", 1), .2));
+        }
+        Kin kin = v.kin();
+        if (kin != null && kin.loot != null && !(on && drops.tables().hasSpecies(v.slug())))
+            rows.add(new DropTables.Listed(Loot.item(kin.loot, 1), .6));
+        if (on) {
+            Tier tier = drops.tables().tier(v.slug());
+            if (tier == null) tier = tier(v);
+            String cave = "cave:" + (v.pool().equals("the_deep") ? "deep" : v.pool());
+            String place = roster.cavePool(v.pool()) ? drops.tables().hasPlace(cave) ? cave : "cave:any"
+                    : roster.eventPool(v.pool()) ? "event:" + v.pool() : roster.landPool(v.pool()) ? v.pool() : null;
+            if (tier != null || v.plain()) rows.addAll(drops.tables().listing(v.slug(), v.trait(), v.sea(), tier, place, drops::known));
+        }
+        var section = plugin.getConfig().getConfigurationSection("item-drops");
+        if (section != null && section.getBoolean("enabled", true)) for (String key : List.of(v.slug(), "pool:" + v.pool())) {
+            var table = section.getConfigurationSection("drops." + key);
+            if (table != null) for (String id : table.getKeys(false)) rows.add(new DropTables.Listed(id.startsWith("template:")
+                    ? Loot.of(Loot.Kind.TEMPLATE, id.substring(9), 1) : Loot.item(id, 1), Math.min(1, table.getDouble(id))));
+        }
+        var merged = new LinkedHashMap<String, DropTables.Listed>();
+        for (var row : rows) merged.merge(row.loot().kind() + ":" + row.loot().id(), row, (a, b) -> a.and(b.chance()));
+        return List.copyOf(merged.values());
+    }
+
+    Variant variant(Entity mob) {
         String slug = mob.getPersistentDataContainer().get(identity, PersistentDataType.STRING);
         if (slug == null) return null;
         Variant v = roster.byId.get("sea_" + slug);
@@ -522,8 +555,9 @@ public final class RegionalVariants implements Listener, Stage {
         return Tier.COMMON;
     }
 
-    /** "frostglass_archer" -> "Frostglass Archer". */
+    /** "frostglass_archer" -> "Frostglass Archer". The old encounter ids run their words together: "VoidStalker" -> "Void Stalker". */
     static String displayName(Variant v) {
+        if (!v.id().startsWith("sea_")) return v.id().replaceAll("(?<=[a-z])(?=[A-Z])", " ");
         return net.ucucraft.mobs.drops.DropService.title(v.slug());
     }
 

@@ -27,6 +27,7 @@ Every mob starts from the proportions of its vanilla counterpart and gets its ow
 | `art/guide.html` | Template for the interactive field guide |
 | `art/items.py`, `art/farm.py` | Season and weather items, crops at four stages, seeds, harvests and dishes (exported into the UcucraftItems pack) |
 | `art/wiki.py`, `art/wiki/` | The model pages of the UCUCraft wiki at https://ucucraft.github.io: a Markdown page per creature, ship and item, thumbnails, model files and the 3D viewer (`art/wiki/models.js`, `models.css`) |
+| `art/icons.py` | The pictures of `/bestiary`, two sizes for each mob |
 | `art/worn.py` | The wardrobe hats and coats for the wiki, read from the Items pack and worn by a mannequin |
 
 Clips are spawn, idle, walk, chase, aggro, carry, swim, attack, shoot, swell, leap, graze, hurt and death, where they apply, and one or two for each special move. Walk speed follows real ground speed. BetterModel plays the death clip and then removes the model. `Bodies.death` must clear every other clip first, because a clip with higher priority would hide it and leave the model standing.
@@ -71,7 +72,7 @@ root=$PWD
 ## Install on a staging server
 
 1. With Paper stopped, back up existing plugin data. Install `libs/bettermob-1.3.0.jar`, `libs/bettermodel-3.9.0-paper.jar` and `build/libs/ucucraft-mobs-0.9.0.jar` in `plugins/`. Replace any older UCUCraft Mobs jar. MythicMobs is no longer required. Other plugins may still depend on it.
-2. Extract `build/sea/sea-content.zip` **inside** `plugins/`. This provides `BetterMob/mobs/sea.yml` and `BetterModel/models/sea_*.bbmodel`. Install Weather for local events and seasons, Natural Resources for the authored map, Countries for the era metric and Items for the Christmas hat.
+2. Extract `build/sea/sea-content.zip` **inside** `plugins/`. This provides `BetterMob/mobs/sea.yml`, `BetterModel/models/sea_*.bbmodel` and the `/bestiary` pictures in `UcucraftMobs/bestiary`. BetterModel puts the pictures in its client pack when it builds it. Install Weather for local events and seasons, Natural Resources for the authored map, Countries for the era metric and Items for the Christmas hat.
 3. Start Paper. Check model loading and run `/bmob validate`. Distribute BetterModel's generated client pack (default `plugins/BetterModel/build.zip`) alongside the existing Items and Weather packs. The server content archive contains editable model sources and YAML. Clients need the generated resource pack.
 4. Check `/bmob spawn sea_thistle_creeper`, `/bmob spawn sea_corona_witness` and `/bmob spawn sea_orbit_weaver` on a test world. Verify movement, despawning, normal loot, and model restoration after unloading a chunk. Run `/climate event start sandstorm` and compare players inside and outside its radius. Test eclipse mobs at totality. The blood moon fallback is active at full time 589000 with the defaults.
 5. Existing `config.yml` and `variants.yml` files are preserved. Set new chances and the calendar interval as needed. The old mask rows and swarm level are unused. The four stock encounter IDs still work. Port any additional custom encounter IDs to BetterMob before switching. Previously saved mask mobs retain their loot tags and lose their cosmetic helmets.
@@ -132,6 +133,8 @@ Single previews expire after two minutes. Leaving or changing worlds clears your
 To send the BetterModel pack on join, publish the generated client ZIP and set `model-pack.url` and `model-pack.sha1` in UcucraftMobs/config.yml. Run `/mobs reload` after updating them. Use a new URL and SHA-1 whenever the generated pack changes.
 
 ## Commands
+
+`/bestiary` (or `/бестіарій`) is for everyone. It lists every mob in nine tabs. A mob the player has met shows its picture, name, drops with their base chance and home, and a click opens its page. The rest are black shapes. Seeing a mob within 28 blocks or trading blows with it counts as meeting it, and the first look also counts kills BetterMob has on record. Mimics and antlions only count once they fight. Progress is kept on the player. `/bestiary all` shows everything to players with `ucucraft.mobs.admin.test`. Salvaged armour and relics, which any fighter can drop, are not listed.
 
 `/mobs` is admin only. With no arguments it shows the help.
 

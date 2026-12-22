@@ -65,6 +65,8 @@ final class Roster {
     private final Map<String, List<Variant>> everyday = new HashMap<>();
     private final Map<String, List<Variant>> waters = new HashMap<>();
     final Map<String, Variant> byId = new LinkedHashMap<>();
+    /** The place column of each mob, which says how it is found. */
+    private final Map<String, String> homes = new HashMap<>();
     private final Set<String> species = new HashSet<>();
     private final Set<String> events = new LinkedHashSet<>();
     /** Every fighting mob of a land, cave, event or season pool, whatever it replaces. */
@@ -80,6 +82,7 @@ final class Roster {
                         Double.parseDouble(row[12].split(",")[0]), Double.parseDouble(row[12].split(",")[1]), Integer.parseInt(row[13]),
                         row[14].equals("-") ? List.of() : List.of(row[14].split(",")));
                 if (byId.put(v.id(), v) != null) throw new IllegalArgumentException(v.id());
+                homes.put(v.id(), row[2]);
                 if (row[2].equals("-")) continue;
                 if (row[2].startsWith("~")) {
                     waters.computeIfAbsent(row[2].substring(1), k -> new ArrayList<>()).add(v);
@@ -127,6 +130,13 @@ final class Roster {
     String land(String region, String biome) {
         String own = regions.get(region);
         return own != null ? own : biomes.get(biome);
+    }
+
+    /** The place column: a list of regions, or a pool behind one of the signs in roster.txt. */
+    String home(Variant v) { return homes.get(v.id()); }
+    /** The map regions that share a land pool, in alphabetical order. */
+    List<String> regionsOf(String pool) {
+        return regions.entrySet().stream().filter(e -> e.getValue().equals(pool)).map(Map.Entry::getKey).sorted().toList();
     }
 
     /** The land pool of a map region, or null. */

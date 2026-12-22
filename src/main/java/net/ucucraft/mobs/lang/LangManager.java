@@ -59,6 +59,11 @@ public final class LangManager {
         return miniMessage.deserialize(raw(msg), resolvers);
     }
 
+    /** A message whose key is made from an id, such as a place in the bestiary. */
+    public Component text(String path, TagResolver... resolvers) {
+        return miniMessage.deserialize(messages.getString(path, defaults.getString(path, path)), resolvers);
+    }
+
     public Component prefixed(Msg msg, TagResolver... resolvers) {
         Component message = render(msg, resolvers);
         return prefixEnabled ? prefix.append(message) : message;
@@ -84,6 +89,8 @@ public final class LangManager {
         messages.options().copyDefaults(true);
         try {
             messages.save(file);
+            // Reading with a fallback skips defaults, so added keys count only once they are in the file.
+            messages = YamlConfiguration.loadConfiguration(file);
         } catch (java.io.IOException e) {
             plugin.getLogger().warning("Could not update " + file + ": " + e.getMessage());
         }
