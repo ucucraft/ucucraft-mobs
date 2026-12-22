@@ -81,6 +81,13 @@ SECTIONS = [
 ]
 # Which regions drop which country relic, from Mobs' drops.yml.
 DROPS = yaml.safe_load((HERE.parent / 'src/main/resources/drops.yml').read_text())
+# A monster drops.yml does not list gets its tier from its moves and its common drop from its trait, as in RegionalVariants.tier.
+for m in build_pack.roster():
+    if m.trait != 'plain' and m.role not in ('fauna', 'mount') and m.pool not in ('companions', 'rave', 'encounters') and m.slug not in DROPS['species']:
+        DROPS['species'][m.slug] = dict(tier='champion' if 'rally' in m.moves else 'skilled' if m.moves else 'common', common=DROPS['traits'].get(m.trait))
+# The common drop of each sea creature, which SeaLife.java keeps for itself: material, chance.
+SEA_LOOT = {name.lower(): (loot, float(chance)) for name, loot, chance in re.findall(
+    r'^    ([A-Z_]+)\(Mood\..*?"[a-z_.]+", "([A-Z_]+)", ([\d.]+)', (HERE.parent / 'src/main/java/net/ucucraft/mobs/variant/SeaLife.java').read_text(), re.M)}
 RELIC_REGIONS = (DROPS.get('relics') or {}).get('regions') or {}
 FINDS = {'meteoric-iron': ('meteoric_iron', 'meteors that land in a meteor shower'),
          'pumice': ('pumice', 'lava bombs from a volcanic eruption'),
@@ -157,7 +164,9 @@ class Facts:
             self.lore[id] = ' '.join(plain(x) for x in lore.get(c['slot']) or [])
 
     def name(self, id):
-        return self.names.get(id) or id.replace('_', ' ').title()
+        if id.startswith('template:'):
+            return id[9:].replace('_', ' ').capitalize() + ' Template'
+        return self.names.get(id) or id.replace('_', ' ').title().replace(' Of ', ' of ').replace(' The ', ' the ').replace(' On ', ' on ').replace(' A ', ' a ')
 
     @staticmethod
     def ingredients(recipe):
@@ -186,9 +195,29 @@ class Facts:
     def used_in(self, id):
         return [r for r in self.recipes if any(isinstance(s, dict) and s.get('item') == id for s, _ in self.ingredients(r))]
 
-    def drop_sources(self, id):
+    def drop_sources(self, id, creatures):
         """(drop table key, chance) for every mob or pool that drops it."""
-        return [(key, table[id]) for key, table in self.drops.items() if (table or {}).get(id)]
+        out = [(key, table[id]) for key, table in self.drops.items() if (table or {}).get(id)]
+        for mob in creatures:
+            slug_ = mob['id'].removeprefix('sea_')
+            out += [(slug_, chance) for i, _, chance in self.own_drops(slug_) if i == id]
+        return out
+
+    @staticmethod
+    def own_drops(slug_):
+        """(item, amount, chance) of a mob's own drops: the species layer of DropTables.java."""
+        own = (DROPS.get('species') or {}).get(slug_)
+        if not own or not DROPS.get('enabled', True):
+            return []
+        tier, out = DROPS['tiers'][own['tier']], []
+        if slug_ in SEA_LOOT:
+            loot, chance = SEA_LOOT[slug_]
+            out.append((loot, '', chance))
+        elif own.get('common'):
+            out.append((*(own['common'].split(' ') + [str(tier['count'])])[:2], tier['common']))
+        if own.get('trophy'):
+            out.append((*(own['trophy'].split(' ') + ['1'])[:2], tier['trophy'] * (DROPS.get('rare-trophy', .25) if own.get('rare') else 1)))
+        return [(i, '' if n in ('1', '1-1') else n.replace('-', ' to '), c) for i, n, c in out]
 
     def mob_drops(self, slug_, pool):
         out = []
@@ -660,9 +689,11 @@ def creature_page(site, facts, creatures, e):
         md += ['## Special moves\n', *[f'- **{label}**: {text}.' for _, label, text in e['moves']], '']
     drops = facts.mob_drops(e['id'].removeprefix('sea_'), slug(e['pool']).replace('-', '_'))
     wears = facts.cosmetic_drops(e['id'].removeprefix('sea_')) if e['place'] not in ('Mounts', 'Animals') else []
-    if drops or wears:
+    own = facts.own_drops(e['id'].removeprefix('sea_'))
+    if own or drops or wears:
         md += ['## Drops\n', '| Item | Chance | |', '|---|---|---|']
-        md += [f"| {site.link(here, ('item', i))} | {pct(c)} | {'every ' + e['pool'] + ' mob' if via else ''} |" for i, c, via in drops]
+        md += [f"| {site.link(here, ('item', i), facts.name(i))} | {pct(c)} | {n} |" for i, n, c in own]
+        md += [f"| {site.link(here, ('item', i), facts.name(i))} | {pct(c)} | {'every ' + e['pool'] + ' mob' if via else ''} |" for i, c, via in drops]
         wardrobe = os.path.relpath('mechanics/wardrobe.md', os.path.dirname(here))
         md += [f"| {site.link(here, ('item', i))} | {pct(c)} | for your [wardrobe]({wardrobe}) |" for i, c in wears]
         md.append('')
@@ -729,7 +760,7 @@ def item_page(site, facts, creatures, e):
     else:
         md.append(table(rows))
     get, uses = [], []
-    for k, chance in facts.drop_sources(id):
+    for k, chance in facts.drop_sources(id, creatures):
         target, label = pool_key(site, creatures, k)
         get.append(f"Dropped by {site.link(here, target, label) if target else label} ({pct(chance)})")
     for mob in creatures:
