@@ -14,7 +14,7 @@ pages become the counts.
 
 Item facts come from the sibling repos' configs and language files: ucucraft-items (names, lore, food, recipes),
 ucucraft-weather (warmth, finds), ucucraft-farming (where crops grow) and this repo (which mobs drop what).
-{{path-trees}} in a page becomes every country path's trunk and branch grid, from ucucraft-countries' paths.yml.
+{{path-trees}} in a page becomes every country path's trunk and branch trees, from ucucraft-countries' paths.yml.
 A missing repo only leaves its facts out.
 """
 import argparse
@@ -535,14 +535,18 @@ def war_bands_page(site, creatures, by_key):
 
 
 def path_trees(repos):
-    """Markdown for every country path in ucucraft-countries' paths.yml: its trunk and a grid of its branches."""
+    """Markdown for every country path in ucucraft-countries' paths.yml: its trunk and its branch trees.
+
+    Each branch is a row; each era column lists the branch's nodes at that era, top route first."""
     res = repos / 'ucucraft-countries/src/main/resources'
     data, eras = yml(res / 'paths.yml'), yml(res / 'eras.yml')
     if not data.get('paths'):
         return '*The path list is missing from this build of the wiki.*'
+    order = [e['id'] for e in eras.get('eras', [])]
     names = {e['id']: plain(e.get('display', e['id'])) for e in eras.get('eras', [])}
-    milestones = (data.get('settings') or {}).get('milestones') or []
     words = lambda lines: ' '.join(plain(l) for l in lines or [])
+    rows = sorted({n.get('era') for p in data['paths'].values() for b in (p.get('branches') or {}).values()
+                   for n in (b.get('nodes') or {}).values() if n.get('era') in order}, key=order.index)
     out = []
     for p in data['paths'].values():
         out.append(f"## {plain(p['display'])}\n\n{words(p.get('description'))}\n")
@@ -551,19 +555,23 @@ def path_trees(repos):
             out.append('Every country on this path gets:\n\n' + '\n'.join(trunk) + '\n')
         branches = p.get('branches') or {}
         if branches:
-            out.append('| Branch | ' + ' | '.join(names.get(m, m) for m in milestones) + ' |')
-            out.append('|---' * (len(milestones) + 1) + '|')
+            out.append('| Branch | ' + ' | '.join(names.get(m, m) for m in rows) + ' |')
+            out.append('|---' * (len(rows) + 1) + '|')
             for b in branches.values():
                 nodes = b.get('nodes') or {}
                 row = [f"**{cell(plain(b['display']))}**<br>{cell(words(b.get('description')))}"]
-                for m in milestones:
-                    n = nodes.get(m)
-                    name = plain(n['display']) if n else ''
-                    text = words(n.get('description')) if n else ''
-                    if text.startswith(name + ': '):
-                        text = text[len(name) + 2:]
-                        text = text[:1].upper() + text[1:]
-                    row.append(f"**{cell(name)}**<br>{cell(text)}" if n else '')
+                for m in rows:
+                    parts = []
+                    for n in nodes.values():
+                        if n.get('era') != m:
+                            continue
+                        name = plain(n['display'])
+                        text = words(n.get('description'))
+                        if text.startswith(name + ': '):
+                            text = text[len(name) + 2:]
+                            text = text[:1].upper() + text[1:]
+                        parts.append(f"**{cell(name)}**<br>{cell(text)}")
+                    row.append('<hr>'.join(parts))
                 out.append('| ' + ' | '.join(row) + ' |')
             out.append('')
     return '\n'.join(out)
