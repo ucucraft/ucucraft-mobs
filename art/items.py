@@ -2,11 +2,11 @@
 
     python art/items.py <items repo>/src/main/resources/pack [--sheet preview.png]
 
-Three kinds of item:
+Inventory sprites are drawn in inventory.py. The 3D rigs also serve the wiki.
   head   worn on the head and drawn with the same parts the mobs wear (the Christmas hat, straw hat, fur hood).
          Rendered through the item model, like a carved pumpkin.
   held   small props in the hand: thermometer, storm glass, weather vane and the rest.
-  worn   clothes: an icon rendered from the 3D piece and a humanoid equipment layer cut from the same painted nets.
+  worn   clothes: a flat icon and a humanoid equipment layer cut from the painted nets.
 Everything lands under assets/ucucraft/ with a files.txt listing, which the plugin copies into its pack.
 """
 import io
@@ -23,6 +23,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from mobs_l import *  # noqa: F401,F403  (the season materials and christmas_hat)
 from mobs_l import christmas_hat, YULE, AUTUMN
 from render import Scene, euler
+import inventory
 
 NS = 'ucucraft'
 ITEMS = {}
@@ -417,15 +418,15 @@ TP_HELD = [90, 180, 0]    # upright in the hand, front towards the holder
 FP_YAW = 160
 
 
-def held_display(low, high, gem=False):
-    s = .6 if gem else .85
+def held_display(low, high):
+    s = .85
     return {
-        'gui': fit(low, high, (25, -35 if not gem else 30, 0), 14),
+        'gui': fit(low, high, (25, -35, 0), 14),
         'ground': dict(translation=[0, 2, 0], scale=[.5] * 3),
         'fixed': fit(low, high, (0, 180, 0), 14),
         # Turned to face the one holding them: the front of a drawn item is its -z side.
-        'thirdperson_righthand': dict(rotation=TP_HELD, translation=[0, 1 if not gem else 3, 1], scale=[s] * 3),
-        'thirdperson_lefthand': dict(rotation=TP_HELD, translation=[0, 1 if not gem else 3, 1], scale=[s] * 3),
+        'thirdperson_righthand': dict(rotation=TP_HELD, translation=[0, 1, 1], scale=[s] * 3),
+        'thirdperson_lefthand': dict(rotation=TP_HELD, translation=[0, 1, 1], scale=[s] * 3),
         'firstperson_righthand': dict(rotation=[0, FP_YAW, -8], translation=[1, 3, 0], scale=[s * .8] * 3),
         'firstperson_lefthand': dict(rotation=[0, -FP_YAW, 8], translation=[1, 3, 0], scale=[s * .8] * 3),
         'head': dict(translation=[0, 14, 0], scale=[.8] * 3),
@@ -511,12 +512,21 @@ def export(root):
         path.write_bytes(data if isinstance(data, bytes) else json.dumps(data, indent=1).encode())
         files.append(f'assets/{NS}/{rel}')
 
+    def sprite(path, pixels):
+        write(f'textures/item/{path}.png', png(pixels))
+        write(f'models/item/{path}.json', {'parent': 'minecraft:item/generated',
+                                          'textures': {'layer0': f'{NS}:item/{path}'}})
+        return {'type': 'minecraft:model', 'model': f'{NS}:item/{path}'}
+
     for id, (fn, kind, opts) in ITEMS.items():
+        model = {'type': 'minecraft:model', 'model': f'{NS}:item/{id}'}
+        if kind == 'gem':
+            write(f'items/{id}.json', {'model': sprite(id, inventory.ICONS[id])})
+            continue
         m = rig(id)
         fn(m)
         if kind == 'worn':
-            write(f'textures/item/{id}.png', png(icon(m)))
-            write(f'models/item/{id}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'{NS}:item/{id}'}})
+            sprite(id, inventory.ICONS[id])
             write(f'textures/entity/equipment/humanoid/{id}.png', png(layer(m)))
             write(f'equipment/{id}.json', {'layers': {'humanoid': [{'texture': f'{NS}:{id}'}]}})
         else:
@@ -525,7 +535,7 @@ def export(root):
             if (low < -16).any() or (high > 32).any():
                 raise ValueError(f'{id}: outside the -16..32 model box: {low} {high}')
             display = head_display(low, high, opts.get('sink', 0.)) if kind == 'head' else {} if kind == 'crop' \
-                else held_display(low, high, kind == 'gem')
+                else held_display(low, high)
             display.update(opts.get('display', {}))
             write(f'textures/item/{id}.png', png(sheet))
             write(f'models/item/{id}.json', {'textures': {'0': f'{NS}:item/{id}', 'particle': f'{NS}:item/{id}'},
@@ -540,30 +550,42 @@ def export(root):
             write(f'textures/item/{id}_closed.png', png(sheet))
             write(f'models/item/{id}_closed.json', {'textures': {'0': f'{NS}:item/{id}_closed', 'particle': f'{NS}:item/{id}_closed'},
                                                     'elements': els, 'gui_light': 'front', 'display': display})
-            open_model = {'type': 'minecraft:model', 'model': f'{NS}:item/{id}'}
-            write(f'items/{id}.json', {'model': {
-                'type': 'minecraft:condition', 'property': 'minecraft:using_item', 'on_true': open_model,
-                'on_false': {'type': 'minecraft:select', 'property': 'minecraft:display_context',
-                             'cases': [{'when': ['gui', 'ground', 'fixed'], 'model': open_model}],
-                             'fallback': {'type': 'minecraft:model', 'model': f'{NS}:item/{id}_closed'}}}})
-        else:
-            write(f'items/{id}.json', {'model': {'type': 'minecraft:model', 'model': f'{NS}:item/{id}'}})
+            # An open umbrella while in use, on the ground or in a frame.
+            model = {'type': 'minecraft:condition', 'property': 'minecraft:using_item', 'on_true': model,
+                     'on_false': {'type': 'minecraft:select', 'property': 'minecraft:display_context',
+                                  'cases': [{'when': ['ground', 'fixed'], 'model': model}],
+                                  'fallback': {'type': 'minecraft:model', 'model': f'{NS}:item/{id}_closed'}}}
+        if kind in ('head', 'held'):
+            gui = sprite(f'gui/{id}', inventory.ICONS[id])
+            model = {'type': 'minecraft:select', 'property': 'minecraft:display_context',
+                     'cases': [{'when': 'gui', 'model': gui}], 'fallback': model}
+        write(f'items/{id}.json', {'model': model})
         previews.append((id, m))
     import sprites
     sprites.export(write)   # the original items as flat pixel sprites: rose gold, hammer, lockpick, shimmer, ores
     import fish
+    for path, pixels in inventory.FISHING.items():
+        write(f'textures/item/{path}.png', png(pixels))
     fish.export(write)      # the fishing plugin's fish, one 16x16 sprite per species
     import wings
     wings.export(write)     # glider wings worn like an elytra, one pair per mob family
     import artifacts
     artifacts.export(write)  # mob weapon artifacts as tool sprites, docs/RELICS.md
+    # The animated Shimmer surface is maintained directly in the pack.
+    for path in ('textures/block/shimmer_surface.png', 'textures/block/shimmer_surface.png.mcmeta',
+                 'models/block/shimmer_surface.json', 'items/shimmer_surface.json'):
+        if (base / path).is_file():
+            files.append(f'assets/{NS}/{path}')
     (Path(root) / 'files.txt').write_text('\n'.join(files) + '\n')
     return previews
 
 
 def sheet(previews, path):
     from render import contact
-    contact([(id, m.bbmodel()) for id, m in previews], path, columns=6, cell=(180, 200), views=((30, 15),))
+    path = Path(path)
+    inventory.preview(path)
+    contact([(id, m.bbmodel()) for id, m in previews], path.with_name(path.stem + '-3d.png'),
+            columns=6, cell=(180, 200), views=((30, 15),))
 
 
 def main():
@@ -574,7 +596,7 @@ def main():
     previews = export(out)
     if '--sheet' in sys.argv:
         sheet(previews, sys.argv[sys.argv.index('--sheet') + 1])
-    print(len(previews), 'items written to', out)
+    print(len(ITEMS), 'registered items plus fishing and original sprites written to', out)
 
 
 if __name__ == '__main__':
