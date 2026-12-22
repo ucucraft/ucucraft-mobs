@@ -479,7 +479,7 @@ class Site:
 
 
 def file_name(key):
-    return f"{key[0]}-{slug(spaced(key[1].replace('sea_', '')))}"
+    return f"{key[0]}-{slug(spaced(key[1].removeprefix('sea_')))}"
 
 
 def thumb_name(key):
@@ -608,7 +608,7 @@ def section_of(place):
 def layout(site, creatures, ships, things):
     for e in creatures:
         _, folder, title, nested, _ = section_of(e['place'])
-        name = slug(spaced(e['id'].replace('sea_', '')))
+        name = slug(spaced(e['id'].removeprefix('sea_')))
         path = f'creatures/{folder}/{slug(e["pool"])}/{name}.md' if nested else f'creatures/{folder}/{name}.md'
         site.add(('creature', e['id']), path, e['name'])
     for e in ships:
@@ -658,8 +658,8 @@ def creature_page(site, facts, creatures, e):
         md += ['## Riding\n', e['ride'] + '.\n']
     if e.get('moves'):
         md += ['## Special moves\n', *[f'- **{label}**: {text}.' for _, label, text in e['moves']], '']
-    drops = facts.mob_drops(e['id'].replace('sea_', ''), slug(e['pool']).replace('-', '_'))
-    wears = facts.cosmetic_drops(e['id'].replace('sea_', '')) if e['place'] not in ('Mounts', 'Animals') else []
+    drops = facts.mob_drops(e['id'].removeprefix('sea_'), slug(e['pool']).replace('-', '_'))
+    wears = facts.cosmetic_drops(e['id'].removeprefix('sea_')) if e['place'] not in ('Mounts', 'Animals') else []
     if drops or wears:
         md += ['## Drops\n', '| Item | Chance | |', '|---|---|---|']
         md += [f"| {site.link(here, ('item', i))} | {pct(c)} | {'every ' + e['pool'] + ' mob' if via else ''} |" for i, c, via in drops]
@@ -735,7 +735,7 @@ def item_page(site, facts, creatures, e):
     for mob in creatures:
         if mob['place'] not in ('Mounts', 'Animals'):
             get += [f"Dropped by {site.link(here, ('creature', mob['id']))}, which wears it ({pct(c)}, more at high difficulty)"
-                    for i, c in facts.cosmetic_drops(mob['id'].replace('sea_', '')) if i == id]
+                    for i, c in facts.cosmetic_drops(mob['id'].removeprefix('sea_')) if i == id]
     get += [f'Found {pct(c)} of the time from {where}' for c, where in facts.finds(id)]
     get += [recipe_text(site, facts, here, r) for r in facts.made_by(id)]
     if cat == 'seeds':
