@@ -1,6 +1,6 @@
 # Sundered Sea bestiary
 
-420 mobs and 472 models. Colour morphs share the same mob ID. The last colour listed is rare. Use `/mobs test <ID>` to inspect one in game and `/mobs test act` to play its clips.
+444 mobs and 568 models. Colour morphs share the same mob ID. The last colour listed is rare. Use `/mobs test <ID>` to inspect one in game and `/mobs test act` to play its clips.
 
 Land pools use map regions and fall back to local biomes. Event pools take priority. Effects trigger on a successful hit against a player, including arrows. Creepers affect players within four blocks when they burst. Their bursts leave terrain intact.
 
@@ -431,7 +431,12 @@ Any ocean
 |---|---|---|---|---|---|
 | Harbor Gull (normal, mantled, sable, albino) | Sea creature | Harmless |  |  | `sea_harbor_gull` |
 | Moon Jelly (normal, lagoon, orchid, gilded) | Sea creature | Slowness for 3s |  | 12 | `sea_moon_jelly` |
-| Wreckmaw Shark (normal, tiger, slate, albino) | Sea creature | Weakness for 4s |  |  | `sea_wreckmaw_shark` |
+| Wreckmaw Shark (normal, tiger, slate, albino) | Sea creature | Weakness for 4s | Attacks ships and people. Hunts swimmers and bites hulls |  | `sea_wreckmaw_shark` |
+| Anvilhead Shark (normal, tiger, slate, gilded) | Sea creature | Leaves people alone | Attacks ships. Backs off, then rams with its anvil |  | `sea_anvilhead_shark` |
+| Powder Urchin (normal, ember, abyss, gilded) | Sea creature | Leaves people alone | Attacks ships. A drifting mine that bursts beside a hull. Shoot it first | 13 | `sea_powder_urchin` |
+| Needle Barracuda (normal, tiger, azure, gilded) | Sea creature | Weakness for 4s | Attacks people. Hunts swimmers in fast schools |  | `sea_needle_barracuda` |
+| Spitting Archerfish (normal, coral, azure, albino) | Sea creature | Pushes away | Attacks people. Shoves people off the rail with jets of water | 10 | `sea_spitting_archerfish` |
+| Hollow Figurehead (normal, ember, abyss, gilded) | Sea creature | Darkness for 3s | Attacks ships and people. Rams, and screams the light away | 13 | `sea_hollow_figurehead` |
 
 ## Warm Sea
 
@@ -443,6 +448,13 @@ Temperate and warm oceans
 | Sailwing Manta (normal, lagoon, midnight, albino) | Sea creature | Harmless |  |  | `sea_sailwing_manta` |
 | Stormcap Jelly (normal, ember, midnight, gilded) | Sea creature | Poison for 3s |  | 12 | `sea_stormcap_jelly` |
 | Isleback Turtle (normal, reef, hawksbill, albino) | Sea creature | Harmless. Luck for sailors within 24 blocks |  |  | `sea_isleback_turtle` |
+| Sargasso Tangler (normal, reef, midnight, gilded) | Sea creature | Leaves people alone | Attacks ships. Fouls the rudder without damage |  | `sea_sargasso_tangler` |
+| Rakesaw Sawfish (normal, coral, slate, albino) | Sea creature | Leaves people alone | Attacks ships. Saws along the rail from stern to bow |  | `sea_rakesaw_sawfish` |
+| Banded Sea Snake (normal, coral, azure, albino) | Sea creature | Poison for 3s | Attacks people. Chases swimmers with a poisoned bite |  | `sea_banded_sea_snake` |
+| Reef Siren (normal, coral, midnight, albino) | Sea creature | Darkness for 3s | Attacks people. Sings people to the edge. Sneak to resist | 12 | `sea_reef_siren` |
+| Thornmane Lionfish (normal, azure, midnight, albino) | Sea creature | Poison for 3s | Attacks people. Fans out poisoned quills |  | `sea_thornmane_lionfish` |
+| Skipjack Piranha (normal, reef, midnight, gilded) | Sea creature | Weakness for 4s | Attacks people. Leaps over the rail to bite |  | `sea_skipjack_piranha` |
+| Ridgeneck Plesiosaur (normal, coral, midnight, albino) | Sea creature | Weakness for 4s | Attacks ships and people. Bites the hull and reaches over the rail |  | `sea_ridgeneck_plesiosaur` |
 
 ## Cold Sea
 
@@ -450,8 +462,11 @@ Cold and frozen oceans
 
 | Mob | Body | Trait | Special moves | Light | BetterMob ID |
 |---|---|---|---|---|---|
-| Frostfin Shark (normal, rime, glacier, melanistic) | Sea creature | Freezing and a 2s chill |  | 5 | `sea_frostfin_shark` |
+| Frostfin Shark (normal, rime, glacier, melanistic) | Sea creature | Freezing and a 2s chill | Attacks ships and people. Hunts swimmers and bites hulls | 5 | `sea_frostfin_shark` |
 | Floeback Whale (normal, slate, glacier, gilded) | Sea creature | Harmless. Luck for sailors within 24 blocks |  | 14 | `sea_floeback_whale` |
+| Mortar Whelk (normal, rime, glacier, gilded) | Sea creature | Leaves people alone | Attacks ships. Lobs a pearl at marked water. Turn away | 14 | `sea_mortar_whelk` |
+| Reaver Orca (normal, slate, glacier, albino) | Sea creature | Weakness for 4s | Attacks ships and people. Hunts swimmers and strikes hulls in a pod |  | `sea_reaver_orca` |
+| Lancehorn Narwhal (normal, rime, glacier, melanistic) | Sea creature | Freezing and a 2s chill | Attacks ships and people. Charges hulls and swimmers along a marked line | 5 | `sea_lancehorn_narwhal` |
 
 ## Deep Sea
 
@@ -460,7 +475,13 @@ Deep oceans
 | Mob | Body | Trait | Special moves | Light | BetterMob ID |
 |---|---|---|---|---|---|
 | Lantern Whale (normal, reef, midnight, albino) | Sea creature | Harmless. Luck for sailors within 24 blocks |  | 14 | `sea_lantern_whale` |
-| Gulper Angler (normal, ember, abyss, albino) | Sea creature | Darkness for 3s |  | 12 | `sea_gulper_angler` |
+| Gulper Angler (normal, ember, abyss, albino) | Sea creature | Darkness for 3s | Attacks ships and people. Hunts swimmers and hangs on to a keel | 12 | `sea_gulper_angler` |
+| Auger Shipworm (normal, ember, abyss, albino) | Sea creature | Leaves people alone | Attacks ships. Drills into the bottom until it is hurt |  | `sea_auger_shipworm` |
+| Keelclaw Crab (normal, reef, abyss, gilded) | Sea creature | Leaves people alone | Attacks ships. Holds the keel, so the ship barely moves |  | `sea_keelclaw_crab` |
+| Drowner Octopus (normal, ember, abyss, albino) | Sea creature | Slowness III for 1s | Attacks people. Drags swimmers down. A good hit frees them |  | `sea_drowner_octopus` |
+| Abyssal Kraken (normal, ember, midnight, albino) | Sea creature | Slowness III for 1s | Attacks ships and people. Grips the hull and slams its arms on a marked spot |  | `sea_abyssal_kraken` |
+| Bastion Snapper (normal, hawksbill, abyss, albino) | Sea creature | Resists knockback | Attacks ships and people. Slow and tough. Its bite holds a ship | 13 | `sea_bastion_snapper` |
+| Cinderback Coelacanth (normal, ember, abyss, gilded) | Sea creature | Burns for 2s | Attacks ships and people. Lobs embers at hulls and at people on deck | 15 | `sea_cinderback_coelacanth` |
 
 ## Storm Sea
 
@@ -468,8 +489,11 @@ Any ocean in rain or thunder
 
 | Mob | Body | Trait | Special moves | Light | BetterMob ID |
 |---|---|---|---|---|---|
-| Squall Petrel (normal, mantled, azure, melanistic) | Sea creature | Pushes away |  |  | `sea_squall_petrel` |
-| Tidecoil Serpent (normal, coral, abyss, gilded) | Sea creature | Pushes away |  | 13 | `sea_tidecoil_serpent` |
+| Squall Petrel (normal, mantled, azure, melanistic) | Sea creature | Pushes away | Attacks people. Dives at people on deck |  | `sea_squall_petrel` |
+| Tidecoil Serpent (normal, coral, abyss, gilded) | Sea creature | Pushes away | Attacks ships and people. Coils along the rail, spits and strikes | 13 | `sea_tidecoil_serpent` |
+| Maelstrom Nautilus (normal, coral, abyss, gilded) | Sea creature | Leaves people alone | Attacks ships. Turns a whirlpool. Sail out of it to avoid the blow | 11 | `sea_maelstrom_nautilus` |
+| Volt Eel (normal, ember, midnight, albino) | Sea creature | Glowing for 6s | Attacks people. Charges up and shocks the water around it | 14 | `sea_volt_eel` |
+| Stormsail Ray (normal, azure, midnight, gilded) | Sea creature | Glowing for 6s | Attacks ships and people. Calls lightning on a marked spot | 14 | `sea_stormsail_ray` |
 
 ## Black Sails
 
@@ -486,7 +510,7 @@ Pirate ships
 | Keelhauled | Drowned | Slowness III for 1s |  |  | `sea_keelhauled` |
 | Bilge Rat | Rat | Poison for 3s |  |  | `sea_bilge_rat` |
 | Broadside Hermit | Crab | Resists knockback |  | 8 | `sea_broadside_hermit` |
-| Plunder Macaw (normal, reef, azure, gilded) | Sea creature | Glowing for 6s |  |  | `sea_plunder_macaw` |
+| Plunder Macaw (normal, reef, azure, gilded) | Sea creature | Glowing for 6s | Attacks people. Dives at people on deck |  | `sea_plunder_macaw` |
 
 ## Caves
 

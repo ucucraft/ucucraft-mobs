@@ -188,7 +188,7 @@ The pool header holds three colours and the regions. `*` marks an event, `~` ope
 | `gentle`, `calm`, `fortune` | Harmless. Fortune also gives Luck to sailors |
 | `plain` | None. For everyday mobs |
 
-A sea creature also needs a health and damage pair in `SEA` in `tools/build_pack.py`, and a row in `SeaLife.java` for its mood, size, speed, depth and loot.
+A sea creature also needs a health and damage pair in `SEA` in `tools/build_pack.py`, and a row in `SeaLife.java` for its mood, size, speed, depth and loot. If it attacks, the row also names a `Siege` (what it does to a hull, run by `ShipAttacks.java`), a `Trick` (what it does to a person, run by `SeaTricks.java`) or both. Add a line to `HUNTS` in `tools/build_pack.py` too, which tells players whom it attacks and how to answer it.
 
 ### 2. Draw it
 

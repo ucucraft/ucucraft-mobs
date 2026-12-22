@@ -545,7 +545,7 @@ public final class RegionalVariants implements Listener, Stage {
                 boolean rare = !v.morphs().isEmpty() && bodies.model(entity, v).equals(v.model() + "__" + v.morphs().getLast());
                 int count = life.drops(bodies.size(entity, v), rare, random.nextDouble(), life.mood.hostile() ? random.nextInt(1, 4) : 1);
                 if (life.loot != null && count > 0) event.getDrops().add(new ItemStack(Material.valueOf(life.loot), count));
-                if (life == SeaLife.TIDECOIL_SERPENT) {
+                if (life.boss()) {
                     event.setDroppedExp(60);
                     if (random.nextDouble() < .2) event.getDrops().add(new ItemStack(Material.HEART_OF_THE_SEA));
                 }

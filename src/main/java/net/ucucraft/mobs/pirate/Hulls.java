@@ -74,6 +74,12 @@ public final class Hulls {
             return new Vector(out[0], 0, out[1]);
         }
 
+        /** A point along the nearer rail. -1 is the stern and 1 the bow. */
+        public Vector rail(Vector from, double along, double room) {
+            double side = Math.signum(ship.toLocal(from).getX() - ship.midX + 1e-6);
+            return ship.toWorld(ship.midX + side * (ship.beam + room), 0, ship.midZ + along * ship.length);
+        }
+
         /** The water beside the rail closest to someone on deck. */
         public Vector beside(Vector from, Vector sailor, double room) {
             double side = Math.signum(ship.toLocal(from).getX() - ship.midX + 1e-6);

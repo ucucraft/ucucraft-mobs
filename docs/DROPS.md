@@ -46,10 +46,10 @@ Each mob's tier comes from its roster line, so a new mob gets a tier without ext
 
 | Tier | Rule | Mobs | Common drop | Trophy | Place rolls | Each cosmetic |
 |---|---|---:|---|---|---:|---|
-| Common | No special move and no role | 110 | 30%, 1 | 3% | 1 | 1.5% |
-| Skilled | Has a `move=`, is a smaller creature with its own body (newt, salamander, tortoise, sporeling, snapper, antlion, wasp), a hunting sea creature, or a pirate gunner or marksman | 154 | 40%, 1–2 | 5% | 1 | 2% |
-| Champion | A herald (`rally`), an elemental, a harpy, an imp, the Dune Borer, the Chainhook Boatswain, or an encounter elite (InfernalArcher, VoidStalker) | 25 | 60%, 1–2 | 15% | 2 | 4% |
-| Elite | Golems, mimics, the Tidecoil Serpent, Captain Blacktide | 10 | 100%, 1–3 | 100% | 3 | 10% |
+| Common | No special move and no role | 114 | 30%, 1 | 3% | 1 | 1.5% |
+| Skilled | Has a `move=`, is a smaller creature with its own body (newt, salamander, tortoise, sporeling, snapper, antlion, wasp), a hunting sea creature, or a pirate gunner or marksman | 167 | 40%, 1–2 | 5% | 1 | 2% |
+| Champion | A herald (`rally`), an elemental, a harpy, an imp, the Dune Borer, the Chainhook Boatswain, an encounter elite (InfernalArcher, VoidStalker), or a large sea creature that attacks both ships and people | 31 | 60%, 1–2 | 15% | 2 | 4% |
+| Elite | Golems, mimics, the Tidecoil Serpent, the Abyssal Kraken, Captain Blacktide | 11 | 100%, 1–3 | 100% | 3 | 10% |
 
 Everyday outfits have no tier. They drop only their cosmetics, at 1% per piece, because one natural mob in three wears one. Fauna and mounts are untiered and keep vanilla drops.
 
@@ -168,7 +168,7 @@ Mimics could also roll a small table from Loot Chests, so the chest pays out lik
 
 ### Sea life
 
-Species only, kept in `SeaLife.java` as today. The changes are new trophies. Sharks give `shark_tooth`. Whales give `ambergris`. The Gulper Angler gives the Fishing `glow_lure`. The Tidecoil Serpent gives `serpent_scale` alongside its existing 20% heart of the sea. The Plunder Macaw gives the Fishing `message_bottle`, and the Squall Petrel gives `gale_feather`.
+Species only, kept in `SeaLife.java` as today. The changes are new trophies. Sharks give `shark_tooth`. Whales give `ambergris`. The Gulper Angler gives the Fishing `glow_lure`. The Tidecoil Serpent gives `serpent_scale` alongside its existing 20% heart of the sea. The Abyssal Kraken always gives a heart of the sea. The Powder Urchin gives nothing once it has burst. The Plunder Macaw gives the Fishing `message_bottle`, and the Squall Petrel gives `gale_feather`.
 
 ### Pirates, swarms and difficulty extras
 
@@ -803,6 +803,11 @@ Common and trophy odds come from the tier table. A count after a name overrides 
 | Harbor Gull | Common | Feather | — |
 | Moon Jelly | Common | Slime Ball | — |
 | Wreckmaw Shark | Skilled | Prismarine Shard | `shark_tooth` |
+| Anvilhead Shark | Skilled | Iron Nugget | `shark_tooth` |
+| Powder Urchin | Common | Gunpowder | — |
+| Needle Barracuda | Common | Cod | — |
+| Spitting Archerfish | Common | Tropical Fish | — |
+| Hollow Figurehead | Champion | Oak Planks | `brass_fitting` |
 
 **Warm Sea**
 
@@ -812,6 +817,13 @@ Common and trophy odds come from the tier table. A count after a name overrides 
 | Sailwing Manta | Common | Prismarine Shard | — |
 | Stormcap Jelly | Common | Slime Ball | Glow Ink Sac |
 | Isleback Turtle | Common | Seagrass | Turtle Scute |
+| Sargasso Tangler | Skilled | Kelp | `message_bottle` |
+| Rakesaw Sawfish | Skilled | Iron Nugget | `shark_tooth` |
+| Banded Sea Snake | Skilled | String | Spider Eye |
+| Reef Siren | Skilled | Prismarine Crystals | `sea_glass` |
+| Thornmane Lionfish | Skilled | Tropical Fish | Pufferfish |
+| Skipjack Piranha | Common | Cod | — |
+| Ridgeneck Plesiosaur | Champion | Prismarine Shard | `serpent_scale` |
 
 **Cold Sea**
 
@@ -819,6 +831,9 @@ Common and trophy odds come from the tier table. A count after a name overrides 
 |---|---|---|---|
 | Frostfin Shark | Skilled | Prismarine Shard | `shark_tooth` |
 | Floeback Whale | Common | Kelp | `ambergris` |
+| Mortar Whelk | Skilled | Prismarine Shard | Nautilus Shell |
+| Reaver Orca | Skilled | Prismarine Shard | `shark_tooth` |
+| Lancehorn Narwhal | Skilled | Bone | Nautilus Shell |
 
 **Deep Sea**
 
@@ -826,6 +841,12 @@ Common and trophy odds come from the tier table. A count after a name overrides 
 |---|---|---|---|
 | Lantern Whale | Common | Kelp | `ambergris` |
 | Gulper Angler | Skilled | Glow Ink Sac | `glow_lure` |
+| Auger Shipworm | Skilled | Stick | `brass_fitting` |
+| Keelclaw Crab | Skilled | Iron Nugget | `brass_fitting` |
+| Drowner Octopus | Skilled | Ink Sac | `brass_fitting` |
+| Abyssal Kraken | Elite | Ink Sac | Heart of the Sea |
+| Bastion Snapper | Champion | Stone Bricks | Turtle Scute |
+| Cinderback Coelacanth | Champion | Magma Cream | Nautilus Shell |
 
 **Storm Sea**
 
@@ -833,6 +854,9 @@ Common and trophy odds come from the tier table. A count after a name overrides 
 |---|---|---|---|
 | Squall Petrel | Skilled | Feather | `gale_feather` |
 | Tidecoil Serpent | Elite | Prismarine Crystals | `serpent_scale` |
+| Maelstrom Nautilus | Champion | Prismarine Crystals | Nautilus Shell |
+| Volt Eel | Skilled | Glowstone Dust | Glow Ink Sac |
+| Stormsail Ray | Champion | Glowstone Dust | `gale_feather` |
 
 ### Black Sails crews
 

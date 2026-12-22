@@ -168,7 +168,7 @@ final class Bodies implements Runnable {
         if (life != null) {
             // The vanilla animal only supplies a hitbox. The model keeps its own size.
             hidden *= life.hitbox;
-            tracker.rotator(life == SeaLife.TIDECOIL_SERPENT ? ModelRotator.YAW : PITCHED);
+            tracker.rotator(life.upright() ? ModelRotator.YAW : PITCHED);
         } else if (entity instanceof Spider) {
             // Clients draw spider eyes even on a hidden spider. Shrink it so they stay inside the new head.
             hidden *= .86;

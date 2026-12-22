@@ -130,3 +130,14 @@ Each hat and coat rolls on its own (`cosmetic` per tier in `drops.yml`, `everyda
 - [ ] Everyday outfits (Plaid Zombie and the like) drop their clothes about 1 in 100, and the Straw Hat Skeleton drops the existing straw hat
 - [ ] A mob mostly killed by other mobs or the environment drops no cosmetic
 
+### Sea threats with a real crew
+
+**Kind:** Needs testing · **Environment:** staging server with BlockShips and two or more real clients
+
+All 24 ran on a scratch server against a BlockShips vessel and a scripted player. How they look and feel needs people.
+
+- [ ] Each wind-up is easy to see and hear from the helm, and a turn avoids rams, shots and the whirlpool
+- [ ] Hitting a Drowner Octopus frees the swimmer, and sneaking holds against a Reef Siren
+- [ ] Skipjack Piranhas land on deck and fall back into the sea on ships of different sizes
+- [ ] Ships-only creatures leave the crew alone, and people-only creatures leave the hull alone
+- [ ] An hour at sea has a fair number of threats for a new crew

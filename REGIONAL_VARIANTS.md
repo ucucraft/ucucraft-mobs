@@ -132,10 +132,20 @@ Every 20 seconds each survival or adventure player on an ocean has a 35% chance 
 | Lantern Whale, Floeback Whale, Isleback Turtle | Harmless. Sailors within 24 blocks get Luck. Whales sometimes breach. |
 | Sailwing Manta, Sunscale Flyingfish | Leap beside the ship. |
 | Moon Jelly, Stormcap Jelly | Drift and sting swimmers who touch them. |
-| Wreckmaw Shark, Frostfin Shark, Gulper Angler | Hunt players who are in the water. |
-| Tidecoil Serpent | Stalks ships in storms, spits and rams. |
+| Wreckmaw Shark, Frostfin Shark, Gulper Angler | Hunt swimmers. Sharks bite hulls and the angler hangs on to a keel. |
+| Tidecoil Serpent | Stalks ships in storms, spits and strikes the rail. |
 
-Creatures attack players and never damage blocks or ships. Around a BlockShips vessel they follow a lane outside the hull and turn away from it. The serpent rises at the rail and strikes over it. Change `sea-encounters` in `config.yml` to adjust or disable them.
+Another 24 creatures are threats with one trick each. [The bestiary](BESTIARY.md) describes every trick.
+
+| Attacks | Creatures |
+|---|---|
+| Ships only | Auger Shipworm, Anvilhead Shark, Keelclaw Crab, Powder Urchin, Sargasso Tangler, Mortar Whelk, Rakesaw Sawfish, Maelstrom Nautilus |
+| People only | Needle Barracuda, Banded Sea Snake, Drowner Octopus, Volt Eel, Spitting Archerfish, Reef Siren, Thornmane Lionfish, Skipjack Piranha |
+| Ships and people | Abyssal Kraken, Reaver Orca, Lancehorn Narwhal, Ridgeneck Plesiosaur, Bastion Snapper, Hollow Figurehead, Stormsail Ray, Cinderback Coelacanth |
+
+About 45% of encounters are threats (`threat-chance`). After one, that player has 60 quiet seconds, and no new threat arrives while five hostile creatures are within 80 blocks. Those that attack both take turns between the hull and the people aboard.
+
+Creatures never damage blocks. They attack a BlockShips vessel only while it is crewed, under way and in deep water. Every blow has a sound and a wind-up first. One hull takes at most one hit in four seconds, and no hit takes it below 35% of its health. Otherwise creatures follow a lane outside the hull and turn away from it. Set `ship-attacks` to `false` to spare ships. Change `sea-encounters` in `config.yml` to adjust or disable them.
 
 ## Pirate ships
 

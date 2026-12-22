@@ -46,15 +46,15 @@ class RosterTest {
     }
 
     @Test void completeness() {
-        assertEquals(420, roster.byId.size());
+        assertEquals(444, roster.byId.size());
         assertEquals(9, roster.byId.values().stream().filter(Roster.Variant::elemental).count());
-        assertEquals(14, roster.byId.values().stream().filter(Roster.Variant::sea).count());
+        assertEquals(38, roster.byId.values().stream().filter(Roster.Variant::sea).count());
         assertEquals(55, roster.byId.values().stream().filter(v -> v.species().equals("CREEPER")).count());
         for (String pool : List.of("blood_moon","sandstorm","solar_eclipse"))
             assertEquals(pool.equals("blood_moon") ? 17 : 16, roster.byId.values().stream().filter(v -> v.pool().equals(pool) && v.kin() == null).count());
         for (String key : List.of("SkeletalMinion", "SwarmWraith", "InfernalArcher", "VoidStalker"))
             assertTrue(roster.byId.containsKey(key));
-        assertEquals(420, roster.byId.values().stream().map(Roster.Variant::slug).distinct().count());
+        assertEquals(444, roster.byId.values().stream().map(Roster.Variant::slug).distinct().count());
     }
 
     @Test void caves() {
@@ -148,7 +148,7 @@ class RosterTest {
         var random = new Random(7);
         int serpents = 0;
         for (int i = 0; i < 6000; i++) if (Roster.pick(storm, random).slug().equals("tidecoil_serpent")) serpents++;
-        assertEquals(1000, serpents, 120);
+        assertEquals(6000 / 13, serpents, 80);
     }
 
     @Test void everySeaCreatureKnowsHowToMove() {

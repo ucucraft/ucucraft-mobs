@@ -19,6 +19,10 @@ final class Throws implements Listener {
     private static final String TAG = "ucm_throw";
     /** Extra tags: a web, and a hit that counts for a percentage of the thrower's damage. */
     static final String WEB = "ucm_web", SHARE = "ucm_share_";
+    /** Thrown from the water at a person. It never counts against a hull. */
+    static final String SEA = "ucm_sea";
+    /** For looks only. Whoever threw it settles the hit. */
+    static final String SHOW = "ucm_show";
 
     static Snowball launch(LivingEntity shooter, Location from, Vector velocity, ItemStack look) {
         return from.getWorld().spawn(from, Snowball.class, ball -> {
@@ -48,6 +52,12 @@ final class Throws implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onHit(ProjectileHitEvent event) {
         if (!(event.getEntity() instanceof Snowball ball) || !ball.getScoreboardTags().contains(TAG)) return;
+        // Even a harmless snowball shoves whom it hits, and a ship's colliders would stop a shot from the water.
+        if (event.getHitEntity() != null && (ball.getScoreboardTags().contains(SHOW)
+                || ball.getScoreboardTags().contains(SEA) && !(event.getHitEntity() instanceof Player))) {
+            event.setCancelled(true);
+            return;
+        }
         ball.getWorld().spawnParticle(Particle.ITEM, ball.getLocation(), 14, .15, .15, .15, .08, ball.getItem());
         if (event.getHitEntity() instanceof LivingEntity victim && ball.getShooter() instanceof LivingEntity shooter && victim != shooter) {
             // A serpent's deck shot may miss into a ship collider. Only its announced slam hurts a hull.

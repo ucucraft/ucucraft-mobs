@@ -44,7 +44,7 @@ class DropTablesTest {
 
     @Test
     void everyRosteredFighterHasATier() {
-        assertEquals(299, TABLES.species.size());
+        assertEquals(323, TABLES.species.size());
         assertEquals(Tier.ELITE, TABLES.tier("captain_blacktide"));
         assertEquals(Tier.CHAMPION, TABLES.tier("chainhook_boatswain"));
     }

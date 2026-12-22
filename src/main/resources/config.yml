@@ -500,7 +500,13 @@ sea-encounters:
   chance: 0.35
   # No new arrivals while this many sea creatures are within 80 blocks.
   nearby-cap: 12
-  # Only crewed vessels under way in deep water. A hit cannot take the hull below spare-below.
+  # Share of encounters that mean harm, the quiet time after one for each player, and how many
+  # hostile creatures may be within 80 blocks when the next one turns up.
+  threat-chance: 0.45
+  threat-rest-seconds: 60
+  threat-cap: 5
+  # Only crewed vessels under way in deep water. A hit cannot take the hull below spare-below, and one
+  # hull takes at most one hit in four seconds. damage-share is an ordinary hit. Rams count for 1.7 of it.
   ship-attacks: true
   damage-share: 0.05
   damage-floor: 3.0

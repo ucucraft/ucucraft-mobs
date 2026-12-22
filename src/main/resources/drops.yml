@@ -317,6 +317,30 @@ species:
   gulper_angler: {tier: skilled, common: "GLOW_INK_SAC", trophy: "glow_lure"}
   squall_petrel: {tier: skilled, common: "FEATHER", trophy: "gale_feather"}
   tidecoil_serpent: {tier: elite, common: "PRISMARINE_CRYSTALS", trophy: "serpent_scale"}
+  anvilhead_shark: {tier: skilled, common: "IRON_NUGGET", trophy: "shark_tooth"}
+  powder_urchin: {tier: common, common: "GUNPOWDER"}
+  needle_barracuda: {tier: common, common: "COD"}
+  spitting_archerfish: {tier: common, common: "TROPICAL_FISH"}
+  hollow_figurehead: {tier: champion, common: "OAK_PLANKS", trophy: "brass_fitting"}
+  sargasso_tangler: {tier: skilled, common: "KELP", trophy: "message_bottle"}
+  rakesaw_sawfish: {tier: skilled, common: "IRON_NUGGET", trophy: "shark_tooth"}
+  banded_sea_snake: {tier: skilled, common: "STRING", trophy: "SPIDER_EYE"}
+  reef_siren: {tier: skilled, common: "PRISMARINE_CRYSTALS", trophy: "sea_glass"}
+  thornmane_lionfish: {tier: skilled, common: "TROPICAL_FISH", trophy: "PUFFERFISH"}
+  skipjack_piranha: {tier: common, common: "COD"}
+  ridgeneck_plesiosaur: {tier: champion, common: "PRISMARINE_SHARD", trophy: "serpent_scale"}
+  mortar_whelk: {tier: skilled, common: "PRISMARINE_SHARD", trophy: "NAUTILUS_SHELL"}
+  reaver_orca: {tier: skilled, common: "PRISMARINE_SHARD", trophy: "shark_tooth"}
+  lancehorn_narwhal: {tier: skilled, common: "BONE", trophy: "NAUTILUS_SHELL"}
+  auger_shipworm: {tier: skilled, common: "STICK", trophy: "brass_fitting"}
+  keelclaw_crab: {tier: skilled, common: "IRON_NUGGET", trophy: "brass_fitting"}
+  drowner_octopus: {tier: skilled, common: "INK_SAC", trophy: "brass_fitting"}
+  abyssal_kraken: {tier: elite, common: "INK_SAC", trophy: "HEART_OF_THE_SEA"}
+  bastion_snapper: {tier: champion, common: "STONE_BRICKS", trophy: "TURTLE_SCUTE"}
+  cinderback_coelacanth: {tier: champion, common: "MAGMA_CREAM", trophy: "NAUTILUS_SHELL"}
+  maelstrom_nautilus: {tier: champion, common: "PRISMARINE_CRYSTALS", trophy: "NAUTILUS_SHELL"}
+  volt_eel: {tier: skilled, common: "GLOWSTONE_DUST", trophy: "GLOW_INK_SAC"}
+  stormsail_ray: {tier: champion, common: "GLOWSTONE_DUST", trophy: "gale_feather"}
   deckhand: {tier: common, common: "GOLD_NUGGET"}
   powder_monkey: {tier: skilled, common: "GUNPOWDER"}
   crowsnest_marksman: {tier: skilled, common: "ARROW", trophy: "SPYGLASS"}

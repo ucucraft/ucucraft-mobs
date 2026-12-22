@@ -297,24 +297,48 @@ silverfish none root Faultline Antlion | role=antlion from=spider,creeper weight
 parrot none calm Harbor Gull | role=sea weight=5 morphs=mantled,sable,albino
 cod none slow Moon Jelly | role=sea weight=5 light=12 morphs=lagoon,orchid,gilded
 dolphin none drain Wreckmaw Shark | role=sea weight=4 morphs=tiger,slate,albino
+dolphin none sturdy Anvilhead Shark | role=sea weight=3 morphs=tiger,slate,gilded
+cod none ember Powder Urchin | role=sea weight=3 morphs=ember,abyss,gilded light=13
+dolphin none drain Needle Barracuda | role=sea weight=4 morphs=tiger,azure,gilded
+dolphin none gust Spitting Archerfish | role=sea weight=3 morphs=coral,azure,albino light=10
+dolphin none hush Hollow Figurehead | role=sea weight=2 morphs=ember,abyss,gilded light=13
 
 [warm_sea 2c85b5 ffc95c fffbe0 ~warm]
 cod none calm Sunscale Flyingfish | role=sea weight=5 morphs=coral,azure,gilded
 dolphin none calm Sailwing Manta | role=sea weight=4 morphs=lagoon,midnight,albino
 cod none spore Stormcap Jelly | role=sea weight=3 light=12 morphs=ember,midnight,gilded
 turtle none fortune Isleback Turtle | role=sea weight=1 morphs=reef,hawksbill,albino
+dolphin none root Sargasso Tangler | role=sea weight=3 morphs=reef,midnight,gilded
+dolphin none sturdy Rakesaw Sawfish | role=sea weight=3 morphs=coral,slate,albino
+cod none spore Banded Sea Snake | role=sea weight=3 morphs=coral,azure,albino
+dolphin none hush Reef Siren | role=sea weight=2 morphs=coral,midnight,albino light=12
+cod none spore Thornmane Lionfish | role=sea weight=3 morphs=azure,midnight,albino
+cod none drain Skipjack Piranha | role=sea weight=3 morphs=reef,midnight,gilded
+dolphin none drain Ridgeneck Plesiosaur | role=sea weight=2 morphs=coral,midnight,albino
 
 [cold_sea 6f92b5 c2dbec 7fe0ff ~cold]
 dolphin none frost Frostfin Shark | role=sea weight=4 light=5 morphs=rime,glacier,melanistic
 dolphin none fortune Floeback Whale | role=sea weight=2 light=14 morphs=slate,glacier,gilded
+dolphin none slow Mortar Whelk | role=sea weight=3 morphs=rime,glacier,gilded light=14
+dolphin none drain Reaver Orca | role=sea weight=3 morphs=slate,glacier,albino
+dolphin none frost Lancehorn Narwhal | role=sea weight=3 morphs=rime,glacier,melanistic light=5
 
 [deep_sea 213d5c 74457c ffb13d ~deep]
 dolphin none fortune Lantern Whale | role=sea weight=2 light=14 morphs=reef,midnight,albino
 dolphin none hush Gulper Angler | role=sea weight=2 light=12 morphs=ember,abyss,albino
+dolphin none sturdy Auger Shipworm | role=sea weight=3 morphs=ember,abyss,albino
+dolphin none root Keelclaw Crab | role=sea weight=3 morphs=reef,abyss,gilded
+dolphin none root Drowner Octopus | role=sea weight=3 morphs=ember,abyss,albino
+dolphin none root Abyssal Kraken | role=sea weight=1 morphs=ember,midnight,albino
+turtle none sturdy Bastion Snapper | role=sea weight=2 morphs=hawksbill,abyss,albino light=13
+dolphin none ember Cinderback Coelacanth | role=sea weight=2 morphs=ember,abyss,gilded light=15
 
 [storm_sea 17565c d45a38 ffe24a ~storm]
 parrot none gust Squall Petrel | role=sea weight=5 morphs=mantled,azure,melanistic
 dolphin none gust Tidecoil Serpent | role=sea weight=1 light=13 morphs=coral,abyss,gilded
+dolphin none slow Maelstrom Nautilus | role=sea weight=2 morphs=coral,abyss,gilded light=11
+dolphin none mark Volt Eel | role=sea weight=3 morphs=ember,midnight,albino light=14
+parrot none mark Stormsail Ray | role=sea weight=2 morphs=azure,midnight,gilded light=14
 
 # Black Sail crews. The pirate package puts these aboard ships; they never spawn on their own.
 [black_sails 2c2a38 a23b35 e6b53c -]

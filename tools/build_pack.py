@@ -41,7 +41,46 @@ STATS.update(pig=(10, .25, 0), cow=(10, .2, 0), sheep=(8, .23, 0), goat=(10, .2,
 SEA = dict(harbor_gull=(6, 0), squall_petrel=(14, 3), moon_jelly=(8, 2), stormcap_jelly=(14, 3),
            sunscale_flyingfish=(4, 0), sailwing_manta=(30, 0), isleback_turtle=(80, 0),
            wreckmaw_shark=(34, 6), frostfin_shark=(38, 6), gulper_angler=(44, 8),
-           plunder_macaw=(10, 3), lantern_whale=(160, 0), floeback_whale=(160, 0), tidecoil_serpent=(120, 8))
+           plunder_macaw=(10, 3), lantern_whale=(160, 0), floeback_whale=(160, 0), tidecoil_serpent=(120, 8),
+           auger_shipworm=(40, 5), anvilhead_shark=(48, 6), keelclaw_crab=(56, 6), powder_urchin=(12, 4),
+           sargasso_tangler=(46, 4), mortar_whelk=(44, 5), rakesaw_sawfish=(38, 6), maelstrom_nautilus=(50, 5),
+           needle_barracuda=(12, 3), banded_sea_snake=(12, 3), drowner_octopus=(36, 4), volt_eel=(28, 7),
+           spitting_archerfish=(10, 3), reef_siren=(32, 5), thornmane_lionfish=(16, 4), skipjack_piranha=(8, 2),
+           abyssal_kraken=(140, 8), reaver_orca=(50, 7), lancehorn_narwhal=(44, 7), ridgeneck_plesiosaur=(64, 7),
+           bastion_snapper=(90, 7), hollow_figurehead=(70, 7), stormsail_ray=(32, 6), cinderback_coelacanth=(56, 6))
+# Whom a hostile sea creature goes for and how, for the bestiary. SeaLife.java decides, and SeaLifeTest compares the two.
+HUNTS = dict(
+    auger_shipworm=('Ships', 'Drills into the bottom until it is hurt'),
+    anvilhead_shark=('Ships', 'Backs off, then rams with its anvil'),
+    keelclaw_crab=('Ships', 'Holds the keel, so the ship barely moves'),
+    powder_urchin=('Ships', 'A drifting mine that bursts beside a hull. Shoot it first'),
+    sargasso_tangler=('Ships', 'Fouls the rudder without damage'),
+    mortar_whelk=('Ships', 'Lobs a pearl at marked water. Turn away'),
+    rakesaw_sawfish=('Ships', 'Saws along the rail from stern to bow'),
+    maelstrom_nautilus=('Ships', 'Turns a whirlpool. Sail out of it to avoid the blow'),
+    needle_barracuda=('People', 'Hunts swimmers in fast schools'),
+    banded_sea_snake=('People', 'Chases swimmers with a poisoned bite'),
+    drowner_octopus=('People', 'Drags swimmers down. A good hit frees them'),
+    volt_eel=('People', 'Charges up and shocks the water around it'),
+    spitting_archerfish=('People', 'Shoves people off the rail with jets of water'),
+    reef_siren=('People', 'Sings people to the edge. Sneak to resist'),
+    thornmane_lionfish=('People', 'Fans out poisoned quills'),
+    skipjack_piranha=('People', 'Leaps over the rail to bite'),
+    abyssal_kraken=('Ships and people', 'Grips the hull and slams its arms on a marked spot'),
+    reaver_orca=('Ships and people', 'Hunts swimmers and strikes hulls in a pod'),
+    lancehorn_narwhal=('Ships and people', 'Charges hulls and swimmers along a marked line'),
+    ridgeneck_plesiosaur=('Ships and people', 'Bites the hull and reaches over the rail'),
+    bastion_snapper=('Ships and people', 'Slow and tough. Its bite holds a ship'),
+    hollow_figurehead=('Ships and people', 'Rams, and screams the light away'),
+    stormsail_ray=('Ships and people', 'Calls lightning on a marked spot'),
+    cinderback_coelacanth=('Ships and people', 'Lobs embers at hulls and at people on deck'),
+    wreckmaw_shark=('Ships and people', 'Hunts swimmers and bites hulls'),
+    frostfin_shark=('Ships and people', 'Hunts swimmers and bites hulls'),
+    gulper_angler=('Ships and people', 'Hunts swimmers and hangs on to a keel'),
+    tidecoil_serpent=('Ships and people', 'Coils along the rail, spits and strikes'),
+    squall_petrel=('People', 'Dives at people on deck'),
+    plunder_macaw=('People', 'Dives at people on deck'),
+)
 # Health, speed and damage of the mounts. companion/Steed.java holds how they handle under a rider.
 STEEDS = dict(verdant_elephant=(60, .15, 8), woolly_mammoth=(70, .145, 9), bristleback_warboar=(36, .22, 6),
               sandrunner=(22, .31, 4), cragleap_ram=(28, .22, 5), great_salamander=(30, .2, 5))
@@ -277,7 +316,7 @@ def definition(mob):
     fields.append(f'    PreventSunburn: {str(immune).lower()}')
     if mob.trait == 'scout':
         fields.append('    FollowRange: 36')
-    if mob.trait == 'sturdy' or mob.slug in ('captain_blacktide', 'tidecoil_serpent', 'lantern_whale', 'floeback_whale', 'isleback_turtle'):
+    if mob.trait == 'sturdy' or mob.slug in ('captain_blacktide', 'tidecoil_serpent', 'lantern_whale', 'floeback_whale', 'isleback_turtle', 'abyssal_kraken', 'hollow_figurehead', 'maelstrom_nautilus', 'sargasso_tangler', 'ridgeneck_plesiosaur', 'keelclaw_crab'):
         fields.append('    KnockbackResistance: 0.6')
     if mob.species in ('stray', 'skeleton', 'bogged'):
         fields.extend(['  Equipment:', '    - BOW:HAND'])
@@ -315,7 +354,10 @@ def build(out):
         if m.role in KIN:
             kind += ' (' + ', '.join(m.replaces) + ' spawns)'
         colours = " (normal, " + ", ".join(m.morphs) + ")" if m.morphs else ""
-        guide.append(f'| {m.name}{colours} | {kind} | {TRAITS[m.trait]} | {". ".join(MOVES[x].text for x in m.moves)} | {m.light or ""} | `{m.key}` |')
+        whom, how = HUNTS.get(m.slug, ('', ''))
+        trait = 'Leaves people alone' if whom == 'Ships' else TRAITS[m.trait]
+        moves = f'Attacks {whom.lower()}. {how}' if whom else '. '.join(MOVES[x].text for x in m.moves)
+        guide.append(f'| {m.name}{colours} | {kind} | {trait} | {moves} | {m.light or ""} | `{m.key}` |')
     rows = ['\t'.join([m.key, m.pool, ','.join(m.regions), m.species.upper(), m.trait, m.slug, m.role,
                        ','.join(m.replaces).upper(), str(m.weight), str(m.light), m.spawn, ','.join(m.moves) or '-', f'{m.size[0]:g},{m.size[1]:g}', str(m.flare), ','.join(m.morphs) or '-']) for m in mobs]
     (out / 'roster.tsv').write_text('\n'.join(rows) + '\n')
