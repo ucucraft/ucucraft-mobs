@@ -17,6 +17,7 @@ public final class Scrolls {
         item.editMeta(meta -> {
             meta.displayName(Component.text(Character.toUpperCase(profession.charAt(0)) + profession.substring(1) + " Scroll"));
             meta.setEnchantmentGlintOverride(true);
+            meta.setItemModel(new NamespacedKey("ucucraft", "class_scroll_" + profession));
             meta.getPersistentDataContainer().set(new NamespacedKey("ucucraftskills", "scroll_class"),
                     PersistentDataType.STRING, profession);
         });
