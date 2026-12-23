@@ -212,12 +212,13 @@ def umbrella_closed(m):
     block(m, b, (0, 15, 0), (.6, 1.4, .6), BRASS, name='tip', edge=0)
 
 
-# Open (right-click held, spyglass arm pose): the canopy tilted level and centred over the holder's head.
+# Open (right-click held, trident arm pose): the fist grips the shaft beside the head, the canopy leans in over it.
+# Never use the spyglass pose here: the client draws its item on the head at half size, away from the hand.
 UMBRELLA_OPEN = {
-    'thirdperson_righthand': dict(rotation=[-30, 180, 0], translation=[-4, 4, 0], scale=[1.5] * 3),
-    'thirdperson_lefthand': dict(rotation=[-30, -180, 0], translation=[4, 4, 0], scale=[1.5] * 3),
-    'firstperson_righthand': dict(rotation=[-20, 160, 0], translation=[0, 6, -2], scale=[1.2] * 3),
-    'firstperson_lefthand': dict(rotation=[-20, -160, 0], translation=[0, 6, -2], scale=[1.2] * 3),
+    'thirdperson_righthand': dict(rotation=[-90.0, 0, 15.0], translation=[-1.57, -2.0, -5.37], scale=[1.35] * 3),
+    'thirdperson_lefthand': dict(rotation=[-90.0, 0, 15.0], translation=[-1.57, -2.0, -5.37], scale=[1.35] * 3),
+    'firstperson_righthand': dict(rotation=[61.8, 11.4, 3.7], translation=[9.88, 12.58, -12.67], scale=[.9] * 3),
+    'firstperson_lefthand': dict(rotation=[61.8, 11.4, 3.7], translation=[9.88, 12.58, -12.67], scale=[.9] * 3),
 }
 
 
@@ -231,7 +232,10 @@ UMBRELLA_CLOSED = {
 @item('umbrella', 'held', closed=umbrella_closed, display=UMBRELLA_OPEN, closed_display=UMBRELLA_CLOSED)
 def _(m):
     b = umbrella_shaft(m)
-    cap(m, CANOPY, M('#2b3443', 'cloth'), at=(0, 12, 0), size=14, h=2, dome=True, spots=None, bone=b)
+    # Three octagonal steps, each made of two crossed slabs; the hem hangs lower than the ribs.
+    for i, (y, w, cut, h) in enumerate(((11, 20, 12, 1.6), (12.6, 15, 9, 1.4), (14, 9, 5, 1))):
+        for k, (dx, dz) in enumerate(((w, cut), (cut, w))):
+            block(m, b, (0, y - .04 * k, 0), (dx, h, dz), CANOPY, name=f'canopy{i}{k}', edge=0)
     block(m, b, (0, 15, 0), (.6, 1.4, .6), BRASS, name='tip', edge=0)
 
 
