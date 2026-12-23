@@ -107,6 +107,7 @@ final class ShipAttacks {
             if (s.age >= run.hold || latch && gap > reach + 1.5 || !latch && siege.hold > 0 && gap > reach + 5) return stop(s);
             if (since >= 2) hull.drag(siege.hold > 0 ? siege.drag : .88);
             if (s.age % 6 == 0) grind(s, at, point, surface);
+            if (life == SeaLife.ABYSSAL_KRAKEN && (s.age - run.start) % 32 == 0) bodies.play(s.entity, "grip");
             if (siege == SeaLife.Siege.BORE && since >= REST && strike(s, hull, siege.power)) crack(at, point, surface);
             return siege.hold > 0 ? point : null;
         }

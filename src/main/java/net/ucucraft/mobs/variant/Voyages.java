@@ -148,6 +148,7 @@ final class Voyages implements Listener {
         s.cooldown = Math.max(s.cooldown, 140);
         s.heading.multiply(-1).setY(-.4);
         splash(at, at.getWorld().getSeaLevel() - .1, s.life);
+        if (s.life == SeaLife.ABYSSAL_KRAKEN) SeaTricks.ink(at);
     }
 
     // ---------------------------------------------------------------- encounters
@@ -493,6 +494,11 @@ final class Voyages implements Listener {
         s.heading.multiply(1 - turn).add(want.multiply(turn));
         if (s.heading.lengthSquared() < .02) s.heading = new Vector(Math.cos(s.angle), 0, Math.sin(s.angle));
         s.heading.normalize();
+        // Something holding a hull keeps facing it, so its arms stay over the rail.
+        if (s.run != null && s.run.hold > 0 && hull != null && life.siege == SeaLife.Siege.GRIP) {
+            Vector in = hull.middle().subtract(at.toVector()).setY(0);
+            if (in.lengthSquared() > .01) s.heading = in.normalize();
+        }
         Vector velocity = s.heading.clone().multiply(charging ? Math.min(speed, distance * .5) : speed);
         if (!life.mood.flies()) {
             velocity.setY(Math.min(velocity.getY(), (ceiling - at.getY()) * .5));

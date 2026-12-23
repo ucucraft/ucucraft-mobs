@@ -41,7 +41,7 @@ enum SeaLife {
     SKIPJACK_PIRANHA(Mood.PROWL, .8f, 1.8, .42, .8, 9, 4, 3, 5, "entity.fish.swim", "COD", .4, Siege.NONE, Trick.LEAP),
 
     // Against both.
-    ABYSSAL_KRAKEN(Mood.PROWL, 2.1f, 4, .34, 1.8, 13, 14, 1, 1, "entity.elder_guardian.ambient", "INK_SAC", 1, Siege.GRIP, Trick.SLAM),
+    ABYSSAL_KRAKEN(Mood.PROWL, 2.1f, 4, .34, 1.3, 13, 14, 1, 1, "entity.elder_guardian.ambient", "INK_SAC", 1, Siege.GRIP, Trick.SLAM),
     REAVER_ORCA(Mood.HUNT, 1.4f, 2.4, .4, 1, 14, 9, 2, 3, "entity.dolphin.ambient_water", "PRISMARINE_SHARD", .8, Siege.BITE, Trick.NONE),
     LANCEHORN_NARWHAL(Mood.PROWL, 1.2f, 2, .36, 1, 15, 8, 1, 2, "entity.dolphin.ambient_water", "BONE", 1, Siege.RAM, Trick.LANCE),
     RIDGENECK_PLESIOSAUR(Mood.PROWL, 1.6f, 3, .28, 1, 10, 8, 1, 1, "entity.ravager.ambient", "PRISMARINE_SHARD", 1, Siege.BITE, Trick.REACH),
@@ -102,7 +102,7 @@ enum SeaLife {
         /** Draws listeners to the edge. Sneaking holds them fast. */ SONG(20, 13, 16, 260, 1, false),
         /** A fan of poisoned quills. */ QUILLS(12, 6, 18, 110, .6, true),
         /** Jumps the rail and falls back. */ LEAP(15, 10, 12, 90, 1, false),
-        /** Brings its arms down on a marked spot. */ SLAM(18, 12, 24, 140, 1, false),
+        /** Brings its arms down on a marked spot and drags whoever it catches under. */ SLAM(18, 7, 24, 140, .7, false),
         /** Runs a swimmer through along a marked line. */ LANCE(18, 13, 20, 150, 1, true),
         /** A long neck over the rail. */ REACH(17, 8, 22, 120, 1, false),
         /** A cry that darkens and shoves. */ SCREAM(16, 9, 23, 200, .5, false),

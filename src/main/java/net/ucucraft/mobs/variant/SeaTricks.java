@@ -7,6 +7,8 @@ import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
 import java.util.*;
@@ -16,7 +18,7 @@ import java.util.*;
  * One person faces one trick at a time, however many creatures are about.
  */
 final class SeaTricks {
-    private static final int BREATHER = 34, PATIENCE = 120, DASH = 36, DIVE = 64, TUNE = 60;
+    private static final int BREATHER = 34, PATIENCE = 120, DASH = 36, DIVE = 64, TUNE = 60, HAUL = 90;
     private final Bodies bodies;
     private final ShipAttacks ships;
     /** Until which tick somebody has had enough. */
@@ -31,6 +33,8 @@ final class SeaTricks {
         boolean landed;
         /** Age at which it took hold, or 0. */
         int held;
+        /** Whoever a slam caught, who need not be the one it aimed at. */
+        UUID caught;
 
         Act(UUID victim, int start) {
             this.victim = victim;
@@ -206,15 +210,22 @@ final class SeaTricks {
                 return null;
             }
             case SLAM, REACH -> {
+                if (act.held > 0) return haul(s, act, at, surface);
                 double radius = trick == Trick.SLAM ? 2.6 : 1.7;
                 if (!lands) {
                     if (t % 4 == 0) ShipAttacks.ring(world, act.mark, act.mark.getY(), radius, Particle.CRIT, 20);
                     return stay;
                 }
-                bodyBlow(s, act.mark, radius, trick, world);
+                Player caught = bodyBlow(s, act.mark, radius, trick, world);
                 world.spawnParticle(Particle.SPLASH, act.mark.toLocation(world), 90, radius * .5, .2, radius * .5, .3);
                 world.playSound(act.mark.toLocation(world), trick == Trick.SLAM ? Sound.ENTITY_GENERIC_EXPLODE : Sound.ENTITY_EVOKER_FANGS_ATTACK, SoundCategory.HOSTILE, 1.6f, .7f);
-                return end(s);
+                // An arm that lands on somebody wraps round them. Whoever holds a wheel or a seat is only knocked flat.
+                if (caught == null || caught.isInsideVehicle()) return end(s);
+                act.caught = caught.getUniqueId();
+                act.held = s.age;
+                busy.put(caught.getUniqueId(), Bukkit.getCurrentTick() + HAUL + BREATHER);
+                world.playSound(caught.getLocation(), Sound.ENTITY_ELDER_GUARDIAN_CURSE, SoundCategory.HOSTILE, 1.4f, 1.3f);
+                return face(at, caught.getLocation().toVector());
             }
             case LANCE -> {
                 if (!act.landed) {
@@ -283,12 +294,59 @@ final class SeaTricks {
         listener.setVelocity(next.setY(now.getY()));
     }
 
-    private void bodyBlow(Swimmer s, Vector mark, double radius, Trick trick, World world) {
+    /** The first person a slam hurts is caught instead of thrown. */
+    private Player bodyBlow(Swimmer s, Vector mark, double radius, Trick trick, World world) {
+        Player caught = null;
         for (Player other : mark.toLocation(world).getNearbyPlayers(radius + 1, 3.5)) {
             Vector off = other.getLocation().toVector().subtract(mark);
             if (off.getX() * off.getX() + off.getZ() * off.getZ() > radius * radius || Math.abs(off.getY()) > 3) continue;
-            if (hurt(s, other, trick.power) && trick == Trick.SLAM) shove(other, s.entity.getLocation().toVector(), .5);
+            if (!hurt(s, other, trick.power) || trick != Trick.SLAM) continue;
+            if (caught == null && !other.isInsideVehicle()) caught = other;
+            else shove(other, s.entity.getLocation().toVector(), .5);
         }
+        return caught;
+    }
+
+    /**
+     * Over the rail and under. It lets go after four and a half seconds, before the air runs out, or once it is hurt
+     * enough to flee, and it leaves a cloud of ink behind.
+     */
+    private Vector haul(Swimmer s, Act act, Location at, double surface) {
+        World world = at.getWorld();
+        Player held = act.caught == null ? null : Bukkit.getPlayer(act.caught);
+        int t = s.age - act.held;
+        if (held == null || held.getWorld() != world || !Voyages.mortal(held) || held.isInsideVehicle() || t > HAUL
+                || held.getRemainingAir() < 60 || held.getLocation().distanceSquared(at) > 196) {
+            ink(at);
+            return end(s);
+        }
+        Location body = held.getLocation();
+        Vector way = at.toVector().setY(surface - 1.6).subtract(body.toVector());
+        double flat = Math.hypot(way.getX(), way.getZ());
+        if (!held.isInWater() && body.getY() > surface - .5) {
+            // Up while there is a rail to clear, then across to the water.
+            Vector across = flat < .01 ? new Vector() : way.clone().setY(0).normalize().multiply(Math.min(.55, .2 + flat * .25));
+            held.setVelocity(across.setY(body.getY() < surface + 3.2 ? .34 : held.getVelocity().getY()));
+        } else {
+            Vector pull = way.multiply(.12);
+            held.setVelocity(pull.setY(Math.clamp(pull.getY(), -.24, -.08)));
+            if (t > 0 && t % 24 == 0) hurt(s, held, .25);
+        }
+        held.setFallDistance(0);
+        if (t % 4 == 0) world.spawnParticle(held.isInWater() ? Particle.BUBBLE : Particle.SPLASH, body.clone().add(0, 1, 0), 10, .4, .6, .4, .1);
+        if (t % 32 == 8) bodies.play(s.entity, "grip");
+        Vector toward = body.toVector().subtract(at.toVector()).setY(0);
+        Vector stay = at.toVector().add(toward.lengthSquared() < .01 ? toward : toward.normalize().multiply(.12));
+        return stay.setY(Math.max(surface - 4, at.getY() - .6));
+    }
+
+    /** What a kraken leaves when it lets go: a black cloud that blinds whoever is in the water near it. */
+    static void ink(Location at) {
+        World world = at.getWorld();
+        world.spawnParticle(Particle.SQUID_INK, at.clone().add(0, 1, 0), 160, 2.2, 1, 2.2, .06);
+        world.playSound(at, Sound.ENTITY_SQUID_SQUIRT, SoundCategory.HOSTILE, 2.2f, .5f);
+        for (Player near : at.getNearbyPlayers(7))
+            if (near.isInWater() && Voyages.mortal(near)) near.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 50, 0, true, false, true));
     }
 
     private void shoot(Swimmer s, Player victim, Location at, Material look, Trick trick, int turn, Vector drift) {

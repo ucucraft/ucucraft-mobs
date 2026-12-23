@@ -479,7 +479,7 @@ Deep oceans
 | Auger Shipworm (normal, ember, abyss, albino) | Sea creature | Leaves people alone | Attacks ships. Drills into the bottom until it is hurt |  | `sea_auger_shipworm` |
 | Keelclaw Crab (normal, reef, abyss, gilded) | Sea creature | Leaves people alone | Attacks ships. Holds the keel, so the ship barely moves |  | `sea_keelclaw_crab` |
 | Drowner Octopus (normal, ember, abyss, albino) | Sea creature | Slowness III for 1s | Attacks people. Drags swimmers down. A good hit frees them |  | `sea_drowner_octopus` |
-| Abyssal Kraken (normal, ember, midnight, albino) | Sea creature | Slowness III for 1s | Attacks ships and people. Grips the hull and slams its arms on a marked spot |  | `sea_abyssal_kraken` |
+| Abyssal Kraken (normal, ember, midnight, albino) | Sea creature | Slowness III for 1s | Attacks ships and people. Grips the hull, slams its arms down on a marked spot and drags whoever it catches under |  | `sea_abyssal_kraken` |
 | Bastion Snapper (normal, hawksbill, abyss, albino) | Sea creature | Resists knockback | Attacks ships and people. Slow and tough. Its bite holds a ship | 13 | `sea_bastion_snapper` |
 | Cinderback Coelacanth (normal, ember, abyss, gilded) | Sea creature | Burns for 2s | Attacks ships and people. Lobs embers at hulls and at people on deck | 15 | `sea_cinderback_coelacanth` |
 

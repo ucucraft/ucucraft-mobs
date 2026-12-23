@@ -111,6 +111,96 @@ def _octo(m, opt):
     m.anim('death', 1.0, {**pose(lambda t, i, j, ax, ay: (-ay * 30 * t, ax * 30 * t, 0)), ('root', 'rotation'): ease([(0, ZERO), (1, (0, 0, 160))]), ('mantle', 'scale'): ease([(0, (1, 1, 1)), (1, (1.1, .5, 1))])}, False)
 
 
+# ---------------------------------------------------------------- the kraken
+KRAKEN_ARMS = (  # yaw from the front, base pitch, curl at every joint, how much it joins a strike
+    (16, 12, 16, 1), (76, 4, 14, .8), (114, -4, 10, .45), (150, -12, 4, .15))
+KRAKEN_SEGMENTS = ((9, 6), (8, 6), (8, 5), (7, 4), (6, 3), (5, 2))
+
+
+def kraken(m, skin, under, eye, sucker='#f6e4dc', waterline=11):
+    """Most of it stays under. A domed mantle and two lamp eyes break the surface, and the arms rise
+    out of the water around it, curled back, with their suckers showing."""
+    m.kind = 'kraken'; y = waterline
+    m.bone('root', (0, y, 0)); m.bone('body', (0, y, 0), 'root'); m.tentacles = []
+    m.cube('body', (-11, y - 7, -9), (22, 14, 18), countershade(m, skin, under, 22, 14, 18, .35), name='head')
+    # Heavy brows over the eyes, and the beak low at the front where the arms meet.
+    for k in (1, -1):
+        block(m, 'body', (9.5 * k, y + 5, -4), (4, 3, 11), skin, name='brow')
+        block(m, 'body', (10.6 * k, y + 2.4, 3), (2, 2, 6), skin, name='brow')
+    # Lamp eyes on bulges at the front corners, so they stare ahead as well as to the side.
+    lamp = dict(o=mix(eye, '#1a0c10', .5), y=eye, w=mix(eye, '#fff6d0', .5), k='#0c0710')
+    for k in (1, -1):
+        block(m, 'body', (11 * k, y - 1, -6.5), (6, 9, 8), skin, name='head')
+        block(m, 'body', (11 * k, y + 7.6, -6.5), (6, 2, 7), skin, name='brow')
+    eye_pair(m, 'body', 14.06, y + .5, -10.5, "..ooooo..\n.oywyyyo.\noyyyyyyyo\nykkkkkkky\noyyyyyyyo\n.oyyyyyo.\n..ooooo..", lamp, 14)
+    for k in (1, -1):
+        art = sprite("oooo.\nwyyyo\nyyyyy\nkkkky\nyyyyy\nyyyyo\noooo.", lamp)
+        m.plane('body', (9 if k > 0 else -14, y + .5, -10.56), (5, 7), art if k > 0 else art[:, ::-1], axis='z', glow=14, name='eye')
+    block(m, 'body', (0, y - 6, -10.4), (6, 4, 3), M(gradient('#120c10', '#2a2026', '#4a3a3c'), 'bone'), name='beak')
+    # The mantle leans back and up out of the water like a hill.
+    m.bone('mantle', (0, y + 4, 4), 'body', (38, 0, 0))
+    z = y + 2
+    for w, h, d in ((22, 11, 21), (20, 8, 19), (16, 7, 16), (11, 5, 12), (6, 3, 7)):
+        m.cube('mantle', (-w / 2, z, 5 - d / 2), (w, h, d), countershade(m, skin, under, w, h, d, .18), name='body'); z += h - 1
+    m.mantle_top = z
+    for i in range(8):
+        a, pitch, curl, strike = KRAKEN_ARMS[i // 2]; k = 1 if i % 2 else -1
+        a, curl = a * k + m.rng.uniform(-5, 5), curl * m.rng.uniform(.85, 1.15)
+        r = math.radians(a); x0, y0, z0 = math.sin(r) * 8, y - 4 + (i // 2 == 0), -math.cos(r) * 8
+        parent, rest = 'body', []
+        for j, (l, t) in enumerate(KRAKEN_SEGMENTS):
+            t = max(1, t - (i // 2 == 3) - (i // 2 == 2 and j > 2))
+            turn = (pitch, -a, 0) if j == 0 else (curl, 3 * k * m.rng.uniform(-1, 1), 0)
+            n = m.bone(f'tent{i}_{j}', (x0, y0, z0), parent, turn); parent = n; rest.append(turn[0])
+            c = box(m.rng, skin, t, t, l + 1)
+            c.bottom[:] = under.paint(m.rng, l + 1, t, True)
+            if t >= 2:
+                c.bottom[1::2, (t - 1) // 2] = [*rgb(sucker).astype(int), 255]
+                if t >= 4: c.bottom[2::3, (t - 1) // 2 + 1] = [*rgb(sucker).astype(int), 255]
+            m.cube(n, (x0 - t / 2, y0 - t / 2, z0 - l), (t, t, l + 1), c, name='tentacle'); z0 -= l
+        m.tentacles.append((i, a, rest, strike))
+
+
+def _kraken(m, opt):
+    def arms(f):
+        return {(f'tent{i}_{j}', 'rotation'): (lambda t, i=i, j=j, a=a, r=r, w=w: f(t, i, j, a, r[j], w))
+                for i, a, r, w in m.tentacles for j in range(len(r))}
+    def wave(gain, lift):
+        return lambda t, i, j, a, r, w: (gain * (.6 + .4 * w) * sin(t + i * .19 - j * .13) - (lift if j == 0 else 0),
+                                         gain * .5 * cos(t + i * .23 - j * .11), 0)
+    for n, l, g, lift in (('idle', 4, 7, 0), ('walk', 1.6, 10, 8)):
+        m.anim(n, l, m.add_sways({**arms(wave(g, lift)),
+                                  ('mantle', 'rotation'): lambda t: (3 * sin(t + .3), 0, 0),
+                                  ('mantle', 'scale'): lambda t: (1 + .04 * sin(t), 1 + .06 * sin(t), 1 + .04 * sin(t)),
+                                  ('body', 'position'): lambda t: (0, .8 * sin(t), (1.2 if n == 'walk' else 0) * sin(t))}, l, n == 'walk'))
+        m.anims[n]['step'] = .2 if n == 'idle' else .1
+    # A lash: the near arms rear back, come down on what is in front, and wrap it.
+    lash = ease([(0, (0, 0, 0)), (.32, (1, 0, 0)), (.48, (-1, 0, 0)), (.72, (-1, 1, 0)), (1, ZERO)])
+    m.anim('attack', .8, {**arms(lambda t, i, j, a, r, w: (w * (28 * lash(t)[0] if j == 0 else -r * .35 * max(0, lash(t)[0]) + 9 * lash(t)[1] * (lash(t)[0] < 0)), 0, 0)),
+                          ('body', 'position'): ease([(0, ZERO), (.32, (0, 1, 2)), (.5, (0, -1, -3)), (1, ZERO)])}, False)
+    m.anims['attack']['step'] = .05
+    # The slam: everything that can reach towers out of the water, trembles, and comes down flat at .75.
+    rise = ease([(0, (0, 0, 0)), (.55, (1, 0, 0)), (.68, (1.04, 0, 0)), (.78, (-.9, 0, 0)), (.86, (-.95, 0, 0)), (1, ZERO)])
+    def slam(t, i, j, a, r, w):
+        f = rise(t)[0]
+        shake = 3 * sin(9 * t + i * .3) * (.55 < t < .7)
+        if j == 0: return ((44 * f if f > 0 else 38 * f) * w + shake, 0, 0)
+        return ((-r * .7 * abs(f)) * w + (6 * -f * w if f < 0 else 0), 0, 0)
+    m.anim('rear', 1.6, {**arms(slam), ('body', 'position'): lambda t: (0, 5 * max(0, rise(t)[0]), -4 * max(0, -rise(t)[0])),
+                         ('mantle', 'scale'): lambda t: (1 + .08 * max(0, rise(t)[0]),) * 3}, False)
+    m.anims['rear']['step'] = .05
+    # Holding a hull: the near arms are hooked over the rail and squeeze twice.
+    hold = ease([(0, (0, 0, 0)), (.2, (1, 0, 0)), (.35, (1, 1, 0)), (.5, (1, 0, 0)), (.65, (1, 1, 0)), (.8, (1, 0, 0)), (1, ZERO)])
+    m.anim('grip', 1.6, {**arms(lambda t, i, j, a, r, w: (w * ((18 if j == 0 else 6 + 6 * hold(t)[1]) * hold(t)[0]), 0, 0)),
+                         ('mantle', 'scale'): lambda t: (1 - .05 * hold(t)[1], 1 + .07 * hold(t)[1], 1 - .05 * hold(t)[1])}, False)
+    m.anim('hurt', .4, {**arms(lambda t, i, j, a, r, w: (-10 * sin(t / 2) if j == 0 else 4 * sin(t / 2), 0, 0)),
+                        ('mantle', 'scale'): ease([(0, (1, 1, 1)), (.4, (.86, 1.1, .9)), (1, (1, 1, 1))])}, False)
+    # It lets go of everything and sinks. A dead mob is gone after a second.
+    m.anim('death', 1.0, {**arms(lambda t, i, j, a, r, w: ((-24 if j == 0 else -r * .8) * t, 0, 0)),
+                          ('root', 'position'): ease([(0, ZERO), (.3, (0, 2, 0)), (1, (0, -20, 0))]),
+                          ('root', 'rotation'): ease([(0, ZERO), (1, (0, 0, 24))])}, False)
+
+
 # ---------------------------------------------------------------- orca and narwhal
 def cetacean(m, back, belly, w=14, h=12, d=20, dorsal=0, snout=(9, 6, 5), eye='#101018', glow=0, finm=None):
     m.kind = 'orca'; y = h / 2 + 1
@@ -287,4 +377,4 @@ def _castle(m, opt):
     m.anim('hurt', .3, {('hi_head', 'position'): ease([(0, ZERO), (.4, (0, 0, 7)), (1, ZERO)])}, False); m.anim('death', 1.0, {('root', 'rotation'): ease([(0, ZERO), (1, (0, 0, 160))])}, False)
 
 
-EXTRA.update(chain=_chain, octo=_octo, orca=_cetacean, reef_fish=_reef_fish, float=_float, shellspin=_shellspin, sky=_sky, longneck=_longneck, siren=_siren, castle=_castle)
+EXTRA.update(chain=_chain, octo=_octo, kraken=_kraken, orca=_cetacean, reef_fish=_reef_fish, float=_float, shellspin=_shellspin, sky=_sky, longneck=_longneck, siren=_siren, castle=_castle)

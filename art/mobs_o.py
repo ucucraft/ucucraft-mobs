@@ -212,11 +212,17 @@ def _(m):
 # ================================================================ Against both
 @mob('Abyssal Kraken')
 def _(m):
-    octo(m, M(gradient('#1f1230', '#38204a', '#5c3468', '#8a5086', '#c07fa6'), 'skin', 1.3, accent=M(gradient('#2a3f6b', '#4a6fa0'), 'skin'), density=.14), M(gradient('#a8607a', '#e09aa0', '#ffd0c0'), 'smooth'), '#ff5a3a', mantle=(18, 15, 20), reach=(13, 12, 11), thick=6, tip=M(gradient('#5c1f3a', '#9c3450', '#e0606a'), 'skin'), point=True, claws=M('#efe2c0', 'bone'), y=10)
-    for k in (1, -1): winged_fin(m, 'mantle', k, 5 * k, 11, 16, 12, 16, M(gradient('#38204a', '#5c3468', '#8a5086', '#c07fa6'), 'smooth'), lambda u, v: (v < .95 - .55 * u) & (v > .6 * u))
-    for x, z in ((-5, 6), (5, 9), (-3, 14), (4, 17)): block(m, 'mantle', (x, 18, z), (3, 1, 3), M(['#ff7a4a', '#ffd08a'], 'smooth'), glow=13, name='spot', edge=0)
-    # The top of somebody's mast is still stuck in it.
-    at = (4, 17, 12); block(m, 'mantle', at, (2, 14, 2), WRECKWOOD, rot=(0, 0, -22.5), origin=at, name='mast', edge=0); block(m, 'mantle', (4, 26, 12), (12, 1, 1), WRECKWOOD, rot=(0, 0, -22.5), origin=at, name='yard', edge=0); card(m, 'mantle', (8, 27, 12), hanging(m.rng, M('#c9bfa6', 'cloth'), 9, 8, 2.4, .5), 0, hang=True, name='sail'); barnacles(m, 'mantle', [(-7, 18, 5), (7, 18, 14)])
+    skin = M(gradient('#1a0f26', '#2e1a3e', '#4a2856', '#6e3c70', '#9c5a8a'), 'skin', 1.2, accent=M(gradient('#3a1838', '#5a2448'), 'skin'), density=.08, size=1.6)
+    kraken(m, skin, M(gradient('#5a2440', '#844060', '#a8607a', '#c98a96'), 'smooth'), '#ffb43a', sucker='#f0c8c4')
+    # Pale scars where whales and harpoons have been at it.
+    for x, y, z, l in ((-6, 21.4, 4, 7), (5, 25, 9, 5)): block(m, 'mantle', (x, y, z), (1, 1, l), M('#c9a0a8', 'smooth'), rot=(0, 30, 0), name='scar', edge=0)
+    # A mast it broke off is still stuck in it, with a rag of sail and a coil of rope.
+    at = (5, 29, 6); block(m, 'mantle', at, (2, 15, 2), WRECKWOOD, rot=(0, 0, -22.5), origin=at, name='mast', edge=0)
+    block(m, 'mantle', (5, 38, 6), (11, 1, 1), WRECKWOOD, rot=(0, 20, -22.5), origin=at, name='yard', edge=0)
+    card(m, 'mantle', (9, 38, 6), hanging(m.rng, M('#bdb398', 'cloth'), 7, 9, 2.6, .6), 20, hang=True, name='sail')
+    block(m, 'mantle', (5, 29.4, 6), (4, 1, 4), ROPE, name='rope', edge=0)
+    barnacles(m, 'mantle', [(-8, 19, 0), (-7, 22, 5), (8, 18, -2), (-3, 33, 8), (6, 24, 11)])
+    barnacles(m, 'body', [(-11.4, 10, 4), (10, 15.4, 6)])
 
 
 @mob('Reaver Orca')

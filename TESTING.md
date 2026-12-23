@@ -141,3 +141,15 @@ All 24 ran on a scratch server against a BlockShips vessel and a scripted player
 - [ ] Skipjack Piranhas land on deck and fall back into the sea on ships of different sizes
 - [ ] Ships-only creatures leave the crew alone, and people-only creatures leave the hull alone
 - [ ] An hour at sea has a fair number of threats for a new crew
+
+### Reworked Abyssal Kraken
+
+**Kind:** Needs testing · **Environment:** staging server with BlockShips, the new model pack and two or more real clients
+
+The kraken has a new model: a mantle and lamp eyes above the water, and eight arms that rise and curl. It also has new clips (`rear` for the slam, `grip` for holding a hull). Its slam now catches the first person it hurts and hauls them over the rail and under for up to four and a half seconds. Wounding it makes it let go in a cloud of ink that blinds swimmers nearby. Checked on a scratch server with a scripted player that cannot move: the slam lands, the haul pulls toward the kraken and down, a wound frees the player with blindness, and nothing errors. Not checked: a real player actually going over the rail, and the hull grip, since the scratch server has no ships.
+
+- [ ] From a deck the kraken reads as a kraken: mantle and eyes above the water, arms rising, the slam towering and crashing at the marked ring
+- [ ] Someone caught by a slam goes over the rail into the sea, not into the hull or stuck on the rail, and someone at the wheel is only knocked down
+- [ ] A crewmate's hits free a hauled player before they drown, and the ink cloud shows
+- [ ] While it holds a hull it faces the ship with its arms over the rail and squeezes every second or so
+- [ ] Damage feels fair: unarmoured, one slam took about a quarter of a player's health and each squeeze about a tenth

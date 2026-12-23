@@ -76,9 +76,23 @@ def paint(tile, kind, face, part, bone, pattern, ramp):
         mark |= (x % 3 == 1) & (y < 3)
     if part in ('head', 'snout', 'brow', 'nose'):
         mark = y == 0 if not cap else False
-    if part in ('body', 'head', 'snout', 'segment', 'tail', 'jaw', 'wing', 'flipper') and kind != 'angler':
+    if kind == 'kraken':
+        # Bands round the arms and plain spots on the mantle. Rings there read as a giraffe.
+        if part == 'tentacle':
+            mark = u % 6 == 0
+            if face == 'down':  # The sucker side: pale cups on the belly colour.
+                mark, tone = light > light.mean() + 24, np.full_like(tone, 5)
+        elif part == 'body':
+            mark = blotches(u, v, h * 31 + w, False)
+            tone = np.where(face == 'down', 5, tone)
+    if part in ('body', 'head', 'snout', 'segment', 'tail', 'jaw', 'wing', 'flipper') and kind not in ('angler', 'kraken') or kind == 'kraken' and part == 'head':
         belly = (face == 'down') if cap else (y >= h * .7 + (x // 4 % 2) * .5)
         tone = np.where(belly, 5, tone)
+    if kind == 'kraken' and part == 'tentacle' and face == 'down':
+        coloured = ramp[np.where(mark, 4, 5)]
+        keep = tile[..., 3] > 0
+        rgb[keep] = coloured[keep]
+        return
     coloured = ramp[np.where(mark & (tone != 5), 4, tone)]
     keep = tile[..., 3] > 0
     if kind == 'turtle' and part == 'head':  # Eyes stamped directly into the skin.
