@@ -111,7 +111,10 @@ public final class Pirates implements Listener {
         if (world.hasStorm() || world.getTime() >= 13000 && world.getTime() < 23000) return true;
         if (!Bukkit.getPluginManager().isPluginEnabled("UcucraftWeather")) return false;
         var weather = Bukkit.getServicesManager().load(net.ucucraft.weather.api.WeatherApi.class);
-        return weather != null && weather.eventsAt(at).stream().anyMatch(e -> e.contains("fog"));
+        if (weather == null) return false;
+        var here = weather.weather(at);
+        return here != null && (here.conditions().contains("storm") || here.conditions().contains("fog"))
+                || weather.eventsAt(at).stream().anyMatch(e -> e.contains("fog"));
     }
 
     /** Reserve the whole fleet before announcing it. A failed escort leaves no flagship behind. */

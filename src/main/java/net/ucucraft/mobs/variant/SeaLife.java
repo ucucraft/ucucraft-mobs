@@ -79,7 +79,7 @@ enum SeaLife {
         /** Runs its saw from stern to bow. */ RAKE(26, .9, .97, 40),
         /** Drops a shot on marked water. A ship that turns is missed. */ LOB(26, 1, 1, 0),
         /** Waits in the way and bursts beside a hull. */ MINE(24, 1.6, .7, 0),
-        /** Turns a patch of sea. Damage only for a ship that stays in it. */ WHIRL(26, .8, .84, 70);
+        /** Turns a patch of sea. Damage only for a ship that stays in it. */ WHIRL(26, .8, .74, 70);
 
         final int warning, hold;
         /** Share of an ordinary hit, and the way a ship keeps every second tick while it is held. */

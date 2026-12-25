@@ -77,6 +77,11 @@ public final class RegionalVariants implements Listener, Stage {
     }
 
     public net.ucucraft.mobs.companion.Wardrobe wardrobe() { return harness; }
+    /** Show every custom body near this player again, wild and tame. */
+    void refresh(org.bukkit.entity.Player player) {
+        bodies.refresh(plugin, player);
+        harness.refresh(plugin, player);
+    }
     /** Wild and tame mounts live there. This class only passes them on. */
     public void stables(Stables stables) { this.stables = stables; }
     /** Species, place, artifact, gear and relic drops from drops.yml. */

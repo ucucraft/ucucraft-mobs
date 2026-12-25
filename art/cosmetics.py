@@ -121,7 +121,7 @@ def head_centre(m):
 def hat_model(m, cubes):
     centre = head_centre(m)
     k = 1.6
-    for _ in range(6):
+    for _ in range(24):
         place = lambda p, k=k: 8 + k * (np.asarray(p, float) - centre)
         els, sheet, low, high = I.elements(subset(m, cubes), place)
         if (low >= -16).all() and (high <= 32).all():

@@ -85,7 +85,7 @@ public final class MobsPlugin extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(variants, this);
         getServer().getPluginManager().registerEvents(drops, this);
-        getServer().getPluginManager().registerEvents(new Perks(drops, lang, random, RegionalVariants::regionAt), this);
+        getServer().getPluginManager().registerEvents(new Perks(this, drops, lang, random, RegionalVariants::regionAt), this);
         getServer().getPluginManager().registerEvents(spawnScaling, this);
         getServer().getPluginManager().registerEvents(new IgnoreTargetListener(difficulty, tags), this);
         getServer().getPluginManager().registerEvents(new SwarmDeathListener(tags, rewards), this);

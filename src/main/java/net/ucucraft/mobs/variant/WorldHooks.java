@@ -29,6 +29,13 @@ final class WorldHooks {
         return weather == null ? Double.NaN : weather.temperature(at);
     }
 
+    /** A storm right here. Weather keeps the world's own rain switched off, so asking the world is not enough. */
+    static boolean storm(Location at) {
+        var weather = weather();
+        var here = weather == null ? null : weather.weather(at);
+        return here != null && (here.conditions().contains("storm") || here.conditions().contains("blizzard"));
+    }
+
     private static WeatherApi weather() {
         if (!Bukkit.getPluginManager().isPluginEnabled("UcucraftWeather")) return null;
         return Bukkit.getServicesManager().load(WeatherApi.class);

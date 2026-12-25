@@ -83,6 +83,15 @@ final class Harness implements Wardrobe, Runnable {
         return true;
     }
 
+    /** The same for tamed animals as {@link Bodies#refresh} does for wild ones. */
+    void refresh(org.bukkit.plugin.java.JavaPlugin plugin, org.bukkit.entity.Player player) {
+        for (Suit suit : suits.values()) {
+            var animal = suit.animal;
+            if (animal.isValid() && player.canSee(animal) && animal.getWorld() == player.getWorld() && !animal.getPassengers().contains(player)
+                    && animal.getLocation().distanceSquared(player.getLocation()) <= 128 * 128) Bodies.again(plugin, player, animal);
+        }
+    }
+
     private static void loop(EntityTracker tracker, String clip, int priority, java.util.function.BooleanSupplier when, java.util.function.Supplier<Float> speed) {
         tracker.animate(clip, AnimationModifier.builder().start(4).end(4).priority(priority).type(AnimationIterator.Type.LOOP)
                 .predicate(when).speed(speed::get).build());

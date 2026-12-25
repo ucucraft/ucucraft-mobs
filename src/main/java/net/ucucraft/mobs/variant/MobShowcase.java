@@ -41,6 +41,7 @@ public final class MobShowcase implements Listener {
     private final MobTags tags;
     private final ShowcaseIndex index;
     private final Bodies bodies;
+    private final RegionalVariants variants;
     private BukkitTask verification;
     private final Map<UUID, Session> sessions = new HashMap<>();
 
@@ -61,6 +62,7 @@ public final class MobShowcase implements Listener {
 
     public MobShowcase(JavaPlugin plugin, BetterMobAPI engine, SpawnGuard guard, MobTags tags, RegionalVariants variants) {
         bodies = variants.bodies();
+        this.variants = variants;
         this.plugin = plugin;
         this.engine = engine;
         this.guard = guard;
@@ -308,7 +310,7 @@ public final class MobShowcase implements Listener {
                 || status == PlayerResourcePackStatusEvent.Status.DOWNLOADED) return;
         boolean loaded = status == PlayerResourcePackStatusEvent.Status.SUCCESSFULLY_LOADED;
         bodies.equipped(event.getPlayer().getUniqueId(), loaded);
-        if (loaded) bodies.refresh(plugin, event.getPlayer());
+        if (loaded) variants.refresh(event.getPlayer());
     }
     @EventHandler public void change(PlayerChangedWorldEvent event) { clear(event.getPlayer()); }
     @EventHandler public void join(PlayerJoinEvent event) { pack(event.getPlayer()); }

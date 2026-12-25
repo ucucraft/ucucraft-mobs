@@ -4,6 +4,7 @@ import io.papermc.paper.event.entity.EntityKnockbackEvent;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.ucucraft.mobs.lang.LangManager;
 import net.ucucraft.mobs.lang.Msg;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Tag;
@@ -25,6 +26,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
@@ -41,13 +43,15 @@ public final class Perks implements Listener {
     private static final Set<Material> LOOSE = EnumSet.of(Material.SAND, Material.RED_SAND, Material.GRAVEL, Material.CLAY,
             Material.MUD, Material.SNOW, Material.SNOW_BLOCK, Material.SUSPICIOUS_SAND, Material.SUSPICIOUS_GRAVEL);
     private static final Map<String, Double> BOW_DAMAGE = Map.of("stone", 1.0, "copper", 1.0, "iron", 1.05, "diamond", 1.1);
+    private final Plugin plugin;
     private final DropService drops;
     private final LangManager lang;
     private final RandomGenerator random;
     private final Function<Location, String> region;
     private final Map<UUID, Long> prospected = new HashMap<>();
 
-    public Perks(DropService drops, LangManager lang, RandomGenerator random, Function<Location, String> region) {
+    public Perks(Plugin plugin, DropService drops, LangManager lang, RandomGenerator random, Function<Location, String> region) {
+        this.plugin = plugin;
         this.drops = drops;
         this.lang = lang;
         this.random = random;
@@ -130,10 +134,16 @@ public final class Perks implements Listener {
         var data = bow.getItemMeta().getPersistentDataContainer();
         String tier = data.get(drops.tier, PersistentDataType.STRING);
         if (tier != null) arrow.setDamage(arrow.getDamage() * BOW_DAMAGE.getOrDefault(tier, 1.0));
-        if ("bow".equals(data.get(drops.perk, PersistentDataType.STRING)) && event.getEntity() instanceof Player
+        if ("bow".equals(data.get(drops.perk, PersistentDataType.STRING)) && event.getEntity() instanceof Player archer
                 && bow.getEnchantmentLevel(Enchantment.INFINITY) == 0 && event.shouldConsumeItem() && random.nextDouble() < .15) {
-            event.setConsumeItem(false);
+            // Since 26.4 the server takes the arrow whatever the event says, so a saved one goes back into the pack.
+            var spent = event.getConsumable();
+            if (spent == null || spent.isEmpty()) return;
+            var saved = spent.asQuantity(1);
             arrow.setPickupStatus(AbstractArrow.PickupStatus.CREATIVE_ONLY);
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                for (var rest : archer.getInventory().addItem(saved).values()) archer.getWorld().dropItem(archer.getLocation(), rest);
+            });
         }
     }
 

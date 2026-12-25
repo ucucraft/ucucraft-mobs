@@ -6,9 +6,11 @@ import net.ucucraft.mobs.variant.Voyages.Swimmer;
 import org.bukkit.*;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Shulker;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.BoundingBox;
 import org.bukkit.util.Vector;
 
 import java.util.*;
@@ -147,8 +149,9 @@ final class SeaTricks {
                     world.spawnParticle(Particle.BUBBLE, at, 10, .6, .4, .6, .1);
                     return stay;
                 }
-                if (t > trick.lands + DASH || !victim.isInWater()) return end(s);
-                if (near(s, victim, .9)) {
+                // Bobbing at the surface is still in reach. Climbing out is not.
+                if (t > trick.lands + DASH || !victim.isInWater() && victim.getLocation().getY() > surface + .6) return end(s);
+                if (near(s, victim, 1.4)) {
                     act.held = s.age;
                     bodies.strike(s.entity);
                     hurt(s, victim, trick.power);
@@ -317,16 +320,19 @@ final class SeaTricks {
         int t = s.age - act.held;
         if (held == null || held.getWorld() != world || !Voyages.mortal(held) || held.isInsideVehicle() || t > HAUL
                 || held.getRemainingAir() < 60 || held.getLocation().distanceSquared(at) > 196) {
-            ink(at);
+            ink(at, held);
             return end(s);
         }
         Location body = held.getLocation();
         Vector way = at.toVector().setY(surface - 1.6).subtract(body.toVector());
         double flat = Math.hypot(way.getX(), way.getZ());
         if (!held.isInWater() && body.getY() > surface - .5) {
-            // Up while there is a rail to clear, then across to the water.
+            // Up only while a rail stands in the way, over the deck to its edge, then down into the water.
             Vector across = flat < .01 ? new Vector() : way.clone().setY(0).normalize().multiply(Math.min(.55, .2 + flat * .25));
-            held.setVelocity(across.setY(body.getY() < surface + 3.2 ? .34 : held.getVelocity().getY()));
+            var self = held.getBoundingBox();
+            boolean rail = flat > .6 && solid(world, self.clone().expand(across.clone().normalize().multiply(.8)));
+            boolean deck = flat > .6 && solid(world, self.clone().shift(0, -.6, 0));
+            held.setVelocity(across.setY(rail ? .34 : deck ? 0 : -.42));
         } else {
             Vector pull = way.multiply(.12);
             held.setVelocity(pull.setY(Math.clamp(pull.getY(), -.24, -.08)));
@@ -340,10 +346,27 @@ final class SeaTricks {
         return stay.setY(Math.max(surface - 4, at.getY() - .6));
     }
 
-    /** What a kraken leaves when it lets go: a black cloud that blinds whoever is in the water near it. */
-    static void ink(Location at) {
+    /** Whether a hull or a block fills any of this space. A ship is solid through its shulkers. */
+    private static boolean solid(World world, BoundingBox box) {
+        if (!world.getNearbyEntities(box, e -> e instanceof Shulker).isEmpty()) return true;
+        for (int x = (int) Math.floor(box.getMinX()); x <= Math.floor(box.getMaxX()); x++)
+            for (int y = (int) Math.floor(box.getMinY()); y <= Math.floor(box.getMaxY()); y++)
+                for (int z = (int) Math.floor(box.getMinZ()); z <= Math.floor(box.getMaxZ()); z++)
+                    if (!world.getBlockAt(x, y, z).isPassable()) return true;
+        return false;
+    }
+
+    /** What a kraken leaves when it lets go: a black cloud that blinds whoever it held and whoever swims near it. */
+    static void ink(Location at, Player held) {
         World world = at.getWorld();
-        world.spawnParticle(Particle.SQUID_INK, at.clone().add(0, 1, 0), 160, 2.2, 1, 2.2, .06);
+        // Single specks are lost on dark water, so big puffs above and below the surface make the cloud.
+        double surface = world.getSeaLevel() - .1;
+        var black = new Particle.DustOptions(Color.fromRGB(8, 8, 14), 4);
+        for (double y : new double[]{surface - 1.6, surface + .4})
+            world.spawnParticle(Particle.DUST, at.getX(), y, at.getZ(), 220, 2.4, .7, 2.4, 0, black, true);
+        world.spawnParticle(Particle.SQUID_INK, at.getX(), surface, at.getZ(), 260, 2.4, .8, 2.4, .05, null, true);
+        if (held != null && held.getWorld() == world && Voyages.mortal(held) && held.getLocation().distanceSquared(at) < 196)
+            held.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 50, 0, true, false, true));
         world.playSound(at, Sound.ENTITY_SQUID_SQUIRT, SoundCategory.HOSTILE, 2.2f, .5f);
         for (Player near : at.getNearbyPlayers(7))
             if (near.isInWater() && Voyages.mortal(near)) near.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 50, 0, true, false, true));

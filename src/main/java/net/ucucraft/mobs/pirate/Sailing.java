@@ -104,6 +104,9 @@ final class Sailing {
         if (free(bx, bz, yaw)) ship.sail(bx, ship.y, bz, yaw);
         else if (free(bx, bz, ship.yaw)) ship.sail(bx, ship.y, bz, ship.yaw);
         else ship.still();
-        if (++blocked > 400) raid.lost();
+        if (++blocked > 400) {
+            blocked = 0;
+            raid.later(0, raid::lost); // On the next tick: whoever steers still counts on the quarry.
+        }
     }
 }

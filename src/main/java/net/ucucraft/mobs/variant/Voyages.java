@@ -67,6 +67,9 @@ final class Voyages implements Listener {
         }
     }
 
+    /** Ticks a creature stays around before it leaves. */
+    private static final int STAY = 20 * 300;
+
     private final JavaPlugin plugin;
     private final RandomGenerator random;
     private final BetterMobAPI engine;
@@ -141,6 +144,7 @@ final class Voyages implements Listener {
         var health = entity.getAttribute(Attribute.MAX_HEALTH);
         if (s.life.siege == SeaLife.Siege.MINE || s.wounds < s.life.nerve(s.scale, health == null ? 0 : health.getValue())) return;
         s.wounds = 0;
+        Player held = s.act == null || s.act.caught == null ? null : Bukkit.getPlayer(s.act.caught);
         ShipAttacks.stop(s);
         SeaTricks.stop(s);
         s.strike = 0;
@@ -148,7 +152,7 @@ final class Voyages implements Listener {
         s.cooldown = Math.max(s.cooldown, 140);
         s.heading.multiply(-1).setY(-.4);
         splash(at, at.getWorld().getSeaLevel() - .1, s.life);
-        if (s.life == SeaLife.ABYSSAL_KRAKEN) SeaTricks.ink(at);
+        if (s.life == SeaLife.ABYSSAL_KRAKEN) SeaTricks.ink(at, held);
     }
 
     // ---------------------------------------------------------------- encounters
@@ -165,13 +169,14 @@ final class Voyages implements Listener {
             Location at = player.getLocation();
             double surface = world.getSeaLevel() - .1;
             if (!ocean(at) || at.getY() < surface - 12 || at.getY() > surface + 30) continue;
-            if (swimmers.values().stream().filter(s -> s.entity.getWorld() == world
-                    && s.entity.getLocation().distanceSquared(at) < 80 * 80).count() >= cap) continue;
             // Trouble comes now and then, and only the kind that has some business with this player.
             boolean threat = world.getDifficulty() != Difficulty.PEACEFUL && random.nextDouble() < config.getDouble("sea-encounters.threat-chance", .45)
                     && Bukkit.getCurrentTick() - threatened.getOrDefault(player.getUniqueId(), -1_000_000) >= 20 * config.getInt("sea-encounters.threat-rest-seconds", 60)
                     && swimmers.values().stream().filter(s -> s.life.mood.hostile() && s.entity.getWorld() == world
                     && s.entity.getLocation().distanceSquared(at) < 80 * 80).count() < config.getInt("sea-encounters.threat-cap", 5);
+            // Calm company has its own limit and never keeps trouble away: that one counts above.
+            if (!threat && swimmers.values().stream().filter(s -> !s.life.mood.hostile() && s.entity.getWorld() == world
+                    && s.entity.getLocation().distanceSquared(at) < 80 * 80).count() >= cap) continue;
             var hull = Hulls.of(player);
             boolean sailing = hull != null, swimming = player.isInWater() && !sailing && !Stables.afloat(player);
             var options = roster.waters(waters(at)).stream().filter(v -> {
@@ -193,7 +198,7 @@ final class Voyages implements Listener {
         var kinds = new ArrayList<>(List.of("open"));
         kinds.add(biome.contains("cold") || biome.contains("frozen") ? "cold" : "warm");
         if (biome.contains("deep")) kinds.add("deep");
-        if (at.getWorld().hasStorm()) kinds.add("storm");
+        if (at.getWorld().hasStorm() || WorldHooks.storm(at)) kinds.add("storm");
         return kinds;
     }
 
@@ -366,7 +371,12 @@ final class Voyages implements Listener {
             entity.setVelocity(new Vector());
             return s.age <= 100;
         }
-        if (s.age > 20 * 300 && near.getLocation().distanceSquared(at) > 40 * 40) return false;
+        if (s.age > STAY && s.run == null && s.act == null && !s.airborne) {
+            // Its time is up. It swims or flies off, and nothing keeps pace with a ship for ever.
+            if (near.getLocation().distanceSquared(at) > 40 * 40 || s.age > STAY + 20 * 60) return false;
+            s.provoked = null;
+            s.flee = s.age + 20;
+        }
         if (s.airborne) {
             if ((s.airborneTicks += 2) > 48 || entity.isOnGround()) return recover(s, at);
             fall(s, at, at.getWorld().getSeaLevel() - .1);
@@ -445,9 +455,9 @@ final class Voyages implements Listener {
         Location person = near.getLocation();
         if (prey == null || charging) s.strike = 0;
         if (charging) {
-            speed *= life.whale() ? 1.8 : 1.65;
+            speed = s.run != null && s.run.pace > 0 ? s.run.pace : speed * (life.whale() ? 1.8 : 1.65);
         } else if (s.flee > s.age) {
-            goal = at.toVector().multiply(2).subtract(person.toVector()).setY(surface - 4);
+            goal = at.toVector().multiply(2).subtract(person.toVector()).setY(life.mood.flies() ? surface - life.depth + 10 : surface - 4);
             speed *= 1.4;
         } else if (prey != null && (life.mood == Mood.HUNT || s.strike > 0)) {
             goal = person.toVector().add(new Vector(0, .4, 0));

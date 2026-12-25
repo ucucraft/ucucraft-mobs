@@ -20,6 +20,9 @@ final class ShipAttacks {
         final UUID ship;
         final int start;
         Vector mark, way;
+        /** Blocks a tick the hull moves, for a rammer that has to meet it, and the speed that brings it there in time. */
+        Vector drift = new Vector();
+        double pace;
         int hold;
 
         Run(UUID ship, int start, Vector mark) {
@@ -113,9 +116,22 @@ final class ShipAttacks {
         }
         // Track the hull during the approach, then commit to the last patch of foam. What hunts well aims ahead of
         // the ship, so a steady course is hit and a turn is missed. What takes hold just swims after it.
-        Vector drift = run.way == null ? new Vector() : point.clone().subtract(run.way).multiply(.5);
-        run.way = point.clone();
-        if (elapsed < siege.warning - 4 || life.clings()) run.mark = point.clone();
+        boolean ram = siege == SeaLife.Siege.RAM;
+        Vector spot = ram ? mid : point;
+        Vector drift = run.way == null ? new Vector() : spot.clone().subtract(run.way).multiply(.5).setY(0);
+        run.way = spot.clone();
+        if (ram && elapsed < aim(siege)) {
+            // A run-up beside a ship under full sail needs more than cruising speed.
+            run.drift.multiply(.6).add(drift.clone().multiply(.4));
+            run.pace = Math.clamp(run.drift.length() * 1.7, life.speed(s.scale) * 1.65, .85);
+        }
+        // A rammer picks its line early, so there is time to see it come and put the helm over.
+        if (elapsed < aim(siege) || life.clings()) run.mark = point.clone();
+        else if (elapsed < aim(siege) + 2 && ram) {
+            double ticks = meeting(at.toVector(), point, run.drift, run.pace, siege.warning - elapsed);
+            run.mark = point.clone().add(run.drift.clone().multiply(ticks));
+            run.pace = Math.max(.25, run.mark.distance(at.toVector()) / (ticks - 3));
+        }
         else if (elapsed < siege.warning - 2 && life.leads() && drift.lengthSquared() < 1)
             run.mark = point.clone().add(drift.multiply(Math.min(40, 4 + gap / (life.speed(s.scale) * 1.5))));
         if (elapsed > (whale ? 100 : 44 + siege.warning) || since < REST || run.mark.distanceSquared(point) > (life.leads() ? 400 : 64)) return stop(s);
@@ -147,8 +163,18 @@ final class ShipAttacks {
         // Rise from below, curl along the rail, take a run-up, or turn a fin in from the circling lane.
         if (elapsed < siege.warning && latch) return point.clone().setY(point.getY() - 4 * (1 - elapsed / (double) siege.warning));
         if (elapsed < 16 && serpent) return hull.beside(at.toVector(), mid, room + 3).setY(point.getY());
-        if (siege == SeaLife.Siege.RAM && elapsed < siege.warning * 2 / 3) return hull.beside(at.toVector(), mid, room + 10).setY(point.getY());
+        if (ram && elapsed < aim(siege)) return hull.beside(at.toVector(), mid, room + 10).setY(point.getY()).add(run.drift.clone().multiply(12));
         return run.mark.clone();
+    }
+
+    /** Ticks into the run at which a rammer stops following the ship and holds its line. */
+    private static int aim(SeaLife.Siege siege) { return siege == SeaLife.Siege.RAM ? siege.warning / 3 / 2 * 2 : siege.warning - 4; }
+
+    /** Ticks until something this fast meets a point that keeps its course, from the least to fifty. */
+    static double meeting(Vector from, Vector point, Vector drift, double speed, int least) {
+        double ticks = least;
+        for (int i = 0; i < 6; i++) ticks = Math.clamp(point.clone().add(drift.clone().multiply(ticks)).distance(from) / speed, least, 50);
+        return ticks;
     }
 
     private static boolean crowded(Collection<Swimmer> school, Hull hull) {
@@ -257,11 +283,14 @@ final class ShipAttacks {
         double off = mid.clone().setY(surface).distance(run.mark);
         if (elapsed % 32 == 0) bodies.play(s.entity, "rear");
         if (elapsed % 4 == 0) {
+            // White arms and a dark eye: blue splashes alone are lost on blue water.
             double turn = elapsed * .16;
-            for (double r = 2; r <= WHIRL; r += 1.25) for (int arm = 0; arm < 3; arm++) {
-                double a = turn - r * .5 + arm * 2.094;
-                world.spawnParticle(Particle.SPLASH, run.mark.getX() + Math.cos(a) * r, surface + .1, run.mark.getZ() + Math.sin(a) * r, 2, .1, .02, .1, 0);
+            for (double r = 1.5; r <= WHIRL; r += .75) for (int arm = 0; arm < 3; arm++) {
+                double a = turn - r * .5 + arm * 2.094, x = run.mark.getX() + Math.cos(a) * r, z = run.mark.getZ() + Math.sin(a) * r;
+                world.spawnParticle(Particle.DUST, x, surface + .25, z, 2, .12, .03, .12, 0, FOAM, true);
+                if (r % 1.5 < .1) world.spawnParticle(Particle.SPLASH, x, surface + .2, z, 3, .15, .02, .15, 0, null, true);
             }
+            world.spawnParticle(Particle.DUST, run.mark.getX(), surface + .2, run.mark.getZ(), 14, .6, .02, .6, 0, EYE, true);
         }
         if (elapsed % 24 == 0) world.playSound(run.mark.toLocation(world), Sound.BLOCK_BUBBLE_COLUMN_WHIRLPOOL_INSIDE, SoundCategory.HOSTILE, 2, .6f);
         if (off > WHIRL + (elapsed < siege.warning ? 14 : 6)) return stop(s);
@@ -277,6 +306,8 @@ final class ShipAttacks {
 
     private static final int FLIGHT = 34;
     private static final double WHIRL = 7;
+    private static final Particle.DustOptions FOAM = new Particle.DustOptions(Color.fromRGB(236, 248, 252), 2.6f),
+            EYE = new Particle.DustOptions(Color.fromRGB(12, 38, 58), 3.2f);
 
     static void ring(World world, Vector mark, double y, double radius, Particle kind, int points) {
         for (int i = 0; i < points; i++) {

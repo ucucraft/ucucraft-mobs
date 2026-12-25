@@ -113,9 +113,14 @@ final class Bodies implements Runnable {
         for (Body body : bodies.values()) {
             if (!body.entity.isValid() || !player.canSee(body.entity) || body.entity.getWorld() != player.getWorld()
                     || body.entity.getLocation().distanceSquared(player.getLocation()) > 128 * 128) continue;
-            player.hideEntity(plugin, body.entity);
-            player.showEntity(plugin, body.entity);
+            again(plugin, player, body.entity);
         }
+    }
+
+    /** Hide and show in one go, which makes BetterModel spawn the body for this player. */
+    static void again(JavaPlugin plugin, Player player, LivingEntity entity) {
+        player.hideEntity(plugin, entity);
+        player.showEntity(plugin, entity);
     }
 
     /** Keep the first coat through storms, travel and tracker reloads. */
