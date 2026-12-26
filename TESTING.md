@@ -4,17 +4,7 @@ This file feeds the repo's GitHub issues. Each `###` entry under **Known bugs** 
 
 ## Known bugs
 
-### Models sink for a few frames when a mob's scale changes suddenly · #2
-
-The model rides on the hidden mob. When the mob's scale jumps, the model sinks for a few frames before it catches up. `Bodies.grow` works around it for growth, and any other sudden scale change still shows it.
-
-- Reproduce: change a clothed mob's `scale` attribute in one step while watching it.
-
-### `ucm test verify` stops when a player joins · #3
-
-`mobs test verify` spawns and removes one test mob per tick and needs an empty server. On live it stopped as soon as a player joined, so the visibility check never finished there. `ucm test check` (model count) is unaffected.
-
-- Let it run with players online (skip players near spawn), or say clearly in its output that it stopped and why.
+None known.
 
 ## To test
 

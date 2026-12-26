@@ -78,6 +78,7 @@ public final class MobsPlugin extends JavaPlugin {
         bestiary.start();
         stables = new Stables(this, variants.wardrobe(), lang, random);
         variants.stables(stables);
+        showcase.stables(stables);
         if (Pirates.possible()) pirates = new Pirates(this, variants, lang, rewards, difficulty, random);
         else getLogger().info("BlockShips is not installed, so no pirate ships will sail.");
         getServer().getScheduler().runTaskTimer(this, variants::patrols, 600, 600);

@@ -43,6 +43,7 @@ public final class MobShowcase implements Listener {
     private final Bodies bodies;
     private final RegionalVariants variants;
     private BukkitTask verification;
+    private net.ucucraft.mobs.companion.Stables stables;
     private final Map<UUID, Session> sessions = new HashMap<>();
 
     private static final class Session {
@@ -69,6 +70,8 @@ public final class MobShowcase implements Listener {
         this.tags = tags;
         index = new ShowcaseIndex(plugin.getResource("roster.tsv"), plugin.getResource("head-profiles.tsv"));
     }
+
+    public void stables(net.ucucraft.mobs.companion.Stables stables) { this.stables = stables; }
 
     public List<String> suggest(String[] args) {
         Stream<String> choices;
@@ -155,7 +158,7 @@ public final class MobShowcase implements Listener {
             return;
         }
         LivingEntity entity = entry.head() ? head(spot, entry.hash())
-                : guard.spawn(engine, entry.id(), spot, MobTags.Origin.TEST);
+                : spawn(entry, spot);
         if (entity == null || !entity.isValid()) {
             player.sendMessage(Component.text("Spawn failed for " + entry.id(), RED));
             return;
@@ -195,16 +198,26 @@ public final class MobShowcase implements Listener {
         }
     }
 
+    /** Mounts get their body and model from the stables, everything else from the mob engine. */
+    private LivingEntity spawn(Entry entry, Location at) {
+        var steed = net.ucucraft.mobs.companion.Steed.of(entry.id().replaceFirst("^sea_", ""));
+        return steed != null && stables != null ? stables.hatch(steed, at, true)
+                : guard.spawn(engine, entry.id(), at, MobTags.Origin.TEST);
+    }
+
     private boolean visible(LivingEntity entity, Entry entry) {
         var registry = EntityTrackerRegistry.registry(entity.getUniqueId());
         return registry != null && !entity.isInvisible() && index.assets.get(entry.id()).stream()
                 .map(registry::tracker).anyMatch(t -> t != null && t.hideOption().visibility());
     }
 
+    /** Blocks from spawn within which a player could see the model test. */
+    private static final int WATCHED = 160;
+
     /** Server console smoke test. Remove each exhibit before its first AI tick. */
     private void verify(CommandSender sender) {
-        if (!Bukkit.getOnlinePlayers().isEmpty() || verification != null) {
-            sender.sendMessage("Verification needs an empty server and no running test.");
+        if (verification != null) {
+            sender.sendMessage("A model test is already running.");
             return;
         }
         var world = Bukkit.getWorlds().getFirst();
@@ -215,12 +228,21 @@ public final class MobShowcase implements Listener {
         var entries = index.models.iterator();
         var failed = new ArrayList<String>();
         sender.sendMessage("Testing each model on its mob. Results will appear in the server log.");
+        int[] waited = {0};
         verification = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            if (!entries.hasNext() || !Bukkit.getOnlinePlayers().isEmpty()) {
+            // The mobs appear one by one high above spawn. A player who could see them pauses the test.
+            boolean watched = entries.hasNext() && world.getPlayers().stream().anyMatch(p ->
+                    Math.hypot(p.getX() - at.getX(), p.getZ() - at.getZ()) < WATCHED);
+            if (watched) {
+                if (waited[0]++ % 1200 == 0)
+                    plugin.getLogger().info("Model test waits: a player is within " + WATCHED + " blocks of spawn.");
+                if (waited[0] < 6000) return;
+            }
+            if (!entries.hasNext() || watched) {
                 verification.cancel();
                 world.removePluginChunkTicket(at.getBlockX() >> 4, at.getBlockZ() >> 4, plugin);
                 verification = null;
-                plugin.getLogger().info(entries.hasNext() ? "Model test stopped on player join."
+                plugin.getLogger().info(entries.hasNext() ? "Model test stopped before the end: players stayed within " + WATCHED + " blocks of spawn for 5 minutes. Run it again later."
                         : "Verified models " + (index.models.size()-failed.size()) + "/"
                         + index.models.size() + ". Failed " + failed);
                 return;
@@ -228,7 +250,7 @@ public final class MobShowcase implements Listener {
             Entry entry = entries.next();
             LivingEntity mob = null;
             try {
-                if (ready(entry)) mob = guard.spawn(engine, entry.id(), at.clone(), MobTags.Origin.TEST);
+                if (ready(entry)) mob = spawn(entry, at.clone());
                 if (mob == null) failed.add(entry.id() + " (not spawned)");
                 else if (!visible(mob, entry)) failed.add(entry.id() + " (no model)");
             } catch (RuntimeException ex) {

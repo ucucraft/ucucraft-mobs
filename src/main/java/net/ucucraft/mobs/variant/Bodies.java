@@ -56,6 +56,8 @@ final class Bodies implements Runnable {
         final Coat coat;
         Location last;
         boolean swelling;
+        /** On its way under the ground: see shrink. */
+        boolean shrinking;
         /** Share of the fuse that has burned. */
         float fuse;
         int dead;
@@ -426,13 +428,30 @@ final class Bodies implements Runnable {
     /** Out of sight under the ground. A hidden spider shrinks with it, because its eyes would stay behind. */
     void sink(LivingEntity entity) {
         hold(entity, "burrow_on", true);
-        if (entity instanceof Spider) share(entity, Attribute.SCALE, SPECK);
+        if (entity instanceof Spider) shrink(entity);
+    }
+
+    /** The other way round from {@link #grow}: in one step the model would sink for a few frames. */
+    private void shrink(LivingEntity entity) {
+        var body = bodies.get(entity.getUniqueId());
+        if (body == null) return;
+        body.shrinking = true;
+        new BukkitRunnable() {
+            private int age;
+            @Override public void run() {
+                if (!body.shrinking || !entity.isValid()) { cancel(); return; }
+                double done = ++age / 6.0;
+                share(entity, Attribute.SCALE, 1 - (1 - SPECK) * Math.min(1, done));
+                if (done >= 1) { body.shrinking = false; cancel(); }
+            }
+        }.runTaskTimer(plugin, 1, 1);
     }
 
     /** Come up, or unfold, with the spawn clip played faster. */
     void surface(LivingEntity entity, float speed) {
         var body = bodies.get(entity.getUniqueId());
         if (body == null || body.dead > 0) return;
+        body.shrinking = false;
         body.tracker.stopAnimation("burrow");
         body.tracker.stopAnimation("burrow_on");
         body.tracker.stopAnimation("blink");
