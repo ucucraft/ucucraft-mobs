@@ -137,6 +137,9 @@ TINTED = {   # id -> (vanilla texture, tint)
     'rose_gold_boots': ('minecraft:item/iron_boots', TINT),
 }
 
+# Rose gold tools are the vanilla iron ones under a tint, held as vanilla holds them.
+TOOLS = {f'rose_gold_{t}': f'minecraft:item/iron_{t}' for t in ('sword', 'axe', 'pickaxe', 'shovel', 'hoe', 'spear')}
+
 # Vanilla's display settings for flat items (item/generated) and tools (item/handheld), written out
 # because a model with its own elements cannot inherit from item/generated.
 GENERATED = {
@@ -351,6 +354,18 @@ def export(write):
     for id, (texture, tint) in TINTED.items():
         model(id, {'parent': 'minecraft:item/generated', 'textures': {'layer0': texture}})
         item(id, {'tints': [{'type': 'minecraft:constant', 'value': tint}]})
+    tint = {'tints': [{'type': 'minecraft:constant', 'value': TINT}]}
+    for id, texture in TOOLS.items():
+        if id.endswith('spear'):    # flat in menus, the long model in hand, as vanilla switches it
+            model(id, {'parent': 'minecraft:item/generated', 'textures': {'layer0': texture}})
+            model(id + '_in_hand', {'parent': 'minecraft:item/spear_in_hand', 'textures': {'layer0': texture + '_in_hand'}})
+            part = lambda name: dict({'type': 'minecraft:model', 'model': f'{NS}:item/{name}'}, **tint)
+            write(f'items/{id}.json', {'model': {'type': 'minecraft:select', 'property': 'minecraft:display_context',
+                                                 'cases': [{'when': ['gui', 'ground', 'fixed', 'on_shelf'], 'model': part(id)}],
+                                                 'fallback': part(id + '_in_hand')}, 'swap_animation_scale': 1.95})
+        else:
+            model(id, {'parent': 'minecraft:item/handheld', 'textures': {'layer0': texture}})
+            item(id, tint)
     head = hammer_head()
     pixels = [(x, y) for y in range(16) for x in range(16) if head[y, x, 3]]
     handle = [p for p in PICKAXE_HANDLE if p not in set(pixels)]
@@ -373,7 +388,7 @@ def preview(out, vanilla=None):
     if vanilla:
         v = Path(vanilla)
         load = lambda n: np.array(Image.open(v / f'{n}.png').convert('RGBA')).astype(float)
-        for id, (texture, tint) in TINTED.items():
+        for id, (texture, tint) in {**TINTED, **{k: (v, TINT) for k, v in TOOLS.items()}}.items():
             t = load(texture.split('/')[-1]); t[..., :3] *= np.array([(tint >> 16) & 255, (tint >> 8) & 255, tint & 255]) / 255
             imgs.append(t.astype(np.uint8))
         hammer = np.zeros((16, 16, 4), np.uint8); pick = load('iron_pickaxe').astype(np.uint8)
