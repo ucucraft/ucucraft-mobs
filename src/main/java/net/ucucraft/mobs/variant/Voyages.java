@@ -44,6 +44,8 @@ final class Voyages implements Listener {
         /** Ticks spent closing in, and a jump over somebody's rail. */
         int eager, ashore;
         boolean raiding;
+        /** On the way back into the water by a jump of its own. */
+        boolean homing;
         Vector jump;
         /** Creatures that go for both take turns: a hull, then somebody aboard. */
         boolean fed;
@@ -320,8 +322,51 @@ final class Voyages implements Listener {
         return true;
     }
 
-    /** Return to the last wet spot. A stale or unloaded refuge is no reason to load a chunk. */
+    /** Whether a jump at this person comes down in water or on a deck, and not on a beach. */
+    static boolean overWater(Player player, Hulls.Hull hull) {
+        return hull != null || depth(player.getLocation(), player.getWorld().getSeaLevel() - .1, 2) >= 2;
+    }
+
+    /** Open water within a jump, clear of hulls: the last wet spot, or the nearest one around. */
+    private static Location waterNear(Swimmer s, Location at) {
+        double y = at.getWorld().getSeaLevel() - .15 - s.life.draft(s.scale);
+        Location back = s.refuge;
+        if (back != null && back.getWorld() == at.getWorld() && back.distanceSquared(at) <= 144) {
+            back = back.clone();
+            back.setY(y);
+            if (safe(s, back, true)) return back;
+        }
+        for (int reach = 2; reach <= 10; reach += 2) for (int turn = 0; turn < 12; turn++) {
+            Location spot = at.clone().add(Math.cos(turn * Math.PI / 6) * reach, 0, Math.sin(turn * Math.PI / 6) * reach);
+            spot.setY(y);
+            if (safe(s, spot, true)) return spot;
+        }
+        return null;
+    }
+
+    /** Out of its element, a creature jumps back into the water where everyone can see it. */
+    private static boolean hop(Swimmer s, Location at) {
+        if (s.homing || s.life.size > 2 || s.life.mood.flies()) return false;
+        Location back = waterNear(s, at);
+        if (back == null || back.distanceSquared(at) < 2) return false;
+        ShipAttacks.stop(s);
+        SeaTricks.stop(s);
+        s.homing = s.raiding = s.airborne = true;
+        s.ashore = s.strike = s.airborneTicks = 0;
+        s.jump = SeaTricks.leap(at.toVector(), back.toVector().setY(at.getWorld().getSeaLevel() - .5), 10);
+        s.entity.setVelocity(s.jump.clone());
+        at.getWorld().playSound(at, Sound.ENTITY_COD_FLOP, SoundCategory.HOSTILE, 1, .8f);
+        return true;
+    }
+
+    /** Settle in the water here, else jump back to it. Only a creature that can't do either is moved to its last wet spot. */
     private static boolean recover(Swimmer s, Location at) {
+        Location here = at.clone();
+        here.setY(at.getWorld().getSeaLevel() - .15 - s.life.draft(s.scale));
+        double above = at.getY() - at.getWorld().getSeaLevel();
+        boolean stranded = above > .5 || above > -.5 && s.entity.isOnGround();
+        if ((stranded || !safe(s, here, false)) && hop(s, at)) return true;
+        s.homing = false;
         s.airborne = s.raiding = false;
         s.ashore = 0;
         s.strike = 0;
@@ -398,11 +443,14 @@ final class Voyages implements Listener {
             }
         }
         if (s.ashore > 0 || s.airborneTicks > 6 && entity.isOnGround()) {
+            if (s.homing) return recover(s, at);
             if ((s.ashore += 2) > 34) return recover(s, at);
-            if (s.ashore % 10 == 0) {
-                entity.setVelocity(new Vector(random.nextDouble(-.12, .12), .22, random.nextDouble(-.12, .12)));
+            // Its own arc again, or it would drift up into the air.
+            if (entity.isOnGround() && s.jump.getY() <= 0) {
+                s.jump = new Vector(random.nextDouble(-.08, .08), .2, random.nextDouble(-.08, .08));
                 at.getWorld().playSound(at, Sound.ENTITY_COD_FLOP, SoundCategory.HOSTILE, 1, .8f);
-            } else entity.setVelocity(entity.getVelocity().setY(entity.getVelocity().getY() - .085));
+            } else s.jump.setY(s.jump.getY() - .085);
+            entity.setVelocity(s.jump.clone());
             return true;
         }
         if (s.airborneTicks > 60) return recover(s, at);
@@ -599,7 +647,7 @@ final class Voyages implements Listener {
             case STALK -> range < 24 && (near.isInWater() || hull != null && hull.sailing(near)
                     && near.getY() <= near.getWorld().getSeaLevel() + 5) ? near : null;
             case SWOOP -> range < 26 && near.getLocation().getBlock().getLightFromSky() > 10 ? near : null;
-            case PROWL, HOVER -> SeaTricks.reachable(s.life.trick, range, near.isInWater() && !Stables.afloat(near),
+            case PROWL, HOVER -> (s.life.trick != SeaLife.Trick.LEAP || overWater(near, hull)) && SeaTricks.reachable(s.life.trick, range, near.isInWater() && !Stables.afloat(near),
                     near.getY() - near.getWorld().getSeaLevel()) ? near : null;
             default -> null;
         };

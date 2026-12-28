@@ -55,6 +55,15 @@ Each model is made of display entities, and light blocks from glowing mobs are s
 - [ ] A player who declines the pack sees vanilla mobs
 - [ ] `ucm test check` reports all models after the pack change
 
+### Skipjack piranhas jumping at people
+
+**Kind:** Needs testing · **Environment:** a real client, and a sailing BlockShips hull
+
+Checked on a scratch server against a player on a beach and on a platform over water: no jumps at the beach, and no teleports.
+
+- [ ] A piranha that lands on a moving ship's deck flaps, then jumps over the rail back into the water
+- [ ] The jump back looks smooth in the client
+
 ### Pirate raids with real players aboard · #7
 
 **Kind:** Needs testing · **Environment:** staging server with BlockShips and two or more real clients

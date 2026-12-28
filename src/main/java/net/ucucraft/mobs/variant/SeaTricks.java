@@ -203,6 +203,8 @@ final class SeaTricks {
             }
             case LEAP -> {
                 if (!lands) return stay;
+                // They may have stepped ashore since it took aim.
+                if (!Voyages.overWater(victim, hull)) return end(s);
                 Vector jump = leap(at.toVector(), person.clone().add(new Vector(0, .6, 0))).add(drift.multiply(1 / GLIDE));
                 s.airborne = s.raiding = true;
                 s.airborneTicks = 0;
@@ -416,10 +418,13 @@ final class SeaTricks {
      * A jump over the rail. Voyages sets the speed anew every second tick and takes .085 off the climb. The air takes
      * nine percent of the speed on the tick between, so a step covers 1.91 times the speed.
      */
-    static Vector leap(Vector from, Vector to) {
+    static Vector leap(Vector from, Vector to) { return leap(from, to, 7); }
+
+    /** The least number of steps sets how high even a short jump goes. */
+    static Vector leap(Vector from, Vector to, int least) {
         Vector way = to.clone().subtract(from);
         double flat = Math.hypot(way.getX(), way.getZ());
-        int steps = (int) Math.clamp(Math.round(flat * 1.3), 7, 13);
+        int steps = (int) Math.clamp(Math.round(flat * 1.3), least, 13);
         double sink = GLIDE * .085 * steps * (steps - 1) / 2;
         return new Vector(way.getX() / (GLIDE * steps), Math.min(1.3, (way.getY() + sink) / (GLIDE * steps)), way.getZ() / (GLIDE * steps));
     }
