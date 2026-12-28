@@ -47,6 +47,8 @@ def rig(id):
 FUR = M(gradient('#4a3322', '#634630', '#7d5b3e', '#97744f', '#b39066'), 'fur')
 FLEECE = M(gradient('#bfb5a3', '#d3cbb9', '#e3ddd0', '#efebe2', '#faf8f3'), 'fur')
 HATBAND = M('#c45a22', 'cloth')
+ROYAL = M(gradient('#8a5a12', '#bd8420', '#e3b032', '#f7d357', '#fff0a0'), 'metal')
+RUBY = M(['#b3122c', '#e8344e'], 'smooth')
 
 
 @item('christmas_hat', 'head', sink=7)
@@ -57,6 +59,15 @@ def _(m):
 @item('straw_hat', 'head', sink=6)
 def _(m):
     brim(m, STRAW, HATBAND, 14, (8, 3, 8), 7.4, frayed=False)
+
+
+@item('crown', 'head')
+def _(m):
+    x, y, z = head_at(m)
+    crown(m, ROYAL, points=8, y=6, height=3, inflate=.7, size=8)
+    block(m, m.head, (x, y + 6.1, z), (9.9, 1.2, 9.9), ROYAL, name='crown_rim')
+    for dx, dz, w, d in ((0, -4.8, 1.8, .8), (0, 4.8, 1.8, .8), (-4.8, 0, .8, 1.8), (4.8, 0, .8, 1.8)):
+        block(m, m.head, (x + dx, y + 7.7, z + dz), (w, 1.8, d), RUBY, name='crown_gem', edge=0)
 
 
 @item('fur_hood', 'head')

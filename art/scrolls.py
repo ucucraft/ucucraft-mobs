@@ -42,6 +42,10 @@ SEALS = {
     'thief': '24183a 3f2a63 5b3f8a 8a6abf c3a8ea',
     'blacksmith': '5a2a0c 8a4614 c8691f ef9a3a ffd08a',
     'runesmith': '102f4a 1a4f78 2f8fc8 6cc6ef c8f2ff',
+    'fisher': '0c3a3a 14605c 1f8f86 4cc4b4 a8ecdc',
+    'traveller': '3a3212 6a5a1e 9c8a2e cdbb52 f2e8a0',
+    'cook': '5a1a30 8f2f4c c9506e ee8aa0 ffd0d8',
+    'harpooner': '14204e 23398a 3a5cc8 6f94f0 bcd0ff',
     'example': GOLD,
 }
 NS = 'ucucraft'

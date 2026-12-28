@@ -3,6 +3,7 @@
 Each whitespace-separated row starts at the same x. Dots are transparent.
 The three ramps use 01234, abcde and ABCDE from shadow to highlight.
 """
+import re
 import sys
 
 import numpy as np
@@ -446,6 +447,12 @@ icon('straw_hat', '''
     ..1abbbbbbaaa1 .13333222222221 1343433333232221 1232323222222210
     .01111111111110
      ''', '6a4112 9f671d cb9437 ebbb5a ffe286', RED)
+icon('crown', '''
+    ................ .......bd....... .......ab....... .3.....33.....3.
+    .42....43....42. .321..1432..132. .3321.14321.332. .33321443213321.
+    .34333343333321. .34433343333321. .333bd34ac33221. .332ab33aa32211.
+    .22222222222110. .44333333332221. .11111111111100.
+     ''', '7a4c0e b07a1c dca62c f6d050 fff2ac', RED)
 icon('fur_hood', '''
     ....111111 ..1133333321 .134322223321 .132ccddcc221 132cddeeedcc21
     12cdd1111ddc21 12cd0....0dc21 12dc......cd21 12dc......cd21
@@ -510,6 +517,8 @@ for tier, colour in [('copper', '692e1a 964322 cc663d ee9a63 ffca95'),
                      ('iron', IRON), ('gilded', GOLD),
                      ('deepsea', '123749 125263 1e878b 40cfbc a4f6d9')]:
     icon(f'rod/{tier}_rod', ROD, WOOD, colour, '423a36 8d1316 d73024 ff6244 ffffff', dest=FISHING)
+    # While the line is out the game draws it from the rod's tip, so the cast sprite has no line or float.
+    icon(f'rod/{tier}_rod_cast', re.sub('[A-E]', '.', ROD), WOOD, colour, dest=FISHING)
 
 icon('bait/worms', '''
     ....11111 ...1333321.11 ..13211121.321 ..121..121.121
