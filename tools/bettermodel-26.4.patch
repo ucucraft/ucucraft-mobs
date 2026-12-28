@@ -1,22 +1,22 @@
 diff --git a/api/src/main/java/kr/toxicity/model/api/tracker/EntityProperty.java b/api/src/main/java/kr/toxicity/model/api/tracker/EntityProperty.java
-index ba07eb0..142e591 100644
+index 9277f7fd..80b95b01 100644
 --- a/api/src/main/java/kr/toxicity/model/api/tracker/EntityProperty.java
 +++ b/api/src/main/java/kr/toxicity/model/api/tracker/EntityProperty.java
-@@ -39,7 +39,8 @@ final class EntityProperty {
+@@ -52,7 +52,8 @@ public final class EntityProperty {
      }
  
-     static @NotNull EntityProperty of(@NotNull BaseEntity entity) {
+     static EntityProperty of(BaseEntity entity) {
 -        return CACHE.get(entity.uuid(), _ -> new EntityProperty(entity));
 +        // Someone who reconnects, or a mob whose chunk reloads, keeps the id but is another entity with another location.
 +        return CACHE.asMap().compute(entity.uuid(), (_, known) -> known != null && known.entity.handle() == entity.handle() ? known : new EntityProperty(entity));
      }
  
-     @NotNull PlatformLocation location() {
+     PlatformLocation location() {
 diff --git a/api/src/main/java/kr/toxicity/model/api/tracker/EntityTracker.java b/api/src/main/java/kr/toxicity/model/api/tracker/EntityTracker.java
-index 521a6b8..50d26f3 100644
+index 9b855a2d..c001ab17 100644
 --- a/api/src/main/java/kr/toxicity/model/api/tracker/EntityTracker.java
 +++ b/api/src/main/java/kr/toxicity/model/api/tracker/EntityTracker.java
-@@ -128,7 +128,11 @@ public sealed class EntityTracker extends Tracker permits PlayerTracker {
+@@ -127,7 +127,11 @@ public sealed class EntityTracker extends Tracker permits PlayerTracker {
              });
  
          //Animation
@@ -29,36 +29,8 @@ index 521a6b8..50d26f3 100644
          pipeline.scale(scale);
          Function<Quaternionf, Quaternionf> headRotator = r -> r.mul(bodyRotator.headRotation());
  
-diff --git a/core/bukkit-core/src/main/kotlin/kr/toxicity/model/bukkit/command/Commands.kt b/core/bukkit-core/src/main/kotlin/kr/toxicity/model/bukkit/command/Commands.kt
-index ea990de..e0a9e19 100644
---- a/core/bukkit-core/src/main/kotlin/kr/toxicity/model/bukkit/command/Commands.kt
-+++ b/core/bukkit-core/src/main/kotlin/kr/toxicity/model/bukkit/command/Commands.kt
-@@ -49,6 +49,14 @@ import org.incendo.cloud.suggestion.SuggestionProvider.blockingStrings
- private val MODEL_SUGGESTION = blockingStrings<Audience> { _, _ -> BetterModel.modelKeys() }
- private val LIMB_SUGGESTION = blockingStrings<Audience> { _, _ -> BetterModel.limbKeys() }
- 
-+// Cloud 2.0.1 still needs this legacy argument registry for its native UUID mapper.
-+private fun hasArgumentRegistry(): Boolean = try {
-+    Class.forName("net.minecraft.commands.synchronization.ArgumentTypeInfos", false, PLUGIN.javaClass.classLoader)
-+    true
-+} catch (_: ClassNotFoundException) {
-+    false
-+}
-+
- fun startBukkitCommand() {
-     LegacyPaperCommandManager(
-         PLUGIN,
-@@ -58,7 +66,7 @@ fun startBukkitCommand() {
-             { audience -> (audience as BukkitAudience).sender }
-         )
-     ).apply {
--        if (hasCapability(CloudBukkitCapabilities.NATIVE_BRIGADIER)) {
-+        if (hasCapability(CloudBukkitCapabilities.NATIVE_BRIGADIER) && hasArgumentRegistry()) {
-             registerBrigadier()
-             brigadierManager().setNativeNumberSuggestions(true)
-         } else if (hasCapability(CloudBukkitCapabilities.ASYNCHRONOUS_COMPLETION)) registerAsynchronousCompletions()
 diff --git a/nms/v26_R4/src/main/kotlin/kr/toxicity/model/bukkit/nms/v26_R4/Functions.kt b/nms/v26_R4/src/main/kotlin/kr/toxicity/model/bukkit/nms/v26_R4/Functions.kt
-index 3096fda..bd500f0 100644
+index 3096fdae..bd500f02 100644
 --- a/nms/v26_R4/src/main/kotlin/kr/toxicity/model/bukkit/nms/v26_R4/Functions.kt
 +++ b/nms/v26_R4/src/main/kotlin/kr/toxicity/model/bukkit/nms/v26_R4/Functions.kt
 @@ -191,6 +191,20 @@ internal inline fun LivingEntity.toEquipmentPacket(mapper: (EquipmentSlot) -> It
@@ -83,7 +55,7 @@ index 3096fda..bd500f0 100644
  internal val PLAYER_EQUIPMENT_SLOT = IntSet.of(45, 5, 6, 7, 8)
  internal fun ClientboundContainerSetSlotPacket.isEquipment(player: Player) = containerId == 0 && (PLAYER_EQUIPMENT_SLOT.contains(slot) || slot == player.hotbarSlot)
 diff --git a/nms/v26_R4/src/main/kotlin/kr/toxicity/model/bukkit/nms/v26_R4/NMSImpl.kt b/nms/v26_R4/src/main/kotlin/kr/toxicity/model/bukkit/nms/v26_R4/NMSImpl.kt
-index f3c8870..888f4c9 100644
+index 852ccd5f..65e94474 100644
 --- a/nms/v26_R4/src/main/kotlin/kr/toxicity/model/bukkit/nms/v26_R4/NMSImpl.kt
 +++ b/nms/v26_R4/src/main/kotlin/kr/toxicity/model/bukkit/nms/v26_R4/NMSImpl.kt
 @@ -115,7 +115,7 @@ class NMSImpl : NMS {

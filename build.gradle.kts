@@ -13,7 +13,7 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.4.1.build.90-beta")
-    compileOnly(files("libs/bettermob-1.3.0.jar", "libs/bettermodel-3.9.0-paper.jar"))
+    compileOnly(files("libs/bettermob-1.3.0.jar", "libs/bettermodel-3.10.0-paper.jar"))
     // Pirate ships. Optional on the server, needed to compile.
     compileOnly(files("libs/BlockShips-0.0.19-ucucraft.1.jar", "libs/defCoreLib-0.5.0.jar"))
     if (file("../ucucraft-weather").isDirectory) {
