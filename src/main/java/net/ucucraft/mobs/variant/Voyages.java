@@ -77,6 +77,8 @@ final class Voyages implements Listener {
     private final BetterMobAPI engine;
     private final SpawnGuard guard;
     private final Bodies bodies;
+    /** Off country land, where trouble may find a player. */
+    private final Predicate<Location> wild;
     private final ShipAttacks attacks;
     private final SeaTricks tricks;
     /** When each player last met something that means harm. */
@@ -84,12 +86,13 @@ final class Voyages implements Listener {
     private final NamespacedKey growth;
     private final Map<UUID, Swimmer> swimmers = new HashMap<>();
 
-    Voyages(JavaPlugin plugin, RandomGenerator random, BetterMobAPI engine, SpawnGuard guard, Bodies bodies) {
+    Voyages(JavaPlugin plugin, RandomGenerator random, BetterMobAPI engine, SpawnGuard guard, Bodies bodies, Predicate<Location> wild) {
         this.plugin = plugin;
         this.random = random;
         this.engine = engine;
         this.guard = guard;
         this.bodies = bodies;
+        this.wild = wild;
         attacks = new ShipAttacks(plugin, bodies);
         tricks = new SeaTricks(bodies, attacks);
         growth = new NamespacedKey(plugin, "sea_size");
@@ -175,7 +178,8 @@ final class Voyages implements Listener {
             boolean threat = world.getDifficulty() != Difficulty.PEACEFUL && random.nextDouble() < config.getDouble("sea-encounters.threat-chance", .45)
                     && Bukkit.getCurrentTick() - threatened.getOrDefault(player.getUniqueId(), -1_000_000) >= 20 * config.getInt("sea-encounters.threat-rest-seconds", 60)
                     && swimmers.values().stream().filter(s -> s.life.mood.hostile() && s.entity.getWorld() == world
-                    && s.entity.getLocation().distanceSquared(at) < 80 * 80).count() < config.getInt("sea-encounters.threat-cap", 5);
+                    && s.entity.getLocation().distanceSquared(at) < 80 * 80).count() < config.getInt("sea-encounters.threat-cap", 5)
+                    && wild.test(at);
             // Calm company has its own limit and never keeps trouble away: that one counts above.
             if (!threat && swimmers.values().stream().filter(s -> !s.life.mood.hostile() && s.entity.getWorld() == world
                     && s.entity.getLocation().distanceSquared(at) < 80 * 80).count() >= cap) continue;

@@ -51,7 +51,16 @@ final class Roster {
         boolean mount() { return role.equals("mount"); }
         boolean plain() { return role.equals("plain"); }
         boolean voiced() { return kin() != null; }
+        /**
+         * Whether the sun sets it alight. The same rule gives PreventSunburn in tools/build_pack.py: undead
+         * bodies burn, except husks, creatures of their own (golems, newts, sprites), the crews of black
+         * sails and the mobs of a sandstorm, which hides the sun.
+         */
+        boolean burns() {
+            return role.equals("-") && UNDEAD.contains(species) && !pool.equals("sandstorm") && !pool.equals("black_sails");
+        }
     }
+    private static final Set<String> UNDEAD = Set.of("ZOMBIE", "ZOMBIE_VILLAGER", "DROWNED", "SKELETON", "STRAY", "BOGGED");
     /** Pools that Weather's calendar selects rather than a running event. */
     static final Set<String> SEASONS = Set.of("spring", "summer", "autumn", "winter");
     private record Key(String pool, String species) {}
@@ -167,11 +176,6 @@ final class Roster {
     }
 
     /** All the mobs of a pool, of every species. */
-    /** Every land pool that a map region names. */
-    List<String> lands() {
-        return regions.values().stream().distinct().sorted().toList();
-    }
-
     List<Variant> members(String pool) {
         return pool == null ? List.of() : members.getOrDefault(pool, List.of());
     }

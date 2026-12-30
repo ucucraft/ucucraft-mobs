@@ -1,13 +1,16 @@
 package net.ucucraft.mobs.swarm;
 
-import org.bukkit.event.entity.EntityDeathEvent;
 import net.ucucraft.mobs.mob.MobTags;
 import net.ucucraft.mobs.reward.RewardService;
+import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Spider;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityTargetEvent;
 
-/** Hands out a band mob's reward table to its killer when it dies, and keeps band mobs from burning in daylight. */
+/** Hands out a band mob's reward table to its killer when it dies, and keeps band spiders on the hunt in daylight. */
 public final class SwarmDeathListener implements Listener {
 
     private final MobTags tags;
@@ -18,11 +21,15 @@ public final class SwarmDeathListener implements Listener {
         this.rewards = rewards;
     }
 
-    /** A war band marches by day as well, so the sun does not burn its undead. */
+    /** Spiders lose interest in bright light. Those of a war band came for these players and stay with them. */
     @EventHandler(ignoreCancelled = true)
-    public void onSunburn(org.bukkit.event.entity.EntityCombustEvent event) {
-        if (event.getClass() == org.bukkit.event.entity.EntityCombustEvent.class
-                && tags.origin(event.getEntity()) == MobTags.Origin.SWARM) event.setCancelled(true);
+    public void onLoseInterest(EntityTargetEvent event) {
+        if (event.getTarget() != null || event.getReason() != EntityTargetEvent.TargetReason.FORGOT_TARGET
+                || !(event.getEntity() instanceof Spider spider) || tags.origin(spider) != MobTags.Origin.SWARM
+                || !(spider.getTarget() instanceof Player prey) || !prey.isOnline() || prey.isDead()
+                || prey.getGameMode() != GameMode.SURVIVAL && prey.getGameMode() != GameMode.ADVENTURE
+                || prey.getWorld() != spider.getWorld() || prey.getLocation().distanceSquared(spider.getLocation()) > 40 * 40) return;
+        event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)

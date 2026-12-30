@@ -12,6 +12,7 @@ import net.ucucraft.mobs.drops.Tier;
 import net.ucucraft.mobs.mob.MobTags;
 import net.ucucraft.mobs.pirate.Stage;
 import net.ucucraft.mobs.scaling.SpawnGuard;
+import net.ucucraft.mobs.swarm.Grounds;
 import net.ucucraft.mobs.variant.Roster.Variant;
 import org.bukkit.*;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -53,16 +54,18 @@ public final class RegionalVariants implements Listener, Stage {
     private net.ucucraft.mobs.drops.DropService drops;
     private Roster roster;
     private final Rave rave;
+    private final Grounds grounds;
 
-    public RegionalVariants(JavaPlugin plugin, RandomGenerator random, MobTags tags, BetterMobAPI engine, SpawnGuard guard) {
+    public RegionalVariants(JavaPlugin plugin, RandomGenerator random, MobTags tags, BetterMobAPI engine, SpawnGuard guard, Grounds grounds) {
         this.tags = tags;
+        this.grounds = grounds;
         this.plugin = plugin;
         this.random = random;
         this.engine = engine;
         this.guard = guard;
         identity = new NamespacedKey(plugin, "regional_variant");
         bodies = new Bodies(plugin);
-        voyages = new Voyages(plugin, random, engine, guard, bodies);
+        voyages = new Voyages(plugin, random, engine, guard, bodies, grounds::wild);
         fauna = new Fauna(plugin, bodies, engine, random, identity);
         moves = new Moves(plugin, random, bodies);
         seasons = new Seasons(plugin, random);
@@ -478,7 +481,9 @@ public final class RegionalVariants implements Listener, Stage {
         var v = variant(creeper);
         // Ordinary creepers in a scarf are still ordinary creepers.
         if (v == null || v.plain()) return;
-        event.blockList().clear();
+        // The land breaks as under any creeper, and Countries spares claims. A test and a fight on deck leave blocks alone.
+        if (!plugin.getConfig().getBoolean("creeper-block-damage", true) || v.pool().equals("black_sails")
+                || tags.origin(creeper) == MobTags.Origin.TEST) event.blockList().clear();
         Location at = event.getLocation();
         for (Player player : at.getNearbyPlayers(4)) {
             if (player.getLocation().distanceSquared(at) <= 16 && player.hasLineOfSight(creeper))
@@ -507,7 +512,7 @@ public final class RegionalVariants implements Listener, Stage {
             if (!ground.getType().isSolid() || !spawn.getBlock().getType().isAir()
                     || !spawn.clone().add(0,1,0).getBlock().getType().isAir()
                     || !world.getWorldBorder().isInside(spawn) || !spawn.getNearbyPlayers(16).isEmpty()
-                    || !WorldHooks.events(spawn).contains("sandstorm")) continue;
+                    || !WorldHooks.events(spawn).contains("sandstorm") || !grounds.test(at) || !grounds.test(spawn)) continue;
             var pool = roster.options("sandstorm", random.nextBoolean() ? "HUSK" : "SKELETON");
             if (pool.isEmpty()) continue;
             Variant v = Roster.pick(pool, random);

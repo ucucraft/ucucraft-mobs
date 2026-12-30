@@ -8,6 +8,19 @@ None known.
 
 ## To test
 
+### Encounters in the wild, burning undead and creeper craters
+
+**Kind:** Needs testing · **Environment:** staging server with Countries, Weather and the authored map, real client
+
+Checked on a local flat Paper 26.4 server with a simulated player, without the authored map: 50 forced bands were all of the local or blood moon pool, by day none held a mob that burns, and the endermen among them had no target. With a certain chance per roll no band came in lamp light, with lamps all around, on a claim or one chunk outside it. Strays, bogged and themed zombies and skeletons burned at noon. A themed creeper broke 46 blocks in the wild and none on a claim.
+
+- [ ] Walk across new ground for 20 minutes: a band comes about every 7 minutes, by day too, made of the land's own mobs. In Kharadun no dune or winter mobs come.
+- [ ] Stay around one spot off your claims for 20 minutes: bands hardly ever come.
+- [ ] On your country's land, one chunk outside it, and beside torches in the wild no band comes.
+- [ ] Endermen in a band leave you alone until you look at one or hit it.
+- [ ] Strays and bogged burn at noon like zombies and skeletons. Husks, golems, newts and sprites do not.
+- [ ] A themed creeper leaves a crater in the wild and none on claimed land.
+
 ### Rave crab, new band mobs and band variety in game · #12
 
 **Kind:** Needs testing · **Environment:** staging server with a real client and the new model pack
@@ -96,14 +109,14 @@ Raids were tested with a scripted player only.
 
 **Kind:** Needs testing · **Environment:** real client on the Sundered Sea world, ideally two players
 
-War bands replaced swarms. Only the unit tests have run them so far.
+War bands replaced swarms. They ran on a local server with a simulated player, not yet with a real client.
 
 - [ ] `/mobs swarm` sends a band of local mobs, in squads from more than one side, with no chat message
 - [ ] Squads arrive out of sight, at least 12 blocks away, and later squads come a few seconds after the first
 - [ ] A captain has more health and gives the reward from `captain-reward-table`
 - [ ] Leaders make nearby monsters faster and stronger, and menders heal them
 - [ ] The 16 new leader and mender mobs show their models
-- [ ] Bands in caves come from cave pools, and bands during events or seasons use those mobs
+- [ ] Bands in caves come from cave pools, and bands during events use those mobs
 
 
 ### Drops, artifacts and relics in game · #13

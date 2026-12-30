@@ -24,6 +24,7 @@ import net.ucucraft.mobs.scaling.IgnoreTargetListener;
 import net.ucucraft.mobs.scaling.ScalingService;
 import net.ucucraft.mobs.scaling.SpawnGuard;
 import net.ucucraft.mobs.scaling.SpawnScalingListener;
+import net.ucucraft.mobs.swarm.Grounds;
 import net.ucucraft.mobs.swarm.SwarmDeathListener;
 import net.ucucraft.mobs.swarm.SwarmService;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -61,9 +62,10 @@ public final class MobsPlugin extends JavaPlugin {
         ScalingService scaling = new ScalingService(tags);
         spawnScaling = new SpawnScalingListener(difficulty, scaling, engine, tags, guard, random);
         rewards = new RewardService(random);
-        swarm = new SwarmService(this, new ClusterFinder(), engine, tags, guard, difficulty, random);
+        Grounds grounds = new Grounds(countries);
+        swarm = new SwarmService(this, new ClusterFinder(), engine, tags, guard, difficulty, grounds, random);
 
-        variants = new RegionalVariants(this, random, tags, engine, guard);
+        variants = new RegionalVariants(this, random, tags, engine, guard, grounds);
         drops = new DropService(this, random, countries, lang, id -> {
             if (!getServer().getPluginManager().isPluginEnabled("UcucraftItems")) return null;
             var items = getServer().getServicesManager().load(net.ucucraft.items.api.ItemsApi.class);

@@ -159,4 +159,23 @@ class RosterTest {
         // Vanilla spawns never turn into sea life.
         assertFalse(roster.eligible("DOLPHIN"));
     }
+
+    /** Bands skip mobs that burn by day, so the plugin and the engine have to agree on which do. */
+    @Test void theSunBurnsTheUndeadTheEngineLetsBurn() throws java.io.IOException {
+        var roster = new Roster(getClass().getResourceAsStream("/roster.tsv"));
+        String key = null;
+        int burning = 0, checked = 0;
+        for (String line : java.nio.file.Files.readAllLines(java.nio.file.Path.of("build/sea/sea.yml"))) {
+            if (line.matches("\\w+:")) key = line.substring(0, line.length() - 1);
+            if (!line.startsWith("    PreventSunburn: ")) continue;
+            var v = roster.byId.get(key);
+            boolean undead = java.util.Set.of("ZOMBIE", "ZOMBIE_VILLAGER", "DROWNED", "SKELETON", "STRAY", "BOGGED").contains(v.species());
+            boolean immune = Boolean.parseBoolean(line.substring(line.indexOf(':') + 2));
+            assertEquals(undead && !immune, v.burns(), key);
+            if (v.burns()) burning++;
+            checked++;
+        }
+        assertEquals(roster.byId.size(), checked);
+        assertTrue(burning > 80, "most undead burn: " + burning);
+    }
 }

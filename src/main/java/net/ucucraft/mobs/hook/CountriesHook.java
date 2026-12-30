@@ -2,10 +2,12 @@ package net.ucucraft.mobs.hook;
 
 import java.util.UUID;
 
+import com.ucucraft.countries.api.ChunkPos;
 import com.ucucraft.countries.api.CountriesAPI;
 import com.ucucraft.countries.api.CountriesProvider;
 import com.ucucraft.countries.api.CountryView;
 import org.bukkit.Bukkit;
+import org.bukkit.World;
 
 /**
  * The only class allowed to name {@code com.ucucraft.countries.api.*}. Every entry point is guarded
@@ -13,6 +15,9 @@ import org.bukkit.Bukkit;
  * absent, merely touching one of its types throws {@link NoClassDefFoundError} (an {@link Error}).
  */
 public final class CountriesHook {
+
+    /** Nobody's id, so a member of no country. */
+    private static final UUID STRANGER = new UUID(0, 0);
 
     public boolean available() {
         try {
@@ -32,6 +37,17 @@ public final class CountriesHook {
             return api.getCountryOf(playerId).map(CountryView::eraIndex).orElse(-1);
         } catch (Throwable t) {
             return -1;
+        }
+    }
+
+    /** Whether a country or an alliance owns this chunk. False when Countries is absent. */
+    public boolean claimed(World world, int chunkX, int chunkZ) {
+        try {
+            CountriesAPI api = CountriesProvider.get();
+            // Alliance land has no country of its own, but a stranger can't build on either.
+            return api != null && !api.canBuild(STRANGER, new ChunkPos(world.getName(), chunkX, chunkZ));
+        } catch (Throwable t) {
+            return false;
         }
     }
 }

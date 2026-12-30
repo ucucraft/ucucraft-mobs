@@ -2,7 +2,7 @@
 
 444 mobs and 568 models. Colour morphs share the same mob ID. The last colour listed is rare. Use `/mobs test <ID>` to inspect one in game and `/mobs test act` to play its clips.
 
-Land pools use map regions and fall back to local biomes. Event pools take priority. Effects trigger on a successful hit against a player, including arrows. Creepers affect players within four blocks when they burst. Their bursts leave terrain intact.
+Land pools use map regions and fall back to local biomes. Event pools take priority. Effects trigger on a successful hit against a player, including arrows. Creepers affect players within four blocks when they burst. Their bursts break terrain like any creeper, except on claimed land.
 
 Elementals replace some of the listed native spawns. Sea creatures approach players on ocean water.
 

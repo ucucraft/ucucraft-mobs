@@ -9,6 +9,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import java.util.random.RandomGenerator;
 
 import net.ucucraft.mobs.variant.Roster.Variant;
@@ -20,6 +21,7 @@ import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Enderman;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
@@ -29,10 +31,10 @@ import org.bukkit.plugin.java.JavaPlugin;
  * War bands: a group of players meets the mobs of the land they stand in, in squads with roles. A
  * band follows one of thirteen plans (a war band, an ambush, a raid from three sides, waves, a
  * pincer, stalkers, snipers, a horde...), and each squad comes from its own side and sometimes a
- * little later. A squad may come from a running event, the season or another land instead. Its
+ * little later. A squad may come from a running event, the season or a land close by instead. Its
  * leaders, menders and captain depend on the local difficulty. The players' last bands are
- * remembered, so the next one brings other mobs and another plan. Squads arrive out of sight and
- * nobody is told they are coming.
+ * remembered, so the next one brings other mobs and another plan. In sunlight only mobs that stand
+ * it come. Squads arrive out of sight, off claimed and lit ground, and nobody is told they are coming.
  */
 public final class Warbands {
 
@@ -107,8 +109,8 @@ public final class Warbands {
         String key() { return name().toLowerCase(Locale.ROOT); }
     }
 
-    /** Where squads may come from: the land underfoot, the events and the season here, and one other land. */
-    record Sources(List<Variant> land, List<Variant> event, List<Variant> season, List<Variant> abroad, boolean below) {
+    /** Where squads may come from: the land underfoot, the events and the season here, and a land close by. */
+    record Sources(List<Variant> land, List<Variant> event, List<Variant> season, List<Variant> near, boolean below) {
         Sources(List<Variant> land, List<Variant> event, List<Variant> season, boolean below) {
             this(land, event, season, List.of(), below);
         }
@@ -117,8 +119,13 @@ public final class Warbands {
             var found = new ArrayList<>(land);
             found.addAll(event);
             found.addAll(season);
-            found.addAll(abroad);
+            found.addAll(near);
             return found;
+        }
+
+        /** The land's own mobs. Everything else fills in only where the land has none. */
+        Sources core() {
+            return new Sources(land.isEmpty() ? all() : land, List.of(), List.of(), below);
         }
     }
 
@@ -135,6 +142,8 @@ public final class Warbands {
     /** The kinds each player met in their last bands, newest last, and the plan of their last band. */
     private final Map<java.util.UUID, java.util.ArrayDeque<String>> met = new java.util.HashMap<>();
     private final Map<java.util.UUID, Plan> lastPlan = new java.util.HashMap<>();
+    /** Where a squad may stand, and where players may meet one. */
+    private Predicate<Location> ground = at -> true;
     /** Kinds to leave out while a band is drawn, and the plan it got. */
     private Set<String> stale = Set.of();
     private Plan drawn;
@@ -145,6 +154,8 @@ public final class Warbands {
         this.seasons = seasons;
         this.random = random;
     }
+
+    public void ground(Predicate<Location> ground) { this.ground = ground; }
 
     /** The role a mob takes in a band, or null when it does not join bands (mimics, rooted snappers). */
     static Role role(Variant v) {
@@ -196,15 +207,37 @@ public final class Warbands {
         boolean moon = !below && Roster.bloodMoon(at.getWorld().getFullTime(), plugin.getConfig().getInt("blood-moon-every", 3));
         for (String pool : roster.eventPools(active, moon)) event.addAll(roster.members(pool));
         String season = below ? null : seasons.here(at);
-        // Above ground a band may bring a squad from another land: raiders from abroad.
-        var abroad = new ArrayList<Variant>();
-        if (!below) {
-            String home = roster.land(region, biome);
-            var others = roster.lands().stream().filter(l -> !l.equals(home)).toList();
-            if (!others.isEmpty()) abroad.addAll(roster.members(others.get(random.nextInt(others.size()))));
-        }
         return new Sources(usable(land), usable(event), usable(season == null ? List.of() : roster.members(season)),
-                usable(abroad), below);
+                usable(below ? List.of() : roster.members(neighbour(at, roster.land(region, biome)))), below);
+    }
+
+    /** How far away another land still counts as a neighbour, in blocks. */
+    private static final int[] REACH = {96, 192, 320};
+
+    /** A land that begins within a few hundred blocks, or null. The longer and closer the border, the likelier it is drawn. */
+    private String neighbour(Location at, String home) {
+        var found = new ArrayList<String>();
+        for (int distance : REACH) {
+            for (int i = 0; i < 8; i++) {
+                double angle = i * Math.PI / 4;
+                String land = variants.roster().habitat(WorldHooks.region(at.clone().add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance)));
+                if (land != null && !land.equals(home)) found.add(land);
+            }
+        }
+        return found.isEmpty() ? null : found.get(random.nextInt(found.size()));
+    }
+
+    /** Sunlight that burns the undead falls here: a clear day above ground, without an eclipse. */
+    private static boolean sunny(Location at, boolean below) {
+        long time = at.getWorld().getTime();
+        return !below && (time < 12542 || time >= 23460) && !WorldHooks.events(at).contains("solar_eclipse");
+    }
+
+    /** What stands the sun: nothing that burns, and no endermen, who warp away from daylight. */
+    static Sources sunproof(Sources sources) {
+        Predicate<Variant> stays = v -> !v.burns() && !v.species().equals("ENDERMAN");
+        return new Sources(sources.land().stream().filter(stays).toList(), sources.event().stream().filter(stays).toList(),
+                sources.season().stream().filter(stays).toList(), sources.near().stream().filter(stays).toList(), sources.below());
     }
 
     private List<Variant> usable(List<Variant> found) {
@@ -224,6 +257,7 @@ public final class Warbands {
         stale = avoidKinds;
         Plan plan = plan(sources, c, avoidPlans);
         drawn = plan;
+        Sources core = sources.core();
         double heading = random.nextDouble(360);
         double near = sources.below() ? c.getDouble("cave-distance", 16) : c.getDouble("distance", 24);
         var used = new HashSet<Variant>();
@@ -233,11 +267,11 @@ public final class Warbands {
         // Ranks are paid for first, so a small band of strong players still gets its leader.
         var ranks = new ArrayList<Member>();
         if (difficulty >= c.getDouble("leader-from", 30)) {
-            Variant leader = pick(sources, Role.LEADER, used, false);
+            Variant leader = pick(core, Role.LEADER, used, false);
             if (leader != null) ranks.add(new Member(leader, Role.LEADER, difficulty >= c.getDouble("captain-from", 70)));
         }
         if (difficulty >= c.getDouble("mender-from", 50) && plan != Plan.PACK) {
-            Variant mender = pick(sources, Role.MENDER, used, false);
+            Variant mender = pick(core, Role.MENDER, used, false);
             if (mender != null) ranks.add(new Member(mender, Role.MENDER, false));
         }
         for (Member rank : ranks) points -= rank.role().cost;
@@ -247,17 +281,17 @@ public final class Warbands {
             if (i == 0) members.addAll(ranks);
             double left = Math.max(1, points * squad.share());
             boolean fromEvent = !sources.event().isEmpty() && random.nextDouble() < c.getDouble("event-share", .5);
-            boolean fromSeason = !fromEvent && !sources.season().isEmpty() && random.nextDouble() < c.getDouble("season-share", .2);
-            boolean fromAbroad = !fromEvent && !fromSeason && !sources.abroad().isEmpty()
-                    && random.nextDouble() < c.getDouble("abroad-share", .25);
-            var pool = fromEvent ? sources.event() : fromSeason ? sources.season() : fromAbroad ? sources.abroad() : sources.land();
-            // Players who met all of these kinds lately meet a squad from abroad instead.
-            if (!fresh(pool, squad.mix(), used) && fresh(sources.abroad(), squad.mix(), used)) pool = sources.abroad();
-            var from = new Sources(pool, List.of(), List.of(), sources.below());
+            boolean fromSeason = !fromEvent && !sources.season().isEmpty() && random.nextDouble() < c.getDouble("season-share", 0);
+            boolean fromNear = !fromEvent && !fromSeason && !sources.near().isEmpty()
+                    && random.nextDouble() < c.getDouble("neighbour-share", .15);
+            var from = fromEvent || fromSeason || fromNear ? new Sources(fromEvent ? sources.event() : fromSeason
+                    ? sources.season() : sources.near(), List.of(), List.of(), sources.below()) : core;
             while (left > 0 && count + members.size() < cap) {
                 Role role = draw(squad.mix(), from, used);
                 Variant v = role == null ? null : pick(from, role, used, true);
-                if (v == null) v = pick(sources, Role.VANGUARD, used, true);
+                if (v == null) v = pick(core, Role.VANGUARD, used, true);
+                // By day a land may have neither the squad's roles nor plain fighters left.
+                if (v == null) v = any(core, used);
                 if (v == null) break;
                 members.add(new Member(v, role(v), false));
                 left -= role(v).cost;
@@ -273,8 +307,8 @@ public final class Warbands {
             var members = new ArrayList<Member>();
             double left = points * c.getDouble("reinforcement-share", .35);
             while (left > 0 && count + members.size() < cap) {
-                Role role = draw(Map.of(Role.VANGUARD, 2, Role.ARCHER, 1, Role.FLANKER, 1), sources, used);
-                Variant v = role == null ? null : pick(sources, role, used, true);
+                Role role = draw(Map.of(Role.VANGUARD, 2, Role.ARCHER, 1, Role.FLANKER, 1), core, used);
+                Variant v = role == null ? null : pick(core, role, used, true);
                 if (v == null) break;
                 members.add(new Member(v, role(v), false));
                 left -= role(v).cost;
@@ -291,7 +325,7 @@ public final class Warbands {
 
     /** A plan whose roles the land can fill, by the configured weights, other than the plans to avoid when possible. */
     private Plan plan(Sources sources, ConfigurationSection c, Set<Plan> avoid) {
-        var all = sources.all();
+        var all = sources.core().all();
         var possible = new EnumMap<Plan, Integer>(Plan.class);
         for (Plan plan : Plan.values()) {
             int weight = c.getInt("plans." + plan.key(), 1);
@@ -305,11 +339,6 @@ public final class Warbands {
         int roll = random.nextInt(possible.values().stream().mapToInt(Integer::intValue).sum());
         for (var e : possible.entrySet()) if ((roll -= e.getValue()) < 0) return e.getKey();
         return Plan.WARBAND;
-    }
-
-    /** Whether these mobs hold a kind for one of the mix's roles that is neither in the band nor met lately. */
-    private boolean fresh(List<Variant> pool, Map<Role, Integer> mix, Set<Variant> used) {
-        return pool.stream().anyMatch(v -> mix.containsKey(role(v)) && !used.contains(v) && !stale.contains(v.slug()));
     }
 
     /** A role from the squad's mix that these sources have, preferring roles that still offer a fresh kind. */
@@ -331,7 +360,15 @@ public final class Warbands {
      * in their last bands. Null when there is none.
      */
     private Variant pick(Sources from, Role role, Set<Variant> used, boolean repeat) {
-        var options = from.all().stream().filter(v -> role(v) == role).toList();
+        return pick(from.all().stream().filter(v -> role(v) == role).toList(), used, repeat);
+    }
+
+    /** A mob of any role but a leader's, with the same preferences. */
+    private Variant any(Sources from, Set<Variant> used) {
+        return pick(from.all().stream().filter(v -> role(v) != Role.LEADER).toList(), used, true);
+    }
+
+    private Variant pick(List<Variant> options, Set<Variant> used, boolean repeat) {
         if (options.isEmpty()) return null;
         var fresh = options.stream().filter(v -> !used.contains(v) && !stale.contains(v.slug())).toList();
         if (fresh.isEmpty()) fresh = options.stream().filter(v -> !used.contains(v)).toList();
@@ -341,14 +378,24 @@ public final class Warbands {
         return v;
     }
 
+    /** What {@link #raise} returns where the land has no mobs of its own. */
+    public static final int NO_MOBS = -1;
+
     /**
      * Raise a band on these players. Squads that come later spawn around where the players are by
-     * then. Each mob is handed to {@code spawned}. Returns how many mobs are on their way.
+     * then. Each mob is handed to {@code spawned}. Returns how many mobs are here or on their way: 0
+     * when none can come now, because the sun burns this land's mobs or there is nowhere for them to
+     * stand, and {@link #NO_MOBS} where the land has none.
+     *
+     * @param anywhere bring the band even when the players stand on claimed or lit ground (an operator's order)
      */
-    public int raise(List<Player> players, double points, double difficulty, ConfigurationSection c,
+    public int raise(List<Player> players, double points, double difficulty, ConfigurationSection c, boolean anywhere,
                      BiConsumer<LivingEntity, Boolean> spawned) {
         if (players.isEmpty()) return 0;
         Location centre = centre(players);
+        var sources = sources(centre);
+        if (sources.all().isEmpty()) return NO_MOBS;
+        if (sunny(centre, sources.below())) sources = sunproof(sources);
         var avoidKinds = new HashSet<String>();
         var avoidPlans = java.util.EnumSet.noneOf(Plan.class);
         for (Player p : players) {
@@ -357,8 +404,17 @@ public final class Warbands {
             Plan last = lastPlan.get(p.getUniqueId());
             if (last != null) avoidPlans.add(last);
         }
-        var musters = muster(sources(centre), points, difficulty, c, avoidKinds, avoidPlans);
-        int memory = Math.max(0, c.getInt("memory", 24));
+        var musters = muster(sources, points, difficulty, c, avoidKinds, avoidPlans);
+        int total = 0;
+        for (Muster muster : musters) if (muster.delay() <= 0) total += arrive(players, muster, true, spawned);
+        // Nowhere to stand for the first squads: the band stays away, and nobody has met it.
+        if (total == 0) return 0;
+        for (Muster muster : musters) {
+            if (muster.delay() <= 0) continue;
+            total += muster.members().size();
+            plugin.getServer().getScheduler().runTaskLater(plugin, () -> arrive(players, muster, anywhere, spawned), muster.delay() * 20L);
+        }
+        int memory = Math.max(0, c.getInt("memory", 6));
         for (Player p : players) {
             var seen = met.computeIfAbsent(p.getUniqueId(), k -> new java.util.ArrayDeque<>());
             for (Muster m : musters) for (Member x : m.members()) {
@@ -368,37 +424,36 @@ public final class Warbands {
             while (seen.size() > memory) seen.removeFirst();
             if (drawn != null) lastPlan.put(p.getUniqueId(), drawn);
         }
-        if (!musters.isEmpty()) plugin.getLogger().info(String.format(Locale.ROOT, "War band (%s) for %d player(s) near %d %d %d, difficulty %.0f, %.1f points: %s",
+        plugin.getLogger().info(String.format(Locale.ROOT, "War band (%s) for %d player(s) near %d %d %d, difficulty %.0f, %.1f points: %s",
                 drawn == null ? "-" : drawn.key(), players.size(), centre.getBlockX(), centre.getBlockY(), centre.getBlockZ(), difficulty, points,
                 String.join(" | ", musters.stream().map(m -> (m.delay() > 0 ? "+" + m.delay() + "s " : "") + String.join(", ",
                         m.members().stream().map(x -> x.variant().slug() + (x.captain() ? " (captain)" : "")).toList())).toList())));
-        int total = 0;
-        for (Muster muster : musters) {
-            total += muster.members().size();
-            if (muster.delay() <= 0) arrive(players, muster, spawned);
-            else plugin.getServer().getScheduler().runTaskLater(plugin, () -> arrive(players, muster, spawned), muster.delay() * 20L);
-        }
         return total;
     }
 
-    private void arrive(List<Player> players, Muster muster, BiConsumer<LivingEntity, Boolean> spawned) {
-        var here = players.stream().filter(p -> p.isOnline() && !p.isDead()).toList();
-        if (here.isEmpty()) return;
+    /** Bring a squad to the players it can still meet: later squads leave those alone who reached home or a lit place. */
+    private int arrive(List<Player> players, Muster muster, boolean anywhere, BiConsumer<LivingEntity, Boolean> spawned) {
+        var here = players.stream().filter(p -> p.isOnline() && !p.isDead() && p.getWorld() == players.getFirst().getWorld()
+                && (anywhere || ground.test(p.getLocation()))).toList();
+        if (here.isEmpty()) return 0;
         Location centre = centre(here);
         boolean below = variants.underground(centre, centre.getBlock().getBiome().getKey().toString());
         Location site = site(centre, muster.bearing(), muster.distance(), below, here);
         if (site == null) {
-            plugin.getLogger().info("A squad found nowhere to stand near " + centre.getBlockX() + " " + centre.getBlockZ() + " and stayed away.");
-            return;
+            plugin.getLogger().fine("A squad found nowhere to stand near " + centre.getBlockX() + " " + centre.getBlockZ() + " and stayed away.");
+            return 0;
         }
+        int arrived = 0;
         for (Member member : muster.members()) {
             Location at = spread(site, below);
             LivingEntity mob = variants.raise(member.variant(), at);
             if (mob == null) continue;
+            arrived++;
             if (member.captain()) captain(mob);
             hunt(mob, here);
             spawned.accept(mob, member.captain());
         }
+        return arrived;
     }
 
     private static Location centre(List<Player> players) {
@@ -423,8 +478,12 @@ public final class Warbands {
         if (knockback != null) knockback.setBaseValue(Math.max(knockback.getBaseValue(), .6));
     }
 
-    /** Head for the nearest player, from farther away than a mob would notice them. */
+    /**
+     * Head for the nearest player, from farther away than a mob would notice them. An enderman only
+     * comes along: like any other it leaves people alone until somebody looks at it or hits it.
+     */
     private static void hunt(LivingEntity entity, List<Player> players) {
+        if (entity instanceof Enderman) return;
         var range = entity.getAttribute(Attribute.FOLLOW_RANGE);
         if (range != null) range.setBaseValue(Math.max(range.getBaseValue(), 48));
         if (!(entity instanceof Mob mob)) return;
@@ -432,7 +491,7 @@ public final class Warbands {
                 .ifPresent(mob::setTarget);
     }
 
-    /** Somewhere to stand on that side, preferably out of every player's sight. */
+    /** Somewhere to stand on that side, off claimed and lit ground and preferably out of every player's sight. */
     private Location site(Location centre, double bearing, double distance, boolean below, List<Player> players) {
         World world = centre.getWorld();
         Location fallback = null;
@@ -446,7 +505,7 @@ public final class Warbands {
             if (spot == null || !world.getWorldBorder().isInside(spot)) continue;
             double tooClose = plugin.getConfig().getDouble("events.swarm.min-player-distance", 12);
             if (players.stream().anyMatch(p -> p.getLocation().distanceSquared(spot) < tooClose * tooClose)) continue;
-            if (!spot.getNearbyPlayers(tooClose).isEmpty()) continue;
+            if (!spot.getNearbyPlayers(tooClose).isEmpty() || !ground.test(spot)) continue;
             if (players.stream().noneMatch(p -> sees(p, spot))) return spot;
             if (fallback == null) fallback = spot;
         }
@@ -493,7 +552,7 @@ public final class Warbands {
         for (int attempt = 0; attempt < 4; attempt++) {
             int x = site.getBlockX() + random.nextInt(-3, 4), z = site.getBlockZ() + random.nextInt(-3, 4);
             Location spot = below ? cave(world, x, site.getBlockY(), z) : surface(world, x, z);
-            if (spot != null && Math.abs(spot.getY() - site.getY()) <= 3) return spot;
+            if (spot != null && Math.abs(spot.getY() - site.getY()) <= 3 && ground.test(spot)) return spot;
         }
         return site.clone();
     }

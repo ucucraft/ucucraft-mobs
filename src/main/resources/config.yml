@@ -15,6 +15,8 @@ fauna-cap: 16
 mob-light: true
 # Attacks beyond the vanilla bite and bow: charges, slams, spikes, banners. They never break blocks.
 special-moves: true
+# Themed creepers break blocks like ordinary ones. Countries still protects claims. False leaves the terrain whole.
+creeper-block-damage: true
 # Themed mobs allowed within 128 blocks of a new one. Vanilla mobs spawn instead once this is reached.
 variant-cap: 35
 # Every third full moon, from dusk to dawn. Zero disables the calendar fallback.
@@ -107,23 +109,38 @@ scaling:
   extra-radius: 4.0   # Blocks around the origin mob where extra mobs appear.
 
 # ---------------------------------------------------------------------------
-# Encounters: on an interval each group of nearby players may meet a war band
-# of the land's own mobs. Nobody is told it is coming. A band follows a plan
-# and comes in squads from different sides, out of sight: fighters, archers,
-# flankers, creepers and big brutes, drawn from the land underfoot, the cave
-# pools underground, a running event (event-share), the season (season-share)
-# or another land (abroad-share). Each player's last bands are remembered
-# (memory: how many kinds), so the next band brings other mobs and another plan.
+# Encounters: players out in the wild may meet a war band of the land's own
+# mobs, day or night, mostly while they explore. Nobody is told it is coming.
+# None comes to players on country land or where blocks give light, and no
+# squad appears there. A band follows a plan and comes in squads from different
+# sides, out of sight: fighters, archers, flankers, creepers and big brutes,
+# drawn from the land underfoot, the cave pools underground, a running event
+# (event-share), a land within 320 blocks (neighbour-share) or the season
+# (season-share). In sunlight only mobs that do not burn come. Each player's last
+# bands are remembered (memory: how many kinds), so the next band prefers others.
 # Killing band mobs rolls the "swarm" reward table below.
 # ---------------------------------------------------------------------------
 events:
   swarm:
     enabled: true
-    interval-seconds: 600
+    # Each group rolls every check-seconds. The chance grows from settled to exploring with the
+    # new ground a player covered in the last three minutes: new-ground cubes of 32 blocks they
+    # had not been in for an hour give the full chance. With these numbers an explorer meets a
+    # band about every 7 minutes and somebody at home, off their claims, about once in 50.
+    check-seconds: 30
+    chance:
+      settled: 0.01
+      exploring: 0.15
+      new-ground: 6
+    # Quiet time for everyone who met a band.
+    rest-seconds: 240
+    # Chunks around country land that count as country land.
+    claim-margin-chunks: 1
+    # Most light from blocks (torches, lamps, lava) where players meet a band and where its mobs appear, 0 to 15.
+    max-block-light: 0
     cluster:
       radius-chunks: 10    # Players within this range are linked into one group.
       min-players: 1       # Smallest group that meets bands.
-    per-cluster-chance: 1.0
     # Size in points: a fighter, archer or flanker costs 1, a creeper 1.5, a mender 2,
     # a leader or brute 2.5. (base-size + per-player x each player after the first)
     # x a scale from least-scale at local difficulty 0 to most-scale at 100
@@ -161,11 +178,11 @@ events:
       horde: 2        # a crowd of fighters with hunters on its edges
       juggernaut: 1   # the big ones in front
       blitz: 1        # creepers from three sides
-    # Chance that a squad comes from a running event, the season or another land instead of this one.
+    # Chance that a squad comes from a running event, a neighbouring land or the season instead of this land.
     event-share: 0.5
-    season-share: 0.2
-    abroad-share: 0.25
-    memory: 24
+    neighbour-share: 0.15
+    season-share: 0.0
+    memory: 6
     distance: 24           # Blocks from the players where squads appear; farther squads add to it.
     cave-distance: 16
     min-player-distance: 12

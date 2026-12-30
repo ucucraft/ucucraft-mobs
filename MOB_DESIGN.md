@@ -113,7 +113,7 @@ A new creeper needs an entry in `art/fuses.py`, or it swells like the vanilla on
 
 - One trait, from the table below. One readable effect is better than three.
 - Stats stay near the vanilla body. Country and gear scaling come on top.
-- No block damage, ever. Creeper bursts clear their block list.
+- No block damage, except from creeper bursts. Those break blocks as in vanilla unless `creeper-block-damage` is false.
 - A special move is announced by a sound and a pose at least 8 ticks before it lands. A player who watches can step aside, jump or raise a shield.
 - Mobs with the same body should not all fight alike. The move follows from what the mob carries or is made of.
 
@@ -160,7 +160,7 @@ The client still draws some parts of an invisible mob, so the choice of body mat
 | Silverfish | Has no glowing eyes. Use it for crabs, rats and other low creatures. Scaled to 2.4. |
 | Stray | Used for elementals. Its arrows become a thrown item, set in `Throws.java`. |
 | Dolphin, cod, turtle, parrot | For sea life. Their AI is off and `Voyages.java` steers them. |
-| Any undead | Burns in daylight unless `PreventSunburn` is true in the generated YAML. |
+| Any undead | Burns in daylight unless `PreventSunburn` is true in the generated YAML. Only husks, sandstorm mobs, the Black Sails and creatures of their own kind (golems, newts, sprites) have it. |
 
 ## Steps
 

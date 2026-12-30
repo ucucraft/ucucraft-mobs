@@ -312,7 +312,8 @@ def definition(mob):
               "  Model: ''", f'  Health: {hp}', f'  Damage: {damage}', '  Options:']
     if speed:
         fields.append(f'    MovementSpeed: {speed:.4f}')
-    immune = mob.species in ('husk', 'stray', 'bogged') or mob.pool in ('sandstorm', 'black_sails') or mob.role != '-'
+    # Undead burn as in vanilla, strays and bogged too. Roster.Variant.burns() follows the same rule.
+    immune = mob.species == 'husk' or mob.pool in ('sandstorm', 'black_sails') or mob.role != '-'
     fields.append(f'    PreventSunburn: {str(immune).lower()}')
     if mob.trait == 'scout':
         fields.append('    FollowRange: 36')
@@ -332,7 +333,7 @@ def build(out):
              'Use `/mobs test <ID>` to inspect one in game and `/mobs test act` to play its clips.', '',
              'Land pools use map regions and fall back to local biomes. Event pools take priority. '
              'Effects trigger on a successful hit against a player, including arrows. Creepers affect players '
-             'within four blocks when they burst. Their bursts leave terrain intact.', '',
+             'within four blocks when they burst. Their bursts break terrain like any creeper, except on claimed land.', '',
              'Elementals replace some of the listed native spawns. Sea creatures approach players on ocean water.', '']
     last = None
     for m in mobs:

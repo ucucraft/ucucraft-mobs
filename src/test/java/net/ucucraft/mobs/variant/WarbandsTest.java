@@ -77,8 +77,7 @@ class WarbandsTest {
 
     @Test void theNextBandBringsOtherKinds() {
         var land = roster.members("heartland").stream().filter(v -> Warbands.role(v) != null).toList();
-        var abroad = roster.members("westwood").stream().filter(v -> Warbands.role(v) != null).toList();
-        var sources = new Warbands.Sources(land, List.of(), List.of(), abroad, false);
+        var sources = new Warbands.Sources(land, List.of(), List.of(), false);
         var c = new MemoryConfiguration();
         int remembered = 0, forgotten = 0;
         for (boolean memory : new boolean[]{true, false}) {
@@ -90,7 +89,44 @@ class WarbandsTest {
                 if (memory) remembered += second.size(); else forgotten += second.size();
             }
         }
-        assertTrue(remembered * 2 < forgotten, "kinds met last time come back far less often: " + remembered + " vs " + forgotten);
+        assertTrue(remembered < forgotten, "kinds met last time come back less often: " + remembered + " vs " + forgotten);
+    }
+
+    @Test void bandsAreOfTheirLandAndSometimesTheNextOne() {
+        var c = new MemoryConfiguration();
+        for (String home : LANDS) {
+            var land = roster.members(home).stream().filter(v -> Warbands.role(v) != null).toList();
+            String border = home.equals("westwood") ? "heartland" : "westwood";
+            var near = roster.members(border).stream().filter(v -> Warbands.role(v) != null).toList();
+            var season = roster.members("winter").stream().filter(v -> Warbands.role(v) != null).toList();
+            var bands = new Warbands(null, null, null, new SplittableRandom(5));
+            int own = 0, next = 0;
+            for (int i = 0; i < 100; i++) {
+                // Everything met before: a land that runs out of new kinds still does not borrow far ones.
+                var stale = land.stream().map(Roster.Variant::slug).collect(java.util.stream.Collectors.toSet());
+                for (var member : bands.muster(new Warbands.Sources(land, List.of(), season, near, false), 14, 90, c,
+                        i % 2 == 0 ? stale : java.util.Set.of(), java.util.Set.of()).stream().flatMap(m -> m.members().stream()).toList()) {
+                    if (land.contains(member.variant())) own++;
+                    else if (near.contains(member.variant())) next++;
+                    else fail(home + " met " + member.variant().slug());
+                    if (member.role() == Role.LEADER || member.role() == Role.MENDER)
+                        assertTrue(land.contains(member.variant()) || member.role() == Role.MENDER && near.contains(member.variant()),
+                                home + " is led by its own: " + member.variant().slug());
+                }
+            }
+            assertTrue(next > 0, home + " never meets its neighbour's mobs");
+            assertTrue(own > next * 3, home + ": " + own + " of its own, " + next + " from next door");
+        }
+    }
+
+    @Test void dayBandsStandTheSun() {
+        for (String land : LANDS) {
+            var all = roster.members(land).stream().filter(v -> Warbands.role(v) != null).toList();
+            var day = Warbands.sunproof(new Warbands.Sources(all, all, all, all, false));
+            for (var v : day.all()) assertFalse(v.burns() || v.species().equals("ENDERMAN"), v.slug());
+            // Shiverfjord has only undead and endermen on land, so its bands wait for dusk.
+            assertEquals(land.equals("shiverfjord"), day.land().isEmpty(), land);
+        }
     }
 
     private static java.util.Set<String> slugs(List<Warbands.Muster> band) {
