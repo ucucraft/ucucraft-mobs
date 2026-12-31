@@ -349,6 +349,7 @@ public final class DropTables {
             double chance = ((Number) row.get("chance")).doubleValue();
             if (row.get("scroll") != null) out.add(new Step(chance, Loot.Kind.SCROLL, List.of(), row.get("scroll").toString()));
             else if (row.get("template") != null) out.add(new Step(chance, Loot.Kind.TEMPLATE, List.of(), row.get("template").toString()));
+            else if (row.get("book") != null) out.add(new Step(chance, Loot.Kind.TEMPLATE, List.of(), "book:" + row.get("book")));
             else {
                 Object item = row.get("item");
                 String amount = row.get("amount") == null ? "" : " " + row.get("amount");

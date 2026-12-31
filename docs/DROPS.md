@@ -26,7 +26,7 @@ Artifacts, salvaged gear, country relics and the extra rewards for resource-poor
 | Sea creatures | Species drops only, with no table for the kind of water. |
 | Swarms and pirates | Crews fit into the tiers. Hoards keep their ship tables and can hold new items. |
 | Cosmetics | One hat and/or coat item per mob, from everyday outfits, regional headwear and the season pools. Growths such as horns, wings and crystals are excluded. They are pure cosmetics, worn in a new cosmetic slot drawn over armor. |
-| Enchanting | No vanilla enchanted loot anywhere. Rune templates are the only path into enchanting, because enchanting is being reworked separately. |
+| Enchanting | Ordinary enchantments come from the table (Skills' Enchanter). Mobs and ships drop books only of the five a table never gives: Mending, Frost Walker, Soul Speed, Swift Sneak and Wind Burst. Every pirate ship always holds Mending. Trims are only for looks. |
 
 ## What a kill pays
 
@@ -68,7 +68,7 @@ A place roll walks a single ladder and stops at the first hit, as the current fi
 | Regional material (new) | 8% |
 | Supply, 1–3 | 12% |
 
-The supply, trim and scroll columns are today's `variants.yml` values. The regional material is the new column.
+Since 2026-12-31 a trim template is 2.5%, and each land also has one enchanted book at 1% (Mending 0.4%). Fisher, Cook and Traveller scrolls are gone. The live numbers are in `drops.yml` and in [where enchantments come from](../../ucucraft-skills/docs/enchantment-sources.md).
 
 | Habitat | Supply | Trim | Scroll | Regional material |
 |---|---|---|---|---|
@@ -127,7 +127,7 @@ During an event, the event table replaces the habitat table. Events are short, s
 | Earthquake | `fault_crystal` | Raw copper 1–3 | — | — |
 | Spring, summer, autumn, winter | The upstream season items | — | — | — |
 
-When several items share the material cell, one of them is chosen at random. The rune patterns Rib, Silence, Dune, Host, Vex and Raiser are not yet used by any drop. Skills maps each pattern to an enchantment, so check that mapping against the enchanting rework before shipping these rows.
+When several items share the material cell, one of them is chosen at random. Trims no longer grant enchantments.
 
 ## Species layer
 
@@ -333,8 +333,8 @@ Suggested order: Items materials → Mobs tables (playable without cosmetics) �
 3. ~~**230 cosmetics.**~~ Settled: all at once, after one review sheet.
 4. **Fauna.** Regional animals keep vanilla food drops. Should they get small regional extras, such as Musk Ox wool or Highland Cow hide?
 5. **Mimic loot.** Should mimics roll a Loot Chests table on top of their gold?
-6. **Rune patterns.** Rib, Silence, Dune, Host, Vex and Raiser are newly used here. Which enchantments should they carve once enchanting is reworked?
-7. **Herald sigil.** It is used for a banner pattern and the Golden tribute. Should it also do something in the country dialog, such as a war banner?
+6. **Rune patterns.** Settled: trims are only for looks.
+7. **Herald sigil.** Settled: it makes the War Banner, the Path Charter and a Border Stone.
 8. **Event farming.** Event materials at 12%, with the 65% event spawn roll, could make blood moon nights very rich. Check this in a playtest before raising any odds.
 
 ## Appendix A: species drops

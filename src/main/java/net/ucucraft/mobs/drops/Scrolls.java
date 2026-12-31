@@ -8,7 +8,7 @@ import org.bukkit.persistence.PersistentDataType;
 
 import java.util.Locale;
 
-/** Profession scrolls and Runesmith templates, read by UCUCraft Skills. */
+/** Profession scrolls, read by UCUCraft Skills, armour trims and the enchanted books no table offers. */
 public final class Scrolls {
     private Scrolls() {}
 
@@ -24,11 +24,22 @@ public final class Scrolls {
         return item;
     }
 
+    /** An enchanted book of this vanilla enchantment at a random level. */
+    public static ItemStack book(String enchantment) {
+        var enchant = org.bukkit.Registry.ENCHANTMENT.get(NamespacedKey.minecraft(enchantment));
+        if (enchant == null) return null;
+        var item = new ItemStack(Material.ENCHANTED_BOOK);
+        int level = 1 + java.util.concurrent.ThreadLocalRandom.current().nextInt(enchant.getMaxLevel());
+        item.editMeta(org.bukkit.inventory.meta.EnchantmentStorageMeta.class, meta -> meta.addStoredEnchant(enchant, level, true));
+        return item;
+    }
+
     /**
-     * A Runesmith template: the vanilla smithing template when the id names a vanilla trim
-     * pattern, otherwise glinting paper tagged ucucraftskills:trim_pattern for the Skills trim table.
+     * An armour trim by its vanilla pattern, "book:<enchantment>" for an enchanted book, or, for the paper
+     * patterns older configs still list, tagged paper that Skills turns into its book.
      */
     public static ItemStack template(String id) {
+        if (id.startsWith("book:")) return book(id.substring(5));
         Material vanilla = Material.matchMaterial(id.toUpperCase(Locale.ROOT) + "_ARMOR_TRIM_SMITHING_TEMPLATE");
         if (vanilla != null) return new ItemStack(vanilla);
         var item = new ItemStack(Material.PAPER);

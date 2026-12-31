@@ -1,6 +1,7 @@
 # Mob drops: docs/DROPS.md (species and place layers) and docs/RELICS.md (hardship, artifacts, salvaged gear,
 # country relics and old relics). Reloads with /mobs reload. Lowercase ids are UCUCraft Items ids, uppercase
-# names are vanilla materials. "ID 2-4" gives an amount. Season and weather items and Runesmith templates by
+# names are vanilla materials. "ID 2-4" gives an amount. "template" is an armour trim, "book" an
+# enchanted book no table offers. Season and weather items, trims and books by
 # pool stay under item-drops in config.yml.
 #
 # Everything here needs a player kill of a natural or variant mob. Spawner, encounter and test mobs keep
@@ -362,86 +363,88 @@ species:
 places:
   heartland:
     - {chance: 0.008, scroll: blacksmith}
-    - {chance: 0.005, scroll: cook}
-    - {chance: 0.035, template: spire}
+    - {chance: 0.025, template: spire}
+    - {chance: 0.004, book: mending}
     - {chance: 0.08,  item: beeswax}
     - {chance: 0.12,  item: LAPIS_LAZULI, amount: 1-3}
   westwood:
     - {chance: 0.008, scroll: hunter}
-    - {chance: 0.005, scroll: traveller}
-    - {chance: 0.035, template: wild}
+    - {chance: 0.025, template: wild}
+    - {chance: 0.01, book: swift_sneak}
     - {chance: 0.08,  item: oak_gall}
     - {chance: 0.12,  item: GOLD_NUGGET, amount: 1-3}
   silverbirch:
     - {chance: 0.008, scroll: runesmith}
-    - {chance: 0.005, scroll: traveller}
-    - {chance: 0.035, template: sentry}
+    - {chance: 0.025, template: sentry}
+    - {chance: 0.01, book: swift_sneak}
     - {chance: 0.08,  item: birch_tar}
     - {chance: 0.12,  item: LAPIS_LAZULI, amount: 1-3}
   stormcrown:
     - {chance: 0.008, scroll: warrior}
     - {chance: 0.005, scroll: harpooner}
-    - {chance: 0.035, template: dune}
+    - {chance: 0.025, template: dune}
+    - {chance: 0.01, book: wind_burst}
     - {chance: 0.08,  item: gale_feather}
     - {chance: 0.12,  item: AMETHYST_SHARD, amount: 1-3}
   blackmere:
     - {chance: 0.008, scroll: thief}
-    - {chance: 0.005, scroll: fisher}
-    - {chance: 0.035, template: vex}
+    - {chance: 0.025, template: vex}
+    - {chance: 0.01, book: soul_speed}
     - {chance: 0.08,  item: peat_brick}
     - {chance: 0.12,  item: LAPIS_LAZULI, amount: 1-3}
   glacier:
     - {chance: 0.008, scroll: blacksmith}
-    - {chance: 0.005, scroll: fisher}
-    - {chance: 0.035, template: rime}
+    - {chance: 0.025, template: shaper}
+    - {chance: 0.01, book: frost_walker}
     - {chance: 0.08,  item: rime_crystal}
     - {chance: 0.12,  item: RAW_COPPER, amount: 1-3}
   snowpine:
     - {chance: 0.008, scroll: hunter}
-    - {chance: 0.005, scroll: traveller}
-    - {chance: 0.035, template: bolt}
+    - {chance: 0.025, template: bolt}
+    - {chance: 0.01, book: frost_walker}
     - {chance: 0.08,  item: pine_pitch}
     - {chance: 0.12,  item: LAPIS_LAZULI, amount: 1-3}
   shiverfjord:
     - {chance: 0.008, scroll: hunter}
-    - {chance: 0.005, scroll: fisher}
-    - {chance: 0.035, template: coast}
+    - {chance: 0.025, template: coast}
+    - {chance: 0.01, book: frost_walker}
     - {chance: 0.08,  item: tusk_ivory}
     - {chance: 0.12,  item: LAPIS_LAZULI, amount: 1-3}
   dunesea:
     - {chance: 0.008, scroll: blacksmith}
-    - {chance: 0.005, scroll: traveller}
-    - {chance: 0.035, template: snout}
+    - {chance: 0.025, template: snout}
+    - {chance: 0.01, book: soul_speed}
     - {chance: 0.08,  item: fulgurite}
     - {chance: 0.12,  item: RAW_IRON, amount: 1-3}
   aurum:
     - {chance: 0.008, scroll: warrior}
-    - {chance: 0.005, scroll: cook}
-    - {chance: 0.035, template: lancer}
+    - {chance: 0.025, template: rib}
+    - {chance: 0.01, book: soul_speed}
     - {chance: 0.08,  item: ochre}
     - {chance: 0.12,  item: RAW_IRON, amount: 1-3}
   verdhollow:
     - {chance: 0.008, scroll: hunter}
-    - {chance: 0.005, scroll: cook}
-    - {chance: 0.035, template: bramble}
+    - {chance: 0.025, template: wild}
+    - {chance: 0.01, book: swift_sneak}
     - {chance: 0.08,  item: silk_cocoon}
     - {chance: 0.12,  item: AMETHYST_SHARD, amount: 1-3}
   wreckers:
     - {chance: 0.008, scroll: thief}
     - {chance: 0.005, scroll: harpooner}
-    - {chance: 0.035, template: salvager}
+    - {chance: 0.025, template: tide}
+    - {chance: 0.004, book: mending}
     - {chance: 0.08,  item: brass_fitting}
     - {chance: 0.12,  item: LAPIS_LAZULI, amount: 1-3}
   palehollow:
     - {chance: 0.008, scroll: runesmith}
-    - {chance: 0.005, scroll: cook}
-    - {chance: 0.035, template: ward}
+    - {chance: 0.025, template: ward}
+    - {chance: 0.01, book: swift_sneak}
     - {chance: 0.08,  item: RESIN_CLUMP}
     - {chance: 0.12,  item: GOLD_NUGGET, amount: 1-3}
   geodehaven:
     - {chance: 0.008, scroll: runesmith}
-    - {chance: 0.005, scroll: traveller}
-    - {chance: 0.035, template: prospector}
+    - {chance: 0.025, template: raiser}
+    - {chance: 0.01, book: wind_burst}
     - {chance: 0.08,  item: geode_core}
     - {chance: 0.12,  item: RAW_IRON, amount: 1-3}
   mooshroom:

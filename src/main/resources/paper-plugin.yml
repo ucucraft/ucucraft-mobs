@@ -45,7 +45,7 @@ permissions:
     description: /mobs info, the local difficulty where you stand.
     default: op
   ucucraft.mobs.admin.swarm:
-    description: /mobs swarm, force a swarm at your cluster.
+    description: /mobs swarm and /mobs invasion, send a war band or an invasion.
     default: op
   ucucraft.mobs.admin.test:
     description: /mobs test, pirates and mounts, the model showcase and test spawns.

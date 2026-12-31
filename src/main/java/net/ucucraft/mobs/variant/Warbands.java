@@ -438,14 +438,19 @@ public final class Warbands {
         if (here.isEmpty()) return 0;
         Location centre = centre(here);
         boolean below = variants.underground(centre, centre.getBlock().getBiome().getKey().toString());
-        Location site = site(centre, muster.bearing(), muster.distance(), below, here);
+        return place(here, muster, centre, below, ground, spawned);
+    }
+
+    private int place(List<Player> here, Muster muster, Location centre, boolean below, Predicate<Location> ground,
+                      BiConsumer<LivingEntity, Boolean> spawned) {
+        Location site = site(centre, muster.bearing(), muster.distance(), below, here, ground);
         if (site == null) {
             plugin.getLogger().fine("A squad found nowhere to stand near " + centre.getBlockX() + " " + centre.getBlockZ() + " and stayed away.");
             return 0;
         }
         int arrived = 0;
         for (Member member : muster.members()) {
-            Location at = spread(site, below);
+            Location at = spread(site, below, ground);
             LivingEntity mob = variants.raise(member.variant(), at);
             if (mob == null) continue;
             arrived++;
@@ -454,6 +459,52 @@ public final class Warbands {
             spawned.accept(mob, member.captain());
         }
         return arrived;
+    }
+
+    /** The mobs of an invasion's theme that can come here now: whole pools, bodies (wasp, golem) and species. */
+    public List<Variant> army(ConfigurationSection theme, Location at) {
+        var pools = theme.getStringList("pools");
+        var bodies = theme.getStringList("bodies");
+        var species = theme.getStringList("species");
+        var found = usable(variants.roster().byId.values().stream().filter(v -> pools.contains(v.pool())
+                || v.kin() != null && bodies.contains(v.kin().name().toLowerCase(Locale.ROOT))
+                || v.kin() == null && species.contains(v.species())).toList());
+        var sources = new Sources(found, List.of(), List.of(), false);
+        return sunny(at, false) ? sunproof(sources).land() : found;
+    }
+
+    /** Light from lamps and torches up to which an army still forms up. */
+    private static final int TORCHLIGHT = 7;
+
+    /**
+     * One wave of an invasion on these players: every squad at once, on the surface and on claimed ground
+     * too. With {@code warlord} above zero its strongest mob has that many times its health.
+     */
+    public int invade(List<Player> players, List<Variant> army, double points, double difficulty, ConfigurationSection c,
+                      double warlord, BiConsumer<LivingEntity, Boolean> spawned) {
+        if (players.isEmpty() || army.isEmpty()) return 0;
+        Location centre = centre(players);
+        Predicate<Location> open = at -> at.getBlock().getLightFromBlocks() <= TORCHLIGHT;
+        int total = 0;
+        if (warlord > 0) {
+            Variant chief = army.stream().filter(v -> role(v) == Role.LEADER).findFirst()
+                    .orElseGet(() -> army.stream().filter(v -> role(v) == Role.BRUTE).findFirst().orElse(army.getFirst()));
+            var alone = new Muster(List.of(new Member(chief, role(chief), false)), random.nextDouble(360), c.getDouble("distance", 24), 0);
+            total += place(players, alone, centre, false, open, (mob, captain) -> {
+                var health = mob.getAttribute(Attribute.MAX_HEALTH);
+                if (health != null) {
+                    health.setBaseValue(Math.min(1024, health.getBaseValue() * warlord));
+                    mob.setHealth(health.getValue());
+                }
+                var knockback = mob.getAttribute(Attribute.KNOCKBACK_RESISTANCE);
+                if (knockback != null) knockback.setBaseValue(.8);
+                spawned.accept(mob, true);
+            });
+        }
+        for (Muster muster : muster(new Sources(army, List.of(), List.of(), false), points, difficulty, c)) {
+            total += place(players, muster, centre, false, open, (mob, captain) -> spawned.accept(mob, false));
+        }
+        return total;
     }
 
     private static Location centre(List<Player> players) {
@@ -492,7 +543,7 @@ public final class Warbands {
     }
 
     /** Somewhere to stand on that side, off claimed and lit ground and preferably out of every player's sight. */
-    private Location site(Location centre, double bearing, double distance, boolean below, List<Player> players) {
+    private Location site(Location centre, double bearing, double distance, boolean below, List<Player> players, Predicate<Location> ground) {
         World world = centre.getWorld();
         Location fallback = null;
         for (int attempt = 0; attempt < 16; attempt++) {
@@ -547,7 +598,7 @@ public final class Warbands {
     }
 
     /** A place near the squad's site, so a squad does not stand in one block. */
-    private Location spread(Location site, boolean below) {
+    private Location spread(Location site, boolean below, Predicate<Location> ground) {
         World world = site.getWorld();
         for (int attempt = 0; attempt < 4; attempt++) {
             int x = site.getBlockX() + random.nextInt(-3, 4), z = site.getBlockZ() + random.nextInt(-3, 4);

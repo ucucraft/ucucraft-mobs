@@ -165,3 +165,16 @@ The kraken has a new model: a mantle and lamp eyes above the water, and eight ar
 - [ ] A crewmate's hits free a hauled player before they drown, and the ink cloud shows
 - [ ] While it holds a hull it faces the ship with its arms over the rail and squeezes every second or so
 - [ ] Damage feels fair: unarmoured, one slam took about a quarter of a player's health and each squeeze about a tenth
+
+### Invasions, the War Banner and enchanted books
+
+**Kind:** Needs testing · **Environment:** staging server with Countries, Items and the model pack, two or more real players
+
+Checked on a scratch server on 2026-12-31: `/mobs invasion frost` starts on a country's land, shows its boss bar and sends mobs. Nobody fought it to the end.
+
+- [ ] All five waves and the warlord come, the bar counts them down, and leaving or losing ends it with the right message
+- [ ] An invasion of each theme suits the land and is hard but fair for two to five players
+- [ ] Defenders get the rewards, and no block of the country is broken
+- [ ] A War Banner rallies countrymates, and calling an invasion uses it up
+- [ ] Every sunk pirate ship leaves its Mending books, also when the hoard sinks
+- [ ] Wasps are easier to hit, and don't get stuck in one-block gaps too often

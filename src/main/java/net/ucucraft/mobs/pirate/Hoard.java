@@ -40,7 +40,8 @@ final class Hoard {
         if (!won) {
             int taken = 0;
             for (ItemStack stack : items) {
-                int keep = salvage(taken, stack.getAmount());
+                // Books come through a sinking whole: they are what people hunt the ships for.
+                int keep = stack.getType() == Material.ENCHANTED_BOOK ? stack.getAmount() : salvage(taken, stack.getAmount());
                 taken += stack.getAmount();
                 if (keep > 0) floatUp(ship, stack.asQuantity(keep));
             }

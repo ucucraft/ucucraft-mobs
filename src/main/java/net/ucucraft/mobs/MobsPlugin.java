@@ -43,6 +43,7 @@ public final class MobsPlugin extends JavaPlugin {
     private MobShowcase showcase;
     private RewardService rewards;
     private SwarmService swarm;
+    private net.ucucraft.mobs.swarm.Invasions invasions;
     private Pirates pirates;
     private Stables stables;
     private DropService drops;
@@ -61,18 +62,16 @@ public final class MobsPlugin extends JavaPlugin {
         difficulty = new DifficultyService(metrics);
         ScalingService scaling = new ScalingService(tags);
         spawnScaling = new SpawnScalingListener(difficulty, scaling, engine, tags, guard, random);
-        rewards = new RewardService(random);
+        rewards = new RewardService(random, MobsPlugin::customItem);
         Grounds grounds = new Grounds(countries);
         swarm = new SwarmService(this, new ClusterFinder(), engine, tags, guard, difficulty, grounds, random);
 
         variants = new RegionalVariants(this, random, tags, engine, guard, grounds);
-        drops = new DropService(this, random, countries, lang, id -> {
-            if (!getServer().getPluginManager().isPluginEnabled("UcucraftItems")) return null;
-            var items = getServer().getServicesManager().load(net.ucucraft.items.api.ItemsApi.class);
-            return items == null ? null : items.create(id, 1);
-        });
+        drops = new DropService(this, random, countries, lang, MobsPlugin::customItem);
         variants.drops(drops);
         swarm.warbands(variants.warbands());
+        invasions = new net.ucucraft.mobs.swarm.Invasions(this, countries, variants.warbands(), rewards, difficulty, tags, lang, random);
+        getServer().getPluginManager().registerEvents(invasions, this);
         showcase = new MobShowcase(this, engine, guard, tags, variants);
         getServer().getPluginManager().registerEvents(showcase, this);
         var bestiary = new net.ucucraft.mobs.variant.Bestiary(this, variants, drops, tags, lang);
@@ -97,7 +96,7 @@ public final class MobsPlugin extends JavaPlugin {
                 .register("bestiary", "Mobs you have met", List.of("бестіарій"), bestiary));
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> event.registrar()
                 .register("mobs", "UCUCraft mobs", List.of(),
-                        new MobsCommand(lang, difficulty, swarm, showcase, pirates, stables, this::reloadAll)));
+                        new MobsCommand(lang, difficulty, swarm, showcase, pirates, stables, invasions, this::reloadAll)));
     }
 
     @Override
@@ -106,9 +105,16 @@ public final class MobsPlugin extends JavaPlugin {
         if (stables != null) stables.stop();
         if (showcase != null) showcase.stop();
         if (variants != null) variants.stop();
+        if (invasions != null) invasions.stop();
         if (swarm != null) {
             swarm.stop();
         }
+    }
+
+    private static org.bukkit.inventory.ItemStack customItem(String id) {
+        if (!org.bukkit.Bukkit.getPluginManager().isPluginEnabled("UcucraftItems")) return null;
+        var items = org.bukkit.Bukkit.getServicesManager().load(net.ucucraft.items.api.ItemsApi.class);
+        return items == null ? null : items.create(id, 1);
     }
 
     /** Reloads config, language and every service's settings. */
@@ -122,5 +128,6 @@ public final class MobsPlugin extends JavaPlugin {
         drops.reload();
         rewards.reload(config.section("rewards"));
         swarm.reload(config.section("events.swarm"));
+        invasions.reload(config.section("events.invasion"), config.section("events.swarm"));
     }
 }

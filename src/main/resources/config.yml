@@ -190,6 +190,45 @@ events:
     mobs: [SwarmWraith]
     spawn-radius: 12.0
     reward-table: swarm
+  # Very rarely an army with one theme marches on a country while its people are home. Everyone in the
+  # country is warned, then the waves come, the last with a warlord. They break no blocks. Losing costs
+  # nothing but the reward (rewards.invasion and rewards.invasion-<theme>).
+  invasion:
+    enabled: true
+    # Each country with enough people on its own land rolls every check-minutes: 0.008 is about one
+    # invasion per 21 hours of being home together, and never within rest-hours of the last.
+    check-minutes: 10
+    chance: 0.008
+    rest-hours: 72
+    min-defenders: 2
+    min-era: 3            # position in the era ladder, 0 is the first
+    max-at-once: 1
+    warning-seconds: 60
+    waves: 5
+    wave-seconds: 150     # the next wave comes when one is beaten, or after this
+    # A wave is a war band (size and plans as in swarm above) this many times as big, growing with each wave.
+    strength: 1.5
+    growth: 0.2
+    max-alive: 40
+    warlord-health: 5
+    deserted-seconds: 120 # the army leaves when nobody has been home this long
+    reward-presence-seconds: 90
+    # The craftable war banner: a click rallies, sneaking on home land calls an invasion and uses it up.
+    banner:
+      rally-seconds: 20
+      range: 24
+      cooldown-seconds: 180
+      call-rest-hours: 24
+    # A theme takes mobs by roster pool, by body (wasp, golem...) and by species. By day only those that
+    # stand the sun come, and a theme with fewer than three such kinds waits for the night.
+    themes:
+      frost: {weight: 2, colour: BLUE, pools: [cold_snap, winter, glacier]}
+      black_sails: {weight: 2, colour: WHITE, pools: [black_sails]}
+      insects: {weight: 3, colour: YELLOW, bodies: [wasp, antlion], species: [SPIDER, CAVE_SPIDER]}
+      ember: {weight: 2, colour: RED, pools: [volcanic_eruption, heat_wave], bodies: [imp, salamander]}
+      stone: {weight: 2, colour: GREEN, pools: [earthquake], bodies: [golem, tortoise]}
+      tide: {weight: 2, colour: BLUE, pools: [tsunami]}
+      blood: {weight: 1, colour: PURPLE, pools: [blood_moon, solar_eclipse]}
 
 # The rave crab: now and then (chance) a rave crab turns up beside a crab that has
 # just spawned, with a few guest crabs. Every crab within radius stops fighting and
@@ -276,39 +315,34 @@ seasons:
 item-drops:
   enabled: true
   drops:
-    "pool:spring": {umbrella: 0.02, frost_cloth: 0.03, "template:bramble": 0.005}
-    "pool:summer": {straw_hat: 0.03, waterskin: 0.02, linen_shirt: 0.02, "template:ember": 0.004}
-    "pool:autumn": {almanac: 0.02, frost_cloth: 0.02, "template:scythe": 0.01, "template:vex": 0.004}
-    "pool:winter": {christmas_hat: 0.02, hand_warmer: 0.02, fur_hood: 0.02, "template:rime": 0.005}
-    "pool:solar_eclipse": {eclipse_shard: 0.06, "template:eye": 0.008, "template:shade": 0.005, "template:raiser": 0.003}
-    "pool:aurora": {aurora_shard: 0.06, "template:gust": 0.005, "template:raiser": 0.003}
-    "pool:meteor_shower": {meteoric_iron: 0.08, "template:flow": 0.015, "template:gust": 0.005}
-    "pool:volcanic_eruption": {pumice: 0.08, obsidian_glass: 0.05, "template:shaper": 0.015, "template:ember": 0.01, "template:wild": 0.008}
-    "pool:cold_snap": {fur_hood: 0.03, hand_warmer: 0.03, "template:rime": 0.01, "template:sentry": 0.005}
-    "pool:heat_wave": {straw_hat: 0.03, waterskin: 0.03, "template:shaper": 0.008, "template:ember": 0.006}
-    "pool:sandstorm": {waterskin: 0.03, linen_shirt: 0.02, "template:rib": 0.012, "template:recoil": 0.008, "template:volley": 0.005}
+    "pool:spring": {umbrella: 0.02, frost_cloth: 0.03}
+    "pool:summer": {straw_hat: 0.03, waterskin: 0.02, linen_shirt: 0.02}
+    "pool:autumn": {almanac: 0.02, frost_cloth: 0.02, "template:vex": 0.004}
+    "pool:winter": {christmas_hat: 0.02, hand_warmer: 0.02, fur_hood: 0.02, "book:frost_walker": 0.005}
+    "pool:solar_eclipse": {eclipse_shard: 0.06, "template:eye": 0.008, "book:swift_sneak": 0.005, "book:mending": 0.003}
+    "pool:aurora": {aurora_shard: 0.06, "book:wind_burst": 0.005, "book:mending": 0.003}
+    "pool:meteor_shower": {meteoric_iron: 0.08, "template:flow": 0.015, "book:wind_burst": 0.005}
+    "pool:volcanic_eruption": {pumice: 0.08, obsidian_glass: 0.05, "template:shaper": 0.015, "template:wild": 0.008}
+    "pool:cold_snap": {fur_hood: 0.03, hand_warmer: 0.03, "book:frost_walker": 0.01, "template:sentry": 0.005}
+    "pool:heat_wave": {straw_hat: 0.03, waterskin: 0.03, "template:shaper": 0.008}
+    "pool:sandstorm": {waterskin: 0.03, linen_shirt: 0.02, "template:rib": 0.012}
     "pool:glacier": {fur_hood: 0.015, fur_coat: 0.01, snowshoes: 0.01, "template:dune": 0.004}
-    "pool:snowpine": {fur_hood: 0.015, fur_coat: 0.01, snowshoes: 0.01, "template:recoil": 0.004}
+    "pool:snowpine": {fur_hood: 0.015, fur_coat: 0.01, snowshoes: 0.01}
     "pool:dunesea": {linen_shirt: 0.015, waterskin: 0.015, "template:rib": 0.004}
     "pool:stormcrown": {storm_glass: 0.01, weather_vane: 0.01}
-    # Runesmith templates: "template:<pattern>" drops a vanilla trim template or a Skills paper pattern.
-    # Where every enchantment comes from: ucucraft-skills/docs/enchantment-sources.md.
-    "pool:caves": {"template:anchor": 0.01, "template:snout": 0.01, "template:ward": 0.008, "template:eye": 0.004}
-    "pool:dripstone_caves": {"template:prospector": 0.012, "template:snout": 0.006}
-    "pool:lush_caves": {"template:vex": 0.012, "template:bramble": 0.006}
-    "pool:ice_caves": {"template:rime": 0.01, "template:silence": 0.002}
-    "pool:sulfur_caves": {"template:shaper": 0.012, "template:ember": 0.006}
-    "pool:the_deep": {"template:shade": 0.01, "template:wisp": 0.01, "template:silence": 0.004, "template:raiser": 0.002}
-    "pool:blood_moon": {"template:eye": 0.015, "template:host": 0.003}
-    "pool:tsunami": {"template:tide": 0.012, "template:current": 0.01, "template:diver": 0.008, "template:undertow": 0.006}
-    "pool:earthquake": {"template:wayfinder": 0.012, "template:ram": 0.01, "template:ward": 0.008}
-    "pool:heartland": {"template:scythe": 0.004}
-    "pool:open_sea": {"template:tether": 0.01, "template:gill": 0.006}
-    "pool:warm_sea": {"template:gill": 0.012, "template:diver": 0.008}
-    "pool:cold_sea": {"template:current": 0.012}
+    # "template:<pattern>" drops a vanilla armour trim, "book:<enchantment>" an enchanted book. Only the five
+    # enchantments no table offers are here: ucucraft-skills/docs/enchantment-sources.md.
+    "pool:caves": {"template:snout": 0.01, "template:ward": 0.008, "template:eye": 0.004}
+    "pool:dripstone_caves": {"template:snout": 0.006}
+    "pool:lush_caves": {"template:vex": 0.012}
+    "pool:ice_caves": {"book:frost_walker": 0.01, "template:silence": 0.002}
+    "pool:sulfur_caves": {"template:shaper": 0.012}
+    "pool:the_deep": {"book:mending": 0.004, "book:swift_sneak": 0.01, "book:soul_speed": 0.01, "template:silence": 0.004}
+    "pool:blood_moon": {"book:mending": 0.006, "template:eye": 0.015, "template:host": 0.003}
+    "pool:tsunami": {"template:tide": 0.012}
+    "pool:earthquake": {"template:wayfinder": 0.012, "template:ward": 0.008}
     "pool:deep_sea": {"template:tide": 0.015}
-    "pool:storm_sea": {"template:tempest": 0.012, "template:undertow": 0.01, "template:gust": 0.004}
-    "pool:black_sails": {"template:latch": 0.01, "template:volley": 0.008, "template:salvager": 0.006}
+    "pool:storm_sea": {"book:wind_burst": 0.004}
     straw_hat_skeleton: {straw_hat: 0.10}
     harvest_warden: {straw_hat: 0.06, almanac: 0.03, frost_cloth: 0.05}
     blossom_gardener: {frost_cloth: 0.06, straw_hat: 0.04}
@@ -354,7 +388,7 @@ item-drops:
 # ---------------------------------------------------------------------------
 # Reward tables. Each entry rolls independently by "chance". On a hit it drops
 # its items at the death location (and may also run commands).
-#   - Runes drop natively as their vanilla smithing-template material.
+#   - An item is a material, "item: <UCUCraft Items id>" or "book: <enchantment>" at a random level.
 #   - Scrolls drop natively too: a PAPER item tagged pdc-key/pdc-value is a real
 #     skills class scroll (ucucraftskills:scroll_class = <class id>). Right-click
 #     to use it, exactly like one from /skills scroll.
@@ -381,15 +415,6 @@ rewards:
           name: "<gradient:#3a7d34:#8fd14f>Hunter Scroll</gradient>"
           pdc-key: "ucucraftskills:scroll_class"
           pdc-value: hunter
-    rune-anchor:
-      chance: 0.025
-      items:
-        - material: PAPER
-          amount: 1
-          glow: true
-          name: "<aqua>Anchor Template</aqua>"
-          pdc-key: "ucucraftskills:trim_pattern"
-          pdc-value: anchor
     rune-spire:
       chance: 0.02
       items:
@@ -415,24 +440,6 @@ rewards:
       items:
         - material: WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE
           amount: 1
-    rune-ram:
-      chance: 0.008
-      items:
-        - material: PAPER
-          amount: 1
-          glow: true
-          name: "<aqua>Ram Template</aqua>"
-          pdc-key: "ucucraftskills:trim_pattern"
-          pdc-value: ram
-    rune-lancer:
-      chance: 0.008
-      items:
-        - material: PAPER
-          amount: 1
-          glow: true
-          name: "<aqua>Lancer Template</aqua>"
-          pdc-key: "ucucraftskills:trim_pattern"
-          pdc-value: lancer
     rune-raiser:
       chance: 0.004
       items:
@@ -443,43 +450,84 @@ rewards:
       items:
         - material: HOST_ARMOR_TRIM_SMITHING_TEMPLATE
           amount: 1
-  # What a pirate coffer holds. A ship sunk by guns leaves about half of it afloat.
+    book-frost-walker: {chance: 0.012, items: [{book: frost_walker}]}
+    book-soul-speed: {chance: 0.012, items: [{book: soul_speed}]}
+    book-swift-sneak: {chance: 0.01, items: [{book: swift_sneak}]}
+    book-wind-burst: {chance: 0.006, items: [{book: wind_burst}]}
+    book-mending: {chance: 0.006, items: [{book: mending}]}
+  # Paid to everyone who defended when an invasion is beaten, then the table of its theme.
+  invasion:
+    sigil: {items: [{item: herald_sigil, amount: 1}]}
+    purse: {items: [{material: EMERALD, amount: 12}, {material: GOLD_INGOT, amount: 12}, {material: EXPERIENCE_BOTTLE, amount: 16}]}
+    diamonds: {chance: 0.6, items: [{material: DIAMOND, amount: 3}]}
+    key: {chance: 0.35, items: [{material: TRIAL_KEY, amount: 1}]}
+    mending: {chance: 0.35, items: [{book: mending}]}
+    border: {chance: 0.12, items: [{item: border_stone}]}
+  invasion-frost:
+    spoils: {items: [{item: rime_crystal, amount: 6}, {item: frost_essence, amount: 2}]}
+    book: {chance: 0.5, items: [{book: frost_walker}]}
+  invasion-black_sails:
+    spoils: {items: [{item: shark_tooth, amount: 4}, {item: brass_fitting, amount: 4}, {material: GUNPOWDER, amount: 16}]}
+    book: {chance: 0.6, items: [{book: mending}]}
+  invasion-insects:
+    spoils: {items: [{item: wasp_stinger, amount: 4}, {item: borer_plate, amount: 3}, {item: antlion_mandible, amount: 3}, {item: silk_cocoon, amount: 4}]}
+    book: {chance: 0.4, items: [{book: swift_sneak}]}
+  invasion-ember:
+    spoils: {items: [{item: flame_essence, amount: 2}, {item: imp_horn, amount: 4}, {item: salamander_skin, amount: 3}]}
+    book: {chance: 0.5, items: [{book: soul_speed}]}
+  invasion-stone:
+    spoils: {items: [{item: golem_core, amount: 2}, {item: fault_crystal, amount: 4}, {item: geode_core, amount: 2}]}
+    book: {chance: 0.4, items: [{book: wind_burst}]}
+  invasion-tide:
+    spoils: {items: [{item: tide_essence, amount: 2}, {item: cave_pearl, amount: 3}, {item: sea_glass, amount: 6}]}
+    heart: {chance: 0.15, items: [{material: HEART_OF_THE_SEA, amount: 1}]}
+  invasion-blood:
+    spoils: {items: [{item: blood_garnet, amount: 5}, {item: sculk_ichor, amount: 3}]}
+    book: {chance: 0.5, items: [{book: mending}]}
+  # What a pirate coffer holds. Every ship carries Mending. Books survive a sinking. A ship sunk by guns leaves about half of it afloat.
   pirate-cutter:
+    mending: {items: [{book: mending}]}
     purse: {items: [{material: GOLD_INGOT, amount: 3}, {material: COOKED_COD, amount: 4}]}
     shot: {chance: 0.6, items: [{material: ARROW, amount: 12}]}
     gems: {chance: 0.25, items: [{material: EMERALD, amount: 2}]}
     coast: {chance: 0.1, items: [{material: COAST_ARMOR_TRIM_SMITHING_TEMPLATE, amount: 1}]}
   pirate-lugger:
+    mending: {items: [{book: mending}]}
     cargo: {items: [{material: GOLD_INGOT, amount: 10}, {material: EMERALD, amount: 8}, {material: GUNPOWDER, amount: 8}]}
     pearls: {chance: 0.65, items: [{material: ENDER_PEARL, amount: 4}]}
     silk: {chance: 0.5, items: [{material: DIAMOND, amount: 2}]}
-    volley: {chance: 0.15, items: [{material: PAPER, amount: 1, glow: true, name: "<aqua>Volley Template</aqua>", pdc-key: "ucucraftskills:trim_pattern", pdc-value: volley}]}
+    soul-speed: {chance: 0.15, items: [{book: soul_speed}]}
   pirate-ketch:
+    mending: {items: [{book: mending}]}
     stores: {items: [{material: GOLD_INGOT, amount: 8}, {material: GUNPOWDER, amount: 18}, {material: FIRE_CHARGE, amount: 6}]}
     spyglass: {chance: 0.6, items: [{material: SPYGLASS, amount: 1}]}
     gems: {chance: 0.55, items: [{material: EMERALD, amount: 6}]}
-    latch: {chance: 0.2, items: [{material: PAPER, amount: 1, glow: true, name: "<aqua>Latch Template</aqua>", pdc-key: "ucucraftskills:trim_pattern", pdc-value: latch}]}
+    swift-sneak: {chance: 0.2, items: [{book: swift_sneak}]}
   pirate-xebec:
+    mending: {items: [{book: mending}, {book: mending}]}
     pay: {items: [{material: GOLD_INGOT, amount: 12}, {material: EMERALD, amount: 7}, {material: ARROW, amount: 32}]}
     gems: {chance: 0.55, items: [{material: DIAMOND, amount: 2}]}
     apples: {chance: 0.45, items: [{material: GOLDEN_APPLE, amount: 2}]}
-    salvager: {chance: 0.2, items: [{material: PAPER, amount: 1, glow: true, name: "<aqua>Salvager Template</aqua>", pdc-key: "ucucraftskills:trim_pattern", pdc-value: salvager}]}
+    wind-burst: {chance: 0.2, items: [{book: wind_burst}]}
   pirate-wraith:
+    frost-walker: {chance: 0.4, items: [{book: frost_walker}]}
+    mending: {items: [{book: mending}]}
     drowned: {items: [{material: GOLD_INGOT, amount: 9}, {material: NAUTILUS_SHELL, amount: 3}, {material: PRISMARINE_CRYSTALS, amount: 14}]}
     coast: {chance: 0.35, items: [{material: COAST_ARMOR_TRIM_SMITHING_TEMPLATE, amount: 1}]}
     heart: {chance: 0.15, items: [{material: HEART_OF_THE_SEA, amount: 1}]}
     tide: {chance: 0.2, items: [{material: TIDE_ARMOR_TRIM_SMITHING_TEMPLATE, amount: 1}]}
   pirate-galleon:
+    mending: {items: [{book: mending}, {book: mending}, {book: mending}]}
     treasury: {items: [{material: GOLD_BLOCK, amount: 4}, {material: EMERALD, amount: 18}, {material: DIAMOND, amount: 3}]}
     stores: {items: [{material: GOLDEN_APPLE, amount: 3}, {material: GUNPOWDER, amount: 24}, {material: NAUTILUS_SHELL, amount: 4}]}
     coast: {chance: 0.5, items: [{material: COAST_ARMOR_TRIM_SMITHING_TEMPLATE, amount: 1}]}
     heart: {chance: 0.25, items: [{material: HEART_OF_THE_SEA, amount: 1}]}
-    volley: {chance: 0.25, items: [{material: PAPER, amount: 1, glow: true, name: "<aqua>Volley Template</aqua>", pdc-key: "ucucraftskills:trim_pattern", pdc-value: volley}]}
-    raiser: {chance: 0.08, items: [{material: RAISER_ARMOR_TRIM_SMITHING_TEMPLATE, amount: 1}]}
+    wind-burst: {chance: 0.25, items: [{book: wind_burst}]}
   pirate-flag:
     tribute: {items: [{material: GOLD_INGOT, amount: 6}, {material: EMERALD, amount: 4}]}
     diamond: {chance: 0.4, items: [{material: DIAMOND, amount: 1}]}
   pirate-sloop:
+    mending: {items: [{book: mending}]}
     gold: {chance: 1.0, items: [{material: GOLD_INGOT, amount: 5}, {material: GOLD_NUGGET, amount: 14}]}
     powder: {chance: 0.8, items: [{material: GUNPOWDER, amount: 6}, {material: ARROW, amount: 24}]}
     rations: {chance: 0.7, items: [{material: COOKED_COD, amount: 8}, {material: BREAD, amount: 6}]}
@@ -488,8 +536,9 @@ rewards:
     glass: {chance: 0.2, items: [{material: SPYGLASS, amount: 1}]}
     coast: {chance: 0.12, items: [{material: COAST_ARMOR_TRIM_SMITHING_TEMPLATE, amount: 1}]}
     apple: {chance: 0.12, items: [{material: GOLDEN_APPLE, amount: 1}]}
-    latch: {chance: 0.1, items: [{material: PAPER, amount: 1, glow: true, name: "<aqua>Latch Template</aqua>", pdc-key: "ucucraftskills:trim_pattern", pdc-value: latch}]}
+    frost-walker: {chance: 0.1, items: [{book: frost_walker}]}
   pirate-brig:
+    mending: {items: [{book: mending}, {book: mending}]}
     gold: {chance: 1.0, items: [{material: GOLD_INGOT, amount: 14}, {material: GOLD_BLOCK, amount: 1}]}
     gems: {chance: 1.0, items: [{material: EMERALD, amount: 9}, {material: LAPIS_LAZULI, amount: 12}]}
     powder: {chance: 0.9, items: [{material: GUNPOWDER, amount: 12}, {material: FIRE_CHARGE, amount: 8}]}
@@ -498,8 +547,7 @@ rewards:
     apple: {chance: 0.5, items: [{material: GOLDEN_APPLE, amount: 2}]}
     coast: {chance: 0.4, items: [{material: COAST_ARMOR_TRIM_SMITHING_TEMPLATE, amount: 1}]}
     heart: {chance: 0.15, items: [{material: HEART_OF_THE_SEA, amount: 1}]}
-    salvager: {chance: 0.25, items: [{material: PAPER, amount: 1, glow: true, name: "<aqua>Salvager Template</aqua>", pdc-key: "ucucraftskills:trim_pattern", pdc-value: salvager}]}
-    raiser: {chance: 0.05, items: [{material: RAISER_ARMOR_TRIM_SMITHING_TEMPLATE, amount: 1}]}
+    wind-burst: {chance: 0.25, items: [{book: wind_burst}]}
     scroll:
       chance: 0.05
       items:

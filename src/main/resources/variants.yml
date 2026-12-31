@@ -25,7 +25,7 @@ blackmere:
   biomes: [swamp, mangrove_swamp]
 glacier:
   supply: RAW_COPPER
-  custom-pattern: rime
+  trim: SHAPER
   profession: blacksmith
   biomes: [snowy_plains, ice_spikes, snowy_slopes]
 snowpine:
@@ -45,17 +45,17 @@ dunesea:
   biomes: [desert]
 aurum:
   supply: RAW_IRON
-  custom-pattern: lancer
+  trim: RIB
   profession: warrior
   biomes: [badlands, eroded_badlands, wooded_badlands]
 verdhollow:
   supply: AMETHYST_SHARD
-  custom-pattern: bramble
+  trim: WILD
   profession: hunter
   biomes: [jungle, sparse_jungle, bamboo_jungle]
 wreckers:
   supply: LAPIS_LAZULI
-  custom-pattern: salvager
+  trim: TIDE
   profession: thief
   biomes: [ocean, deep_ocean, lukewarm_ocean, deep_lukewarm_ocean]
 palehollow:
@@ -65,6 +65,6 @@ palehollow:
   biomes: [pale_garden]
 geodehaven:
   supply: RAW_IRON
-  custom-pattern: prospector
+  trim: RAISER
   profession: runesmith
   biomes: [dripstone_caves, lush_caves]

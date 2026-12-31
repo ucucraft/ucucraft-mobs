@@ -17,7 +17,7 @@ enum Kin {
     SNAPPER(1, Way.ROOTED, 0, "block.big_dripleaf.tilt_down", "entity.fox.hurt", "block.cave_vines.break", .6f, "STICK"),
     ANTLION(2.6, Way.WALK, 0, "entity.silverfish.ambient", "entity.spider.hurt", "entity.spider.death", .6f, "STRING"),
     BORER(1, Way.WALK, 0, "entity.sniffer.searching", "entity.ravager.hurt", "entity.ravager.death", .7f, "BONE"),
-    WASP(2, Way.FLY, 0, "entity.bee.loop_aggressive", "entity.bee.hurt", "entity.bee.death", .8f, "HONEYCOMB"),
+    WASP(3.2, Way.FLY, 0, "entity.bee.loop_aggressive", "entity.bee.hurt", "entity.bee.death", .8f, "HONEYCOMB"),
     IMP(.8, Way.FLY, 6, "entity.vex.ambient", "entity.vex.hurt", "entity.vex.death", .7f, "BLAZE_POWDER"),
     HARPY(1, Way.FLY, 6, "entity.parrot.imitate.phantom", "entity.phantom.hurt", "entity.phantom.death", 1.2f, "FEATHER");
 

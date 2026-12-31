@@ -19,20 +19,24 @@ import org.bukkit.persistence.PersistentDataType;
 
 /**
  * Weighted reward tables driven entirely by config. Each entry rolls independently: on a hit it
- * drops its items at the death location and runs its commands. Runes drop natively as their vanilla
- * smithing-template material; scrolls are handed out through a configurable command.
+ * drops its items at the death location and runs its commands. An item is a vanilla material, an
+ * {@code item} from UCUCraft Items or an enchanted {@code book}.
  */
 public final class RewardService {
 
-    private record Entry(double chance, boolean asPlayer, List<String> commands, List<ItemStack> items) {
+    private record Entry(double chance, boolean asPlayer, List<String> commands, List<Map<?, ?>> items) {
     }
 
     private final RandomGenerator random;
     private final MiniMessage miniMessage = MiniMessage.miniMessage();
     private final Map<String, List<Entry>> tables = new java.util.HashMap<>();
 
-    public RewardService(RandomGenerator random) {
+    /** Makes a UCUCraft Items item by id, or null. */
+    private final java.util.function.Function<String, ItemStack> items;
+
+    public RewardService(RandomGenerator random, java.util.function.Function<String, ItemStack> items) {
         this.random = random;
+        this.items = items;
     }
 
     public void reload(ConfigurationSection section) {
@@ -46,11 +50,11 @@ public final class RewardService {
                 tables.put(tableId.toLowerCase(Locale.ROOT), parseTable(table));
             }
         }
-        // A config from before the pirates has no hoards. Use the bundled ones instead of an empty coffer.
+        // A config from before the pirates or the invasions has no hoards. Use the bundled ones instead of an empty coffer.
         ConfigurationSection bundled = section.getDefaultSection();
         if (bundled == null) return;
         for (String hoard : bundled.getKeys(false)) {
-            if (!hoard.startsWith("pirate-")) continue;
+            if (!hoard.startsWith("pirate-") && !hoard.startsWith("invasion")) continue;
             ConfigurationSection table = bundled.getConfigurationSection(hoard);
             if (table != null && !tables.containsKey(hoard)) {
                 tables.put(hoard, parseTable(table));
@@ -67,8 +71,8 @@ public final class RewardService {
             if (random.nextDouble() >= entry.chance() * (1.0 + Math.clamp(difficulty, 0, 100) / 100.0)) {
                 continue;
             }
-            for (ItemStack item : entry.items()) {
-                location.getWorld().dropItemNaturally(location, item.clone());
+            for (ItemStack item : parseItems(entry.items())) {
+                location.getWorld().dropItemNaturally(location, item);
             }
             runCommands(entry, location, killer);
         }
@@ -79,7 +83,7 @@ public final class RewardService {
         List<ItemStack> found = new ArrayList<>();
         for (Entry entry : tables.getOrDefault(tableId, List.of())) {
             if (random.nextDouble() >= entry.chance() * (1.0 + Math.clamp(difficulty, 0, 100) / 100.0)) continue;
-            entry.items().forEach(item -> found.add(item.clone()));
+            found.addAll(parseItems(entry.items()));
             if (victor != null && !entry.commands().isEmpty()) payouts.add(() -> runCommands(entry, victor.getLocation(), victor));
         }
         return found;
@@ -123,29 +127,34 @@ public final class RewardService {
                     entry.getDouble("chance", 1.0),
                     asPlayer,
                     entry.getStringList("commands"),
-                    parseItems(entry.getMapList("items"))));
+                    entry.getMapList("items")));
         }
         return entries;
     }
 
     private List<ItemStack> parseItems(List<Map<?, ?>> raw) {
-        List<ItemStack> items = new ArrayList<>();
+        List<ItemStack> made = new ArrayList<>();
         for (Map<?, ?> map : raw) {
             ItemStack item = parseItem(map);
             if (item != null) {
-                items.add(item);
+                made.add(item);
             }
         }
-        return items;
+        return made;
     }
 
     private ItemStack parseItem(Map<?, ?> map) {
+        int amount = map.get("amount") instanceof Number number ? number.intValue() : 1;
+        if (map.get("item") != null) {
+            ItemStack custom = items.apply(map.get("item").toString());
+            return custom == null ? null : custom.asQuantity(Math.clamp(amount, 1, custom.getMaxStackSize()));
+        }
+        if (map.get("book") != null) return net.ucucraft.mobs.drops.Scrolls.book(map.get("book").toString());
         Object materialName = map.get("material");
         Material material = materialName != null ? Material.matchMaterial(materialName.toString()) : null;
         if (material == null) {
             return null;
         }
-        int amount = map.get("amount") instanceof Number number ? number.intValue() : 1;
         ItemStack item = new ItemStack(material, Math.max(1, amount));
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {

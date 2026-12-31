@@ -40,6 +40,31 @@ public final class CountriesHook {
         }
     }
 
+    /** The country whose land this is, as an invasion needs it. */
+    public record Land(UUID id, String name, java.util.Set<UUID> members, int era) {}
+
+    /** The country that owns this spot, or null in the wild and when Countries is absent. */
+    public Land land(org.bukkit.Location at) {
+        try {
+            CountriesAPI api = CountriesProvider.get();
+            return api == null ? null : api.getCountryAt(at)
+                    .map(c -> new Land(c.id(), c.name(), java.util.Set.copyOf(c.members()), c.eraIndex())).orElse(null);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    public boolean sameCountry(UUID a, UUID b) {
+        try {
+            CountriesAPI api = CountriesProvider.get();
+            if (api == null) return false;
+            var own = api.getCountryOf(a).map(CountryView::id);
+            return own.isPresent() && own.equals(api.getCountryOf(b).map(CountryView::id));
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     /** Whether a country or an alliance owns this chunk. False when Countries is absent. */
     public boolean claimed(World world, int chunkX, int chunkZ) {
         try {

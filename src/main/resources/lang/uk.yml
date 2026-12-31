@@ -6,6 +6,7 @@ command:
     header: "<red>Команди мобів"
     info: "<white>/mobs info</white> <gray>· місцева складність там, де ви стоїте"
     swarm: "<white>/mobs swarm</white> <gray>· надіслати загін на вашу групу"
+    invasion: "<white>/mobs invasion [тема]</white> <gray>· наслати навалу на країну, де ви стоїте"
     test: "<white>/mobs test</white> <gray>· вітрина моделей і тестові появи"
     pirates: "<white>/mobs pirates <назви>|info|clear|win</white> <gray>· викликати піратські кораблі чи керувати ними"
     mounts: "<white>/mobs mounts</white> <gray>· викликати тестових скакунів і керувати ними"
@@ -21,11 +22,36 @@ command:
     difficulty: "<gray>Складність тут: <white><value></white>"
     tier: "<gray>Рівень: <white><tier></white>"
     metric: "<gray>Ваш показник: <white><value></white>"
+  invasion:
+    forced: "<green>Навала вже в дорозі."
+    refused: "<yellow>Сюди навала не дійде. Станьте на землі країни. Більшість тем приходить лише вночі."
   swarm:
     forced: "<green>До вашої групи вирушив загін."
     no-cluster: "<yellow>Сюди зараз не може прийти жоден загін."
 
 event:
+  invasion:
+    title: "<red>Навала"
+    subtitle: "<army> <gray>іде на вашу землю"
+    warning: "<red>Навала! <army> дійде до вашої землі за <white><seconds></white> с. <gray>Збирайтеся вдома. Нагороду отримає кожен захисник."
+    bar-warning: "<army> <gray>· прибуде за <white><seconds></white> с</gray>"
+    bar: "<army> <gray>· хвиля <white><wave></white> з <waves> · лишилося <white><left></white></gray>"
+    bar-warlord: "<army> <gray>· воєвода · лишилося <white><left></white></gray>"
+    warlord: "<red>Остання хвиля, і з нею воєвода: <army>."
+    won: "<gold>Навалу відбито: <army>. Ваша частка здобичі в інвентарі."
+    lost: "<gray>Навала йде далі непереможена: <army>."
+    rally: "<gold><player> підіймає бойовий стяг: сила і швидкість."
+    call-home: "<yellow>Викликати військо можна лише на землю своєї країни."
+    call-wait: "<yellow>На вашу країну нещодавно нападали. Лишилося годин: <hours>"
+    call-none: "<yellow>Ніхто не відгукнувся. Спробуйте вночі, коли немає іншої навали."
+    army:
+      frost: "<aqua>Морозне військо</aqua>"
+      black_sails: "<white>Десант Чорних вітрил</white>"
+      insects: "<yellow>Великий рій</yellow>"
+      ember: "<red>Жаровий легіон</red>"
+      stone: "<green>Кам'яне військо</green>"
+      tide: "<blue>Орда потопельників</blue>"
+      blood: "<dark_red>Кривавий похід</dark_red>"
   pirates:
     sloop: "<white>шлюп Чорних Вітрил</white>"
     brig: "<white>бриг капітана Чорноприпливного</white>"

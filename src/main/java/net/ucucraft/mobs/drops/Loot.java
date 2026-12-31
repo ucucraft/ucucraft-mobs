@@ -2,7 +2,7 @@ package net.ucucraft.mobs.drops;
 
 /**
  * One rolled drop, before it becomes an item. {@code id} is a vanilla material name (upper case) or an
- * Items id (lower case) for ITEM and RELIC, a profession for SCROLL, a pattern for TEMPLATE, the artifact id
+ * Items id (lower case) for ITEM and RELIC, a profession for SCROLL, a trim pattern or "book:<enchantment>" for TEMPLATE, the artifact id
  * for ARTIFACT and the armour piece for GEAR. {@code tier} is stone, copper, iron or diamond.
  */
 public record Loot(Kind kind, String id, int amount, String tier, String base, String piece, boolean storied, double durability) {

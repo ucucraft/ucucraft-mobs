@@ -6,6 +6,8 @@ Targets Paper 26.4 build 61 and Java 25. BetterMob manages the native Minecraft 
 
 **War bands.** Players out in the wild may meet a band of the land's own mobs, by day or night, with no message. It is likely for players on new ground (about one band in 7 minutes) and rare for those who stay where they were (about one in 50). `events.swarm.chance` sets both. A band never comes to country land or the chunk around it, nor to a place lit by torches, lamps or lava. A band follows one of thirteen plans (war band, ambush, pack, siege, skirmish, raid, waves, pincer, stalkers, snipers, horde, juggernaut, blitz) and comes in squads from different sides. A squad may come from a running event or from a land within 320 blocks (`neighbour-share`). Leaders and menders are always the land's own. By day only mobs that stand the sun come. Endermen come along but attack only those who look at them or hit them. The last kinds each player met (`memory`) and their last plan are left out when there is a choice, so the next band looks different. Every land has two band mobs of its own besides its leader and mender.
 
+**Invasions.** Very rarely (`events.invasion`: 0.8% every 10 minutes for a country with two citizens at home, and at most once in 72 hours) an army marches on a country's own land. There are seven: frost, black sails, insects, ember, stone, tide and blood, each made of that theme's mobs. The country is warned, then holds five waves behind a boss bar and a warlord at the end. Nobody's blocks are broken. Everyone who defended is paid the `invasion` rewards and those of the theme. A country has to be in the Foundry Age or later (`min-era`). The War Banner, a craft from UCUCraft Items, rallies countrymates with a right-click, and sneaking at home it calls an invasion and is used up.
+
 **The rave crab.** Now and then (`rave.chance`) a Rave Crab turns up beside a crab that has just spawned, with a few guest crabs. Crabs within 16 blocks stop fighting, stand still and dance, and players nearby hear a note block song on the music slider (a 20-block note block sequence, looping). When the rave crab dies the crabs go back to normal. To play a song of your own, put a Note Block Studio file (`.nbs`) in `plugins/UcucraftMobs/`, set `rave.song` to its name (for example `music/rave.nbs`) and run `/mobs reload`. Only the 16 vanilla instruments are heard.
 
 ## Visual design
@@ -27,6 +29,7 @@ Every mob starts from the proportions of its vanilla counterpart and gets its ow
 | `art/guide.html` | Template for the interactive field guide |
 | `art/items.py`, `art/farm.py` | Season and weather items, crops at four stages, seeds, harvests and dishes (exported into the UcucraftItems pack) |
 | `art/wiki.py`, `art/wiki/` | The model pages of the UCUCraft wiki at https://ucucraft.github.io: a Markdown page per creature, ship and item, thumbnails, model files and the 3D viewer (`art/wiki/models.js`, `models.css`) |
+| `art/gadgets.py` | The tools, Border Stone and Path Charter of UCUCraft Items. Run it after `items.py`, which rewrites `files.txt` |
 | `art/icons.py` | The pictures of `/bestiary`, two sizes for each mob |
 | `art/worn.py` | The wardrobe hats and coats for the wiki, read from the Items pack and worn by a mannequin |
 
@@ -143,6 +146,7 @@ To send the BetterModel pack on join, publish the generated client ZIP and set `
 | `/mobs help` | List the commands |
 | `/mobs info` | Local difficulty, tier and your score where you stand |
 | `/mobs swarm` | Send a war band to your group of players |
+| `/mobs invasion [theme]` | Send an invasion to the country whose land you stand on |
 | `/mobs test …`, `/mobs pirates …`, `/mobs mounts …` | Test tools, see [Testing in game](#testing-in-game) |
 | `/mobs reload` | Reload the configuration and language |
 
@@ -152,7 +156,7 @@ To send the BetterModel pack on join, publish the generated client ZIP and set `
 |---|---|---|
 | `ucucraft.mobs.admin` | op | Every `/mobs` command (parent of the nodes below) |
 | `ucucraft.mobs.admin.info` | op | `/mobs info` |
-| `ucucraft.mobs.admin.swarm` | op | `/mobs swarm` |
+| `ucucraft.mobs.admin.swarm` | op | `/mobs swarm`, `/mobs invasion` |
 | `ucucraft.mobs.admin.test` | op | `/mobs test`, `/mobs pirates`, `/mobs mounts` |
 | `ucucraft.mobs.admin.reload` | op | `/mobs reload` |
 

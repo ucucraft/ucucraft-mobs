@@ -210,21 +210,21 @@ Change `mounts` in `config.yml` for the odds.
 
 ## Regional finds
 
-| Habitat | Supply | Template | Profession scroll |
-|---|---|---|---|
-| Heartland | Lapis lazuli | Spire (Sharpness) | Blacksmith |
-| Westwood | Gold nugget | Wild (Fire Aspect) | Hunter |
-| Silverbirch | Lapis lazuli | Sentry (Protection) | Runesmith |
-| Stormcrown | Amethyst shard | Dune (Feather Falling) | Warrior |
-| Blackmere | Lapis lazuli | Vex (Bane of Arthropods) | Thief |
-| Glacier | Raw copper | Rime (Frost Walker) | Blacksmith |
-| Snowpine | Lapis lazuli | Bolt (Power) | Hunter |
-| Shiverfjord | Lapis lazuli | Coast (Projectile Protection) | Hunter |
-| Dunesea | Raw iron | Snout (Efficiency) | Blacksmith |
-| Aurum | Raw iron | Lancer (Lunge) | Warrior |
-| Verdhollow | Amethyst shard | Bramble (Thorns) | Hunter |
-| Wreckers | Lapis lazuli | Salvager (Looting) | Thief |
-| Palehollow | Gold nugget | Ward (Blast Protection) | Runesmith |
-| Geodehaven | Raw iron | Prospector (Fortune) | Runesmith |
+| Habitat | Supply | Trim (2.5%) | Enchanted book (1%, Mending 0.4%) | Profession scroll |
+|---|---|---|---|---|
+| Heartland | Lapis lazuli | Spire | Mending | Blacksmith |
+| Westwood | Gold nugget | Wild | Swift Sneak | Hunter |
+| Silverbirch | Lapis lazuli | Sentry | Swift Sneak | Enchanter |
+| Stormcrown | Amethyst shard | Dune | Wind Burst | Warrior, Harpooner |
+| Blackmere | Lapis lazuli | Vex | Soul Speed | Thief |
+| Glacier | Raw copper | Shaper | Frost Walker | Blacksmith |
+| Snowpine | Lapis lazuli | Bolt | Frost Walker | Hunter |
+| Shiverfjord | Lapis lazuli | Coast | Frost Walker | Hunter |
+| Dunesea | Raw iron | Snout | Soul Speed | Blacksmith |
+| Aurum | Raw iron | Rib | Soul Speed | Warrior |
+| Verdhollow | Amethyst shard | Wild | Swift Sneak | Hunter |
+| Wreckers | Lapis lazuli | Tide | Mending | Thief, Harpooner |
+| Palehollow | Gold nugget | Ward | Swift Sneak | Enchanter |
+| Geodehaven | Raw iron | Raiser | Wind Burst | Enchanter |
 
-Cave, event, season and sea pools also drop templates through `item-drops` entries named `"template:<pattern>"`, and swarms and pirate coffers carry them in `rewards`. A vanilla pattern drops as its smithing template, and a Skills paper pattern drops as glinting tagged paper. [Every enchantment's sources](../ucucraft-skills/docs/enchantment-sources.md)
+Trims are only for looks. Cave, event, season and sea pools drop trims and books through `item-drops` entries named `"template:<pattern>"` and `"book:<enchantment>"`, and swarms, invasions and pirate coffers carry them in `rewards`. [Every enchantment's sources](../ucucraft-skills/docs/enchantment-sources.md)

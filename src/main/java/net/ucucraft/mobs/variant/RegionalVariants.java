@@ -345,15 +345,14 @@ public final class RegionalVariants implements Listener, Stage {
             if (table == null) continue;
             for (String id : table.getKeys(false)) {
                 if (random.nextDouble() >= Math.min(1, table.getDouble(id) * luck)) continue;
-                ItemStack item = id.startsWith("template:") ? template(id.substring(9)) : WorldHooks.item(id);
+                ItemStack item = id.startsWith("book:") ? template(id) : id.startsWith("template:") ? template(id.substring(9)) : WorldHooks.item(id);
                 if (item != null) drops.add(item);
             }
         }
     }
 
     /**
-     * A Runesmith template: the vanilla smithing template when the id names a vanilla trim
-     * pattern, otherwise glinting paper tagged ucucraftskills:trim_pattern for the Skills trim table.
+     * A trim or a book, see {@link net.ucucraft.mobs.drops.Scrolls#template}.
      */
     static ItemStack template(String id) {
         return net.ucucraft.mobs.drops.Scrolls.template(id);
@@ -382,7 +381,7 @@ public final class RegionalVariants implements Listener, Stage {
         var section = plugin.getConfig().getConfigurationSection("item-drops");
         if (section != null && section.getBoolean("enabled", true)) for (String key : List.of(v.slug(), "pool:" + v.pool())) {
             var table = section.getConfigurationSection("drops." + key);
-            if (table != null) for (String id : table.getKeys(false)) rows.add(new DropTables.Listed(id.startsWith("template:")
+            if (table != null) for (String id : table.getKeys(false)) rows.add(new DropTables.Listed(id.startsWith("book:") ? Loot.of(Loot.Kind.TEMPLATE, id, 1) : id.startsWith("template:")
                     ? Loot.of(Loot.Kind.TEMPLATE, id.substring(9), 1) : Loot.item(id, 1), Math.min(1, table.getDouble(id))));
         }
         var merged = new LinkedHashMap<String, DropTables.Listed>();
