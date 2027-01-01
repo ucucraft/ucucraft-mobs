@@ -15,7 +15,7 @@ pages become the counts.
 
 Item facts come from the sibling repos' configs and language files: ucucraft-items (names, lore, food, recipes),
 ucucraft-weather (warmth, finds), ucucraft-farming (where crops grow) and this repo (which mobs drop what).
-{{path-trees}} in a page becomes every country path's trunk and branch trees, from ucucraft-countries' paths.yml.
+{{path-trees}} in a page becomes every country path's era perks and tree, from ucucraft-countries' paths.yml.
 A missing repo only leaves its facts out.
 """
 import argparse
@@ -588,7 +588,7 @@ def war_bands_page(site, creatures, by_key):
 
 
 def path_trees(repos):
-    """Markdown for every country path in ucucraft-countries' paths.yml: its trunk and its branch trees.
+    """Markdown for every country path in ucucraft-countries' paths.yml: its era perks, the root of its tree and the branches.
 
     Each branch is a row; each era column lists the branch's nodes at that era, top route first."""
     res = repos / 'ucucraft-countries/src/main/resources'
@@ -606,6 +606,8 @@ def path_trees(repos):
         trunk = [f"- **{names.get(era, era)}:** {words(t.get('description'))}" for era, t in (p.get('tiers') or {}).items()]
         if trunk:
             out.append('Every country on this path gets:\n\n' + '\n'.join(trunk) + '\n')
+        for n in (p.get('root') or {}).values():
+            out.append(f"The tree starts at **{plain(n['display'])}** ({names.get(n.get('era'), n.get('era'))}): {words(n.get('description'))}\n")
         branches = p.get('branches') or {}
         if branches:
             out.append('| Branch | ' + ' | '.join(names.get(m, m) for m in rows) + ' |')
