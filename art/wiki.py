@@ -590,7 +590,7 @@ def war_bands_page(site, creatures, by_key):
 def path_trees(repos):
     """Markdown for every country path in ucucraft-countries' paths.yml: its era perks, the root of its tree and the branches.
 
-    Each branch is a row; each era column lists the branch's nodes at that era, top route first."""
+    Each branch is a row; each era column lists the branch's nodes at that era, each with the node it grows from."""
     res = repos / 'ucucraft-countries/src/main/resources'
     data, eras = yml(res / 'paths.yml'), yml(res / 'eras.yml')
     if not data.get('paths'):
@@ -625,7 +625,8 @@ def path_trees(repos):
                         if text.startswith(name + ': '):
                             text = text[len(name) + 2:]
                             text = text[:1].upper() + text[1:]
-                        parts.append(f"**{cell(name)}**<br>{cell(text)}")
+                        after = [plain(nodes[r]['display']) for r in n.get('requires') or [] if r in nodes and r != next(iter(nodes))]
+                        parts.append(f"**{cell(name)}**<br>{cell(text)}" + (f"<br>*after {cell(' or '.join(after))}*" if after else ''))
                     row.append('<hr>'.join(parts))
                 out.append('| ' + ' | '.join(row) + ' |')
             out.append('')

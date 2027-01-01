@@ -170,9 +170,11 @@ The kraken has a new model: a mantle and lamp eyes above the water, and eight ar
 
 **Kind:** Needs testing · **Environment:** staging server with Countries, Items and the model pack, two or more real players
 
-Checked on a scratch server on 2026-12-31: `/mobs invasion frost` starts on a country's land, shows its boss bar and sends mobs. Nobody fought it to the end.
+Checked on a scratch server on 2027-01-01 with two simulated defenders in a lit town, by day: black sails, insects, stone and tide invasions ran from the warning to the dead warlord (160 mobs, up to 36 alive), nothing appeared on a roof or wall, no block broke and both defenders were paid. No real player has fought one yet.
 
-- [ ] All five waves and the warlord come, the bar counts them down, and leaving or losing ends it with the right message
+- [ ] The bar fills, harder mobs come as it does, the warlord comes at the end, and leaving or losing ends it with the right message
+- [ ] In a real town mobs come from the streets and fields, not from roofs, and reach the defenders
+- [ ] The server keeps 20 TPS with five defenders (60 mobs alive)
 - [ ] An invasion of each theme suits the land and is hard but fair for two to five players
 - [ ] Defenders get the rewards, and no block of the country is broken
 - [ ] A War Banner rallies countrymates, and calling an invasion uses it up

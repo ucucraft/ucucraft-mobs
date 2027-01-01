@@ -34,6 +34,7 @@ public enum Msg {
     INVASION_BAR_WARNING("event.invasion.bar-warning"),
     INVASION_BAR("event.invasion.bar"),
     INVASION_BAR_WARLORD("event.invasion.bar-warlord"),
+    INVASION_STRONGER("event.invasion.stronger"),
     INVASION_WARLORD("event.invasion.warlord"),
     INVASION_WON("event.invasion.won"),
     INVASION_LOST("event.invasion.lost"),

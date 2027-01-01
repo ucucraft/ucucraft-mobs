@@ -204,13 +204,26 @@ events:
     min-era: 3            # position in the era ladder, 0 is the first
     max-at-once: 1
     warning-seconds: 60
-    waves: 5
-    wave-seconds: 150     # the next wave comes when one is beaten, or after this
-    # A wave is a war band (size and plans as in swarm above) this many times as big, growing with each wave.
-    strength: 1.5
-    growth: 0.2
-    max-alive: 40
-    warlord-health: 5
+    # The army comes squad after squad until this many of it are dead, then its warlord. With 2 defenders
+    # that is 160 mobs, with 5 it is 280. Traps count, and so do creepers that blow up.
+    army: {base: 80, per-defender: 40, most: 480}
+    # How many of them are alive at once, and how often a new squad comes.
+    alive: {base: 20, per-defender: 8, most: 60}
+    squad-seconds: 4
+    # Odds of plain fighters, of those with a trick (and creepers), and of brutes, leaders, menders and
+    # champions: for the first squad and for the last before the warlord. In between they change evenly.
+    ranks:
+      plain: {first: 10, last: 2}
+      skilled: {first: 3, last: 6}
+      elite: {first: 0, last: 6}
+    # Health and damage of the last mobs, compared with the first.
+    growth: {health: 1.6, damage: 1.3}
+    warlord-health: {base: 300, per-defender: 150}   # up to 1024
+    guards: 8             # mobs that come with the warlord
+    # A mob that stays more than reach blocks from every defender this long is taken back and comes again elsewhere.
+    reach: 20
+    stray-seconds: 45
+    limit-minutes: 30     # the army leaves undefeated after this
     deserted-seconds: 120 # the army leaves when nobody has been home this long
     reward-presence-seconds: 90
     # The craftable war banner: a click rallies, sneaking on home land calls an invasion and uses it up.
@@ -219,15 +232,15 @@ events:
       range: 24
       cooldown-seconds: 180
       call-rest-hours: 24
-    # A theme takes mobs by roster pool, by body (wasp, golem...) and by species. By day only those that
-    # stand the sun come, and a theme with fewer than three such kinds waits for the night.
+    # A theme takes mobs by roster pool, by body (wasp, golem...) and by species, and may name its warlord.
+    # Invaders don't burn in the sun.
     themes:
       frost: {weight: 2, colour: BLUE, pools: [cold_snap, winter, glacier]}
-      black_sails: {weight: 2, colour: WHITE, pools: [black_sails]}
+      black_sails: {weight: 2, colour: WHITE, pools: [black_sails], warlord: captain_blacktide}
       insects: {weight: 3, colour: YELLOW, bodies: [wasp, antlion], species: [SPIDER, CAVE_SPIDER]}
       ember: {weight: 2, colour: RED, pools: [volcanic_eruption, heat_wave], bodies: [imp, salamander]}
       stone: {weight: 2, colour: GREEN, pools: [earthquake], bodies: [golem, tortoise]}
-      tide: {weight: 2, colour: BLUE, pools: [tsunami]}
+      tide: {weight: 2, colour: BLUE, pools: [tsunami], species: [DROWNED], warlord: riptide_herald}
       blood: {weight: 1, colour: PURPLE, pools: [blood_moon, solar_eclipse]}
 
 # The rave crab: now and then (chance) a rave crab turns up beside a crab that has
@@ -455,35 +468,55 @@ rewards:
     book-swift-sneak: {chance: 0.01, items: [{book: swift_sneak}]}
     book-wind-burst: {chance: 0.006, items: [{book: wind_burst}]}
     book-mending: {chance: 0.006, items: [{book: mending}]}
-  # Paid to everyone who defended when an invasion is beaten, then the table of its theme.
+  # Each invader killed. There are a lot of them, so this is much less than a war band's table.
+  invasion-mob:
+    trim-sentry: {chance: 0.001, items: [{material: SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE, amount: 1}]}
+    trim-bolt: {chance: 0.001, items: [{material: BOLT_ARMOR_TRIM_SMITHING_TEMPLATE, amount: 1}]}
+    trim-raiser: {chance: 0.0003, items: [{material: RAISER_ARMOR_TRIM_SMITHING_TEMPLATE, amount: 1}]}
+    emerald: {chance: 0.03, items: [{material: EMERALD, amount: 1}]}
+  # Paid to everyone who defended when an invasion is beaten, then the table of its theme. Chances grow
+  # with the player's own score, up to twice as high.
   invasion:
-    sigil: {items: [{item: herald_sigil, amount: 1}]}
-    purse: {items: [{material: EMERALD, amount: 12}, {material: GOLD_INGOT, amount: 12}, {material: EXPERIENCE_BOTTLE, amount: 16}]}
-    diamonds: {chance: 0.6, items: [{material: DIAMOND, amount: 3}]}
-    key: {chance: 0.35, items: [{material: TRIAL_KEY, amount: 1}]}
-    mending: {chance: 0.35, items: [{book: mending}]}
-    border: {chance: 0.12, items: [{item: border_stone}]}
+    purse: {items: [{material: EMERALD, amount: 8}, {material: GOLD_INGOT, amount: 8}, {material: EXPERIENCE_BOTTLE, amount: 16}]}
+    sigil: {chance: 0.2, items: [{item: herald_sigil, amount: 1}]}
+    diamonds: {chance: 0.3, items: [{material: DIAMOND, amount: 2}]}
+    key: {chance: 0.12, items: [{material: TRIAL_KEY, amount: 1}]}
+    mending: {chance: 0.06, items: [{book: mending}]}
+    border: {chance: 0.03, items: [{item: border_stone}]}
   invasion-frost:
-    spoils: {items: [{item: rime_crystal, amount: 6}, {item: frost_essence, amount: 2}]}
-    book: {chance: 0.5, items: [{book: frost_walker}]}
+    crystal: {chance: 0.4, items: [{item: rime_crystal, amount: 1}]}
+    essence: {chance: 0.15, items: [{item: frost_essence, amount: 1}]}
+    book: {chance: 0.15, items: [{book: frost_walker}]}
   invasion-black_sails:
-    spoils: {items: [{item: shark_tooth, amount: 4}, {item: brass_fitting, amount: 4}, {material: GUNPOWDER, amount: 16}]}
-    book: {chance: 0.6, items: [{book: mending}]}
+    powder: {items: [{material: GUNPOWDER, amount: 8}]}
+    tooth: {chance: 0.3, items: [{item: shark_tooth, amount: 1}]}
+    brass: {chance: 0.3, items: [{item: brass_fitting, amount: 1}]}
+    book: {chance: 0.1, items: [{book: mending}]}
   invasion-insects:
-    spoils: {items: [{item: wasp_stinger, amount: 4}, {item: borer_plate, amount: 3}, {item: antlion_mandible, amount: 3}, {item: silk_cocoon, amount: 4}]}
-    book: {chance: 0.4, items: [{book: swift_sneak}]}
+    stinger: {chance: 0.2, items: [{item: wasp_stinger, amount: 1}]}
+    plate: {chance: 0.1, items: [{item: borer_plate, amount: 1}]}
+    mandible: {chance: 0.15, items: [{item: antlion_mandible, amount: 1}]}
+    cocoon: {chance: 0.2, items: [{item: silk_cocoon, amount: 1}]}
+    book: {chance: 0.15, items: [{book: swift_sneak}]}
   invasion-ember:
-    spoils: {items: [{item: flame_essence, amount: 2}, {item: imp_horn, amount: 4}, {item: salamander_skin, amount: 3}]}
-    book: {chance: 0.5, items: [{book: soul_speed}]}
+    essence: {chance: 0.15, items: [{item: flame_essence, amount: 1}]}
+    horn: {chance: 0.25, items: [{item: imp_horn, amount: 1}]}
+    skin: {chance: 0.2, items: [{item: salamander_skin, amount: 1}]}
+    book: {chance: 0.15, items: [{book: soul_speed}]}
   invasion-stone:
-    spoils: {items: [{item: golem_core, amount: 2}, {item: fault_crystal, amount: 4}, {item: geode_core, amount: 2}]}
-    book: {chance: 0.4, items: [{book: wind_burst}]}
+    core: {chance: 0.15, items: [{item: golem_core, amount: 1}]}
+    crystal: {chance: 0.25, items: [{item: fault_crystal, amount: 1}]}
+    geode: {chance: 0.15, items: [{item: geode_core, amount: 1}]}
+    book: {chance: 0.12, items: [{book: wind_burst}]}
   invasion-tide:
-    spoils: {items: [{item: tide_essence, amount: 2}, {item: cave_pearl, amount: 3}, {item: sea_glass, amount: 6}]}
-    heart: {chance: 0.15, items: [{material: HEART_OF_THE_SEA, amount: 1}]}
+    essence: {chance: 0.15, items: [{item: tide_essence, amount: 1}]}
+    pearl: {chance: 0.15, items: [{item: cave_pearl, amount: 1}]}
+    glass: {chance: 0.3, items: [{item: sea_glass, amount: 1}]}
+    heart: {chance: 0.05, items: [{material: HEART_OF_THE_SEA, amount: 1}]}
   invasion-blood:
-    spoils: {items: [{item: blood_garnet, amount: 5}, {item: sculk_ichor, amount: 3}]}
-    book: {chance: 0.5, items: [{book: mending}]}
+    garnet: {chance: 0.35, items: [{item: blood_garnet, amount: 1}]}
+    ichor: {chance: 0.2, items: [{item: sculk_ichor, amount: 1}]}
+    book: {chance: 0.1, items: [{book: mending}]}
   # What a pirate coffer holds. Every ship carries Mending. Books survive a sinking. A ship sunk by guns leaves about half of it afloat.
   pirate-cutter:
     mending: {items: [{book: mending}]}

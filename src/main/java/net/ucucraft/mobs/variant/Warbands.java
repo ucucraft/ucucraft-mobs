@@ -461,50 +461,134 @@ public final class Warbands {
         return arrived;
     }
 
-    /** The mobs of an invasion's theme that can come here now: whole pools, bodies (wasp, golem) and species. */
-    public List<Variant> army(ConfigurationSection theme, Location at) {
+    /** An invasion's mobs, and the one that leads them and comes last. */
+    public record Army(List<Variant> mobs, Variant chief) {
+        public int kinds() { return mobs.size() + 1; }
+    }
+
+    /**
+     * The army of an invasion's theme: whole pools, bodies (wasp, golem) and species. Endermen fight nobody who
+     * leaves them alone, so they stay away. Null when the theme has nobody here.
+     */
+    public Army army(ConfigurationSection theme) {
+        return army(theme, usable(List.copyOf(variants.roster().byId.values())));
+    }
+
+    static Army army(ConfigurationSection theme, List<Variant> all) {
         var pools = theme.getStringList("pools");
         var bodies = theme.getStringList("bodies");
         var species = theme.getStringList("species");
-        var found = usable(variants.roster().byId.values().stream().filter(v -> pools.contains(v.pool())
+        var found = new ArrayList<>(all.stream().filter(v -> role(v) != null && !v.species().equals("ENDERMAN") && (pools.contains(v.pool())
                 || v.kin() != null && bodies.contains(v.kin().name().toLowerCase(Locale.ROOT))
-                || v.kin() == null && species.contains(v.species())).toList());
-        var sources = new Sources(found, List.of(), List.of(), false);
-        return sunny(at, false) ? sunproof(sources).land() : found;
+                || v.kin() == null && species.contains(v.species()))).toList());
+        String named = theme.getString("warlord", "");
+        Variant chief = found.stream().filter(v -> v.slug().equals(named)).findFirst()
+                .or(() -> found.stream().filter(v -> role(v) == Role.LEADER).findFirst())
+                .or(() -> found.stream().filter(v -> role(v) == Role.BRUTE).findFirst())
+                .or(() -> found.stream().filter(v -> role(v) != Role.SAPPER).findFirst()).orElse(null);
+        if (chief == null) return null;
+        if (found.size() > 1) found.remove(chief);
+        return new Army(List.copyOf(found), chief);
     }
 
-    /** Light from lamps and torches up to which an army still forms up. */
+    /** How hard an invader is: 0 for plain fighters, 1 for those with a trick and creepers, 2 for brutes, leaders, menders and champions. */
+    static int rank(Variant v) {
+        Role role = role(v);
+        var tier = RegionalVariants.tier(v);
+        if (role == Role.BRUTE || role == Role.LEADER || role == Role.MENDER
+                || tier == net.ucucraft.mobs.drops.Tier.CHAMPION || tier == net.ucucraft.mobs.drops.Tier.ELITE) return 2;
+        return role == Role.SAPPER || !v.moves().isEmpty() ? 1 : 0;
+    }
+
+    /** The odds of each rank at this point of an invasion, from 0 at its start to 1 before the warlord. */
+    static double[] odds(ConfigurationSection c, double progress) {
+        var odds = new double[3];
+        String[] names = {"plain", "skilled", "elite"};
+        double[][] usual = {{10, 2}, {3, 6}, {0, 6}};
+        for (int i = 0; i < 3; i++) {
+            double first = c.getDouble("ranks." + names[i] + ".first", usual[i][0]), last = c.getDouble("ranks." + names[i] + ".last", usual[i][1]);
+            odds[i] = Math.max(0, first + (last - first) * Math.clamp(progress, 0, 1));
+        }
+        return odds;
+    }
+
+    /** Draws a squad of an invasion. A rank the theme lacks leaves its share to the others. Creepers are at most a fifth. */
+    List<Variant> draft(List<Variant> army, int count, double progress, ConfigurationSection c) {
+        var ranks = List.of(new ArrayList<Variant>(), new ArrayList<Variant>(), new ArrayList<Variant>());
+        for (Variant v : army) ranks.get(rank(v)).add(v);
+        double[] odds = odds(c, progress);
+        double all = 0;
+        for (int i = 0; i < 3; i++) all += ranks.get(i).isEmpty() ? odds[i] = 0 : odds[i];
+        var squad = new ArrayList<Variant>();
+        int creepers = 0;
+        for (int n = 0; n < count && !army.isEmpty(); n++) {
+            List<Variant> from = army;
+            double roll = random.nextDouble() * all;
+            for (int i = 0; i < 3 && all > 0; i++) {
+                if (odds[i] > 0 && (roll -= odds[i]) < 0) {
+                    from = ranks.get(i);
+                    break;
+                }
+            }
+            Variant v = Roster.pick(from, random);
+            if (role(v) == Role.SAPPER && ++creepers > Math.max(1, count / 5)) {
+                var rest = from.stream().filter(o -> role(o) != Role.SAPPER).toList();
+                if (rest.isEmpty()) rest = army.stream().filter(o -> role(o) != Role.SAPPER).toList();
+                if (!rest.isEmpty()) v = Roster.pick(rest, random);
+            }
+            squad.add(v);
+        }
+        return squad;
+    }
+
+    /** Light from lamps and torches up to which an army would rather form up. */
     private static final int TORCHLIGHT = 7;
+    /** How far out a squad of an invasion looks for ground, in blocks. */
+    private static final int[] MARCH = {24, 32, 40, 48};
 
     /**
-     * One wave of an invasion on these players: every squad at once, on the surface and on claimed ground
-     * too. With {@code warlord} above zero its strongest mob has that many times its health.
+     * A squad of an invasion for these players, all from one side. It comes on country land too, from the
+     * dark when there is any within reach, never on a roof. Returns how many arrived.
      */
-    public int invade(List<Player> players, List<Variant> army, double points, double difficulty, ConfigurationSection c,
-                      double warlord, BiConsumer<LivingEntity, Boolean> spawned) {
-        if (players.isEmpty() || army.isEmpty()) return 0;
+    public int assault(List<Player> players, Army army, int count, double progress, ConfigurationSection c, java.util.function.Consumer<LivingEntity> spawned) {
+        return march(players, draft(army.mobs(), count, progress, c), spawned);
+    }
+
+    /** Brings the warlord, with this much health. False when it finds no ground. */
+    public boolean warlord(List<Player> players, Army army, double health, java.util.function.Consumer<LivingEntity> spawned) {
+        return march(players, List.of(army.chief()), mob -> {
+            var most = mob.getAttribute(Attribute.MAX_HEALTH);
+            if (most != null) toughen(mob, Math.clamp(health, 1, 1024) / most.getBaseValue(), 1);
+            var knockback = mob.getAttribute(Attribute.KNOCKBACK_RESISTANCE);
+            if (knockback != null) knockback.setBaseValue(.8);
+            spawned.accept(mob);
+        }) > 0;
+    }
+
+    private int march(List<Player> players, List<Variant> squad, java.util.function.Consumer<LivingEntity> spawned) {
+        if (players.isEmpty() || squad.isEmpty()) return 0;
         Location centre = centre(players);
-        Predicate<Location> open = at -> at.getBlock().getLightFromBlocks() <= TORCHLIGHT;
-        int total = 0;
-        if (warlord > 0) {
-            Variant chief = army.stream().filter(v -> role(v) == Role.LEADER).findFirst()
-                    .orElseGet(() -> army.stream().filter(v -> role(v) == Role.BRUTE).findFirst().orElse(army.getFirst()));
-            var alone = new Muster(List.of(new Member(chief, role(chief), false)), random.nextDouble(360), c.getDouble("distance", 24), 0);
-            total += place(players, alone, centre, false, open, (mob, captain) -> {
-                var health = mob.getAttribute(Attribute.MAX_HEALTH);
-                if (health != null) {
-                    health.setBaseValue(Math.min(1024, health.getBaseValue() * warlord));
-                    mob.setHealth(health.getValue());
-                }
-                var knockback = mob.getAttribute(Attribute.KNOCKBACK_RESISTANCE);
-                if (knockback != null) knockback.setBaseValue(.8);
-                spawned.accept(mob, true);
-            });
+        var members = squad.stream().map(v -> new Member(v, role(v), false)).toList();
+        double bearing = random.nextDouble(360);
+        for (Predicate<Location> ground : List.<Predicate<Location>>of(at -> at.getBlock().getLightFromBlocks() <= TORCHLIGHT, at -> true)) {
+            for (int distance : MARCH) {
+                int arrived = place(players, new Muster(members, bearing, distance, 0), centre, false, ground, (mob, captain) -> spawned.accept(mob));
+                if (arrived > 0) return arrived;
+                bearing += 90;
+            }
         }
-        for (Muster muster : muster(new Sources(army, List.of(), List.of(), false), points, difficulty, c)) {
-            total += place(players, muster, centre, false, open, (mob, captain) -> spawned.accept(mob, false));
+        return 0;
+    }
+
+    /** Multiplies a mob's health and damage. */
+    public static void toughen(LivingEntity mob, double health, double damage) {
+        var most = mob.getAttribute(Attribute.MAX_HEALTH);
+        if (most != null) {
+            most.setBaseValue(Math.min(1024, most.getBaseValue() * health));
+            mob.setHealth(most.getValue());
         }
-        return total;
+        var hit = mob.getAttribute(Attribute.ATTACK_DAMAGE);
+        if (hit != null) hit.setBaseValue(hit.getBaseValue() * damage);
     }
 
     private static Location centre(List<Player> players) {
@@ -574,7 +658,7 @@ public final class Warbands {
 
     private static Location surface(World world, int x, int z) {
         Block ground = world.getHighestBlockAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
-        return standable(ground) ? ground.getLocation().add(.5, 1, .5) : null;
+        return standable(ground) && Terrain.ground(ground) ? ground.getLocation().add(.5, 1, .5) : null;
     }
 
     /** A floor within a few blocks of the players' height, in the dark. */

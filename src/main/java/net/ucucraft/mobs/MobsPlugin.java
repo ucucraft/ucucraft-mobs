@@ -128,6 +128,6 @@ public final class MobsPlugin extends JavaPlugin {
         drops.reload();
         rewards.reload(config.section("rewards"));
         swarm.reload(config.section("events.swarm"));
-        invasions.reload(config.section("events.invasion"), config.section("events.swarm"));
+        invasions.reload(config.section("events.invasion"));
     }
 }

@@ -169,4 +169,47 @@ class WarbandsTest {
             step += Rave.SEQUENCE[i][1];
         }
     }
+
+    private org.bukkit.configuration.file.YamlConfiguration shipped() {
+        return org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(
+                getClass().getResourceAsStream("/config.yml"), java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    @Test void everyInvasionHasAnArmyThatGrowsHarder() {
+        var c = shipped().getConfigurationSection("events.invasion");
+        var bands = new Warbands(null, null, null, new SplittableRandom(11));
+        for (String theme : c.getConfigurationSection("themes").getKeys(false)) {
+            var army = Warbands.army(c.getConfigurationSection("themes." + theme), List.copyOf(roster.byId.values()));
+            assertNotNull(army, theme);
+            assertTrue(army.kinds() >= 5, theme + " has " + army.kinds());
+            assertEquals(2, Warbands.rank(army.chief()), theme + " is led by " + army.chief().slug());
+            assertFalse(army.mobs().contains(army.chief()), theme);
+            assertTrue(army.mobs().stream().noneMatch(v -> v.species().equals("ENDERMAN")), theme);
+            double first = bands.draft(army.mobs(), 3000, 0, c).stream().mapToInt(Warbands::rank).average().orElseThrow();
+            double last = bands.draft(army.mobs(), 3000, 1, c).stream().mapToInt(Warbands::rank).average().orElseThrow();
+            assertTrue(last > first + .25, theme + ": " + first + " to " + last);
+        }
+        assertEquals("captain_blacktide", Warbands.army(c.getConfigurationSection("themes.black_sails"), List.copyOf(roster.byId.values())).chief().slug());
+    }
+
+    @Test void aVictoryPaysAboutOneCustomItem() {
+        var c = shipped();
+        for (String theme : c.getConfigurationSection("events.invasion.themes").getKeys(false)) {
+            double items = 0;
+            for (String table : List.of("invasion", "invasion-" + theme)) {
+                var entries = c.getConfigurationSection("rewards." + table);
+                assertNotNull(entries, table);
+                for (String id : entries.getKeys(false))
+                    for (var item : entries.getMapList(id + ".items"))
+                        if (item.containsKey("item")) items += entries.getDouble(id + ".chance", 1) * (item.get("amount") instanceof Number n ? n.intValue() : 1);
+            }
+            // The strongest players get twice as much.
+            assertTrue(items > .4 && items < 1, theme + " pays " + items);
+        }
+    }
+
+    @Test void roofsAreNotMadeOfEarth() {
+        for (String m : List.of("GRASS_BLOCK", "STONE", "SAND", "RED_TERRACOTTA", "COAL_ORE", "SNOW_BLOCK")) assertTrue(Terrain.earth(m), m);
+        for (String m : List.of("OAK_PLANKS", "STONE_BRICKS", "OAK_LOG", "DEEPSLATE_TILES", "GLASS", "RED_GLAZED_TERRACOTTA", "WHITE_WOOL")) assertFalse(Terrain.earth(m), m);
+    }
 }

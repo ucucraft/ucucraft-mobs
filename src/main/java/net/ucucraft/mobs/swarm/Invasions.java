@@ -3,6 +3,7 @@ package net.ucucraft.mobs.swarm;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -27,7 +28,6 @@ import net.ucucraft.mobs.reward.RewardService;
 import net.ucucraft.mobs.variant.Warbands;
 import org.bukkit.Difficulty;
 import org.bukkit.GameMode;
-import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
@@ -36,6 +36,8 @@ import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Creeper;
+import org.bukkit.entity.Drowned;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
@@ -44,6 +46,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.event.entity.EntityCombustByBlockEvent;
+import org.bukkit.event.entity.EntityCombustByEntityEvent;
+import org.bukkit.event.entity.EntityCombustEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -57,36 +62,55 @@ import org.bukkit.scheduler.BukkitTask;
 
 /**
  * Invasions: once in a great while an army with one theme (frost, black sails, insects...) marches on a
- * country while its people are home. A minute of warning, then waves on a boss bar, the last one with a
- * warlord. Beating it pays everyone who defended. Losing costs nothing but the reward, and the army
- * breaks no blocks. A country can also call one with a war banner, the item that otherwise rallies it.
+ * country while its people are home. After a minute of warning its mobs come squad after squad, from every
+ * side, until the defenders have killed enough of them. The more are dead the harder the next ones are, and
+ * then the warlord comes. Killing it pays everyone who defended. Losing costs nothing but the reward, and the
+ * army breaks no blocks. A country can also call one with a war banner, the item that otherwise rallies it.
  */
 public final class Invasions implements Listener {
 
     private static final NamespacedKey ITEM = new NamespacedKey("ucucraftitems", "item_id");
     private static final String BANNER = "war_banner";
 
+    /** An invader, and how many seconds it has been out of reach of every defender. */
+    private static final class Invader {
+        final LivingEntity mob;
+        int away;
+
+        Invader(LivingEntity mob) { this.mob = mob; }
+    }
+
     private static final class War {
         final Land land;
         final World world;
         final String theme;
-        final int waves;
+        final Warbands.Army army;
         final BossBar bar;
-        final Map<UUID, LivingEntity> mobs = new HashMap<>();
+        final Map<UUID, Invader> mobs = new HashMap<>();
         /** Seconds each defender stood on the land, and those who killed something. */
         final Map<UUID, Integer> present = new HashMap<>();
         final Set<UUID> fighters = new HashSet<>();
-        int wave, size, clock, deserted;
-        String warlord;
+        /** Seconds of warning left, then seconds since the attack began. */
+        int warning, clock;
+        /** How many have to die before the warlord comes, and how many did. */
+        int size, killed;
+        int deserted, blocked, third;
+        /** The warlord while it is on the field, and the share of its health it had left when it was last seen. */
+        UUID warlord;
+        boolean crowned;
+        double vigour = 1;
+        boolean beaten;
 
-        War(Land land, World world, String theme, int waves, BossBar bar, int warning) {
+        War(Land land, World world, String theme, Warbands.Army army, BossBar bar, int warning) {
             this.land = land;
             this.world = world;
             this.theme = theme;
-            this.waves = waves;
+            this.army = army;
             this.bar = bar;
-            this.clock = warning;
+            this.warning = warning;
         }
+
+        double progress() { return Math.clamp(killed / (double) Math.max(1, size), 0, 1); }
     }
 
     private final JavaPlugin plugin;
@@ -101,7 +125,6 @@ public final class Invasions implements Listener {
     /** When each country was last invaded, in epoch milliseconds. */
     private final Map<UUID, Long> last = new HashMap<>();
     private ConfigurationSection config;
-    private ConfigurationSection swarm;
     private BukkitTask task;
     private int seconds;
 
@@ -125,9 +148,8 @@ public final class Invasions implements Listener {
         }
     }
 
-    public void reload(ConfigurationSection section, ConfigurationSection swarm) {
+    public void reload(ConfigurationSection section) {
         config = section;
-        this.swarm = swarm;
         if (task == null) task = plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 20, 20);
     }
 
@@ -191,8 +213,10 @@ public final class Invasions implements Listener {
         World world = at.getWorld();
         if (wars.containsKey(land.id()) || wars.size() >= config.getInt("max-at-once", 1)
                 || world.getDifficulty() == Difficulty.PEACEFUL) return false;
-        String theme = wanted != null ? wanted : theme(at.getLocation());
-        if (theme == null || bands.army(section(theme), at.getLocation()).isEmpty()) return false;
+        String theme = wanted != null ? wanted : theme();
+        if (theme == null) return false;
+        var army = bands.army(section(theme));
+        if (army == null) return false;
         BossBar.Color colour;
         try {
             colour = BossBar.Color.valueOf(section(theme).getString("colour", "RED").toUpperCase(Locale.ROOT));
@@ -200,7 +224,7 @@ public final class Invasions implements Listener {
             colour = BossBar.Color.RED;
         }
         int warning = Math.max(5, config.getInt("warning-seconds", 60));
-        War war = new War(land, world, theme, Math.max(1, config.getInt("waves", 5)),
+        War war = new War(land, world, theme, army,
                 BossBar.bossBar(Component.empty(), 1, colour, BossBar.Overlay.NOTCHED_10), warning);
         wars.put(land.id(), war);
         last.put(land.id(), System.currentTimeMillis());
@@ -216,11 +240,12 @@ public final class Invasions implements Listener {
         return true;
     }
 
-    /** A theme that has enough kinds of mobs able to come here now, by weight. */
-    private String theme(Location at) {
+    /** A theme with enough kinds of mobs, by weight. */
+    private String theme() {
         var open = new ArrayList<String>();
         for (String id : themes()) {
-            if (bands.army(section(id), at).size() < 3) continue;
+            var army = bands.army(section(id));
+            if (army == null || army.kinds() < 3) continue;
             for (int i = 0; i < section(id).getInt("weight", 1); i++) open.add(id);
         }
         return open.isEmpty() ? null : open.get(random.nextInt(open.size()));
@@ -245,83 +270,144 @@ public final class Invasions implements Listener {
             else p.hideBossBar(war.bar);
         }
         for (Player p : here) war.present.merge(p.getUniqueId(), 1, Integer::sum);
-        war.mobs.values().removeIf(mob -> !mob.isValid());
-        war.clock--;
-        if (war.wave == 0) {
-            war.bar.name(lang.render(Msg.INVASION_BAR_WARNING, army(war), Placeholder.unparsed("seconds", String.valueOf(Math.max(0, war.clock)))));
-            if (war.clock <= 0) next(war, here);
+        if (war.warning > 0) {
+            war.warning--;
+            war.bar.name(lang.render(Msg.INVASION_BAR_WARNING, army(war), Placeholder.unparsed("seconds", String.valueOf(war.warning))));
             return;
         }
+        if (war.beaten) {
+            win(war);
+            return;
+        }
+        war.clock++;
         war.deserted = here.isEmpty() ? war.deserted + 1 : 0;
-        if (war.deserted > config.getInt("deserted-seconds", 120)) {
+        if (war.deserted > config.getInt("deserted-seconds", 120) || war.blocked > config.getInt("deserted-seconds", 120)
+                || war.clock > config.getInt("limit-minutes", 30) * 60) {
             lose(war);
             return;
         }
-        boolean cleared = war.mobs.isEmpty();
-        if (war.wave >= war.waves) {
-            if (cleared && war.size > 0) win(war);
-            else if (war.clock <= 0) lose(war);
-            else show(war, here);
-            return;
+        muster(war, here);
+        if (!here.isEmpty()) {
+            if (!war.crowned && war.killed < war.size) reinforce(war, here);
+            else if (war.warlord == null) crown(war, here);
         }
-        if (cleared || war.clock <= 0) next(war, here);
-        else show(war, here);
+        show(war);
     }
 
-    private void show(War war, List<Player> here) {
-        war.bar.progress(Math.clamp(war.mobs.size() / (float) Math.max(1, war.size), 0, 1));
-        war.bar.name(war.warlord != null
-                ? lang.render(Msg.INVASION_BAR_WARLORD, army(war), Placeholder.unparsed("left", String.valueOf(war.mobs.size())))
-                : lang.render(Msg.INVASION_BAR, army(war), Placeholder.unparsed("wave", String.valueOf(war.wave)),
-                        Placeholder.unparsed("waves", String.valueOf(war.waves)), Placeholder.unparsed("left", String.valueOf(war.mobs.size()))));
-        boolean few = war.mobs.size() <= 3;
-        for (LivingEntity entity : war.mobs.values()) {
-            if (few) entity.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 60, 0, false, false));
-            if (entity instanceof Mob mob && mob.getTarget() == null && war.clock % 5 == 0) {
-                here.stream().min(java.util.Comparator.comparingDouble(p -> p.getLocation().distanceSquared(mob.getLocation())))
-                        .ifPresent(mob::setTarget);
+    /** Sizes the army to its defenders, and sends the strays away. They come back with the next squad. */
+    private void muster(War war, List<Player> here) {
+        // Somebody passing by does not make the army bigger. Once the warlord has come it stays as it is.
+        int defenders = (int) here.stream().filter(p -> war.land.members().contains(p.getUniqueId()) || war.fighters.contains(p.getUniqueId())).count();
+        if (!war.crowned && defenders > 0) war.size = Math.max(war.size, size(config, defenders));
+        double reach = config.getDouble("reach", 20);
+        int patience = config.getInt("stray-seconds", 45);
+        for (var it = war.mobs.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            Invader invader = e.getValue();
+            LivingEntity mob = invader.mob;
+            Player near = here.stream().min(Comparator.comparingDouble(p -> p.getLocation().distanceSquared(mob.getLocation()))).orElse(null);
+            invader.away = near == null || near.getLocation().distanceSquared(mob.getLocation()) <= reach * reach ? 0 : invader.away + 1;
+            if (!mob.isValid() || invader.away > patience) {
+                mob.remove();
+                it.remove();
+                if (e.getKey().equals(war.warlord)) {
+                    war.vigour = vigour(mob);
+                    war.warlord = null;
+                }
+                continue;
+            }
+            if (near != null && war.clock % 5 == 0 && mob instanceof Mob hunter && !(hunter.getTarget() instanceof Player)) hunter.setTarget(near);
+            // By day a drowned leaves people on land alone. These came to fight.
+            if (near != null && mob instanceof Drowned drowned && war.world.isDayTime()) {
+                drowned.getPathfinder().moveTo(near, 1.1);
+                if (near.getLocation().distanceSquared(mob.getLocation()) < 5 && drowned.hasLineOfSight(near)) drowned.attack(near);
             }
         }
     }
 
-    private void next(War war, List<Player> here) {
-        // With nobody home the army waits at the border until the deserted clock runs out.
-        if (here.isEmpty()) {
-            war.wave = Math.max(1, war.wave);
-            war.clock = 1;
-            return;
+    /** How many invaders this many defenders have to kill. */
+    static int size(ConfigurationSection c, int defenders) {
+        return Math.max(1, Math.min(c.getInt("army.most", 480), c.getInt("army.base", 80) + c.getInt("army.per-defender", 40) * defenders));
+    }
+
+    /** How many invaders may be alive at once. */
+    static int crowd(ConfigurationSection c, int defenders) {
+        return Math.max(1, Math.min(c.getInt("alive.most", 60), c.getInt("alive.base", 20) + c.getInt("alive.per-defender", 8) * defenders));
+    }
+
+    private void reinforce(War war, List<Player> here) {
+        int third = (int) (war.progress() * 3);
+        if (third > war.third) {
+            war.third = third;
+            for (Player p : here) {
+                p.sendActionBar(lang.render(Msg.INVASION_STRONGER, army(war)));
+                p.playSound(p.getLocation(), Sound.EVENT_RAID_HORN, SoundCategory.HOSTILE, 32, 1.1f);
+            }
         }
-        war.clock = Math.max(20, config.getInt("wave-seconds", 150));
-        Player lead = here.get(random.nextInt(here.size()));
-        var company = here.stream().filter(p -> p.getLocation().distanceSquared(lead.getLocation()) < 64 * 64).toList();
-        double local = difficulty.localDifficulty(lead.getLocation());
-        boolean finale = war.wave + 1 >= war.waves;
-        double points = Warbands.size(swarm, here.size(), local, war.world.getDifficulty()) * config.getDouble("strength", 1.5)
-                * (1 + war.wave * config.getDouble("growth", .2));
-        int room = Math.max(1, config.getInt("max-alive", 40) - war.mobs.size());
-        int before = war.mobs.size();
-        bands.invade(company, bands.army(section(war.theme), lead.getLocation()), Math.min(points, room), local, swarm,
-                finale ? config.getDouble("warlord-health", 5) : 0, (mob, warlord) -> {
-                    mob.setPersistent(false);
-                    mob.setRemoveWhenFarAway(false);
-                    tags.setRewardTable(mob, "swarm");
-                    war.mobs.put(mob.getUniqueId(), mob);
-                    if (warlord) war.warlord = mob.getUniqueId().toString();
-                });
-        if (war.mobs.size() == before) {
-            // Nowhere to stand on that side. Try again shortly, from another one.
-            war.wave = Math.max(1, war.wave);
-            war.clock = 5;
-            if (++war.deserted > config.getInt("deserted-seconds", 120) / 5) lose(war);
-            return;
-        }
-        war.wave++;
-        war.size = war.mobs.size();
+        if (war.clock % Math.max(1, config.getInt("squad-seconds", 4)) != 0) return;
+        int room = Math.min(crowd(config, here.size()), war.size - war.killed) - war.mobs.size();
+        int count = Math.min(room, random.nextInt(4, 8) + here.size());
+        if (count <= 0) return;
+        double progress = war.progress();
+        double health = 1 + (config.getDouble("growth.health", 1.6) - 1) * progress, damage = 1 + (config.getDouble("growth.damage", 1.3) - 1) * progress;
+        int came = bands.assault(company(here), war.army, count, progress, config, mob -> {
+            Warbands.toughen(mob, health, damage);
+            enlist(war, mob);
+        });
+        // Nowhere to stand around these players. Another side or another player may do.
+        war.blocked = came > 0 || !war.mobs.isEmpty() ? 0 : war.blocked + Math.max(1, config.getInt("squad-seconds", 4));
+    }
+
+    private void crown(War war, List<Player> here) {
+        boolean came = bands.warlord(company(here), war.army, config.getDouble("warlord-health.base", 300) + config.getDouble("warlord-health.per-defender", 150) * here.size(), mob -> {
+            enlist(war, mob);
+            war.warlord = mob.getUniqueId();
+            mob.setHealth(Math.max(1, mob.getHealth() * war.vigour));
+        });
+        war.blocked = came ? 0 : war.blocked + 1;
+        if (!came || war.crowned) return;
+        war.crowned = true;
+        bands.assault(company(here), war.army, config.getInt("guards", 8), 1, config, mob -> enlist(war, mob));
         for (Player p : here) {
-            p.playSound(p.getLocation(), Sound.EVENT_RAID_HORN, SoundCategory.HOSTILE, 32, finale ? .7f : 1.1f);
-            if (finale) lang.send(p, Msg.INVASION_WARLORD, army(war));
+            lang.send(p, Msg.INVASION_WARLORD, army(war));
+            p.playSound(p.getLocation(), Sound.EVENT_RAID_HORN, SoundCategory.HOSTILE, 32, .7f);
         }
-        show(war, here);
+    }
+
+    /** One of the defenders and those close by: a squad comes for them. */
+    private List<Player> company(List<Player> here) {
+        Player lead = here.get(random.nextInt(here.size()));
+        return here.stream().filter(p -> p.getLocation().distanceSquared(lead.getLocation()) < 24 * 24).toList();
+    }
+
+    private void enlist(War war, LivingEntity mob) {
+        mob.setPersistent(false);
+        mob.setRemoveWhenFarAway(false);
+        tags.setRewardTable(mob, "invasion-mob");
+        var range = mob.getAttribute(Attribute.FOLLOW_RANGE);
+        if (range != null) range.setBaseValue(Math.max(range.getBaseValue(), 64));
+        war.mobs.put(mob.getUniqueId(), new Invader(mob));
+    }
+
+    private static double vigour(LivingEntity mob) {
+        var most = mob.getAttribute(Attribute.MAX_HEALTH);
+        return most == null ? 1 : Math.clamp(mob.getHealth() / most.getValue(), 0, 1);
+    }
+
+    private void show(War war) {
+        Invader warlord = war.warlord == null ? null : war.mobs.get(war.warlord);
+        if (warlord != null) {
+            war.bar.progress((float) vigour(warlord.mob));
+            war.bar.name(lang.render(Msg.INVASION_BAR_WARLORD, army(war)));
+            warlord.mob.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 60, 0, false, false));
+            return;
+        }
+        int left = Math.max(0, war.size - war.killed);
+        war.bar.progress((float) war.progress());
+        war.bar.name(lang.render(Msg.INVASION_BAR, army(war), Placeholder.unparsed("percent", String.valueOf((int) (war.progress() * 100))),
+                Placeholder.unparsed("left", String.valueOf(left))));
+        if (left <= 5) for (Invader invader : war.mobs.values())
+            invader.mob.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 60, 0, false, false));
     }
 
     private void win(War war) {
@@ -355,7 +441,7 @@ public final class Invasions implements Listener {
 
     private void disband(War war) {
         wars.remove(war.land.id());
-        war.mobs.values().forEach(LivingEntity::remove);
+        war.mobs.values().forEach(invader -> invader.mob.remove());
         war.mobs.clear();
         for (Player p : plugin.getServer().getOnlinePlayers()) p.hideBossBar(war.bar);
     }
@@ -364,27 +450,46 @@ public final class Invasions implements Listener {
         return !player.isDead() && (player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.ADVENTURE);
     }
 
-    private boolean invader(UUID id) {
-        for (War war : wars.values()) if (war.mobs.containsKey(id)) return true;
-        return false;
+    private War war(UUID invader) {
+        for (War war : wars.values()) if (war.mobs.containsKey(invader)) return war;
+        return null;
     }
 
-    @EventHandler
+    private void fell(War war, UUID id) {
+        war.mobs.remove(id);
+        if (id.equals(war.warlord)) war.beaten = true;
+        else if (!war.crowned) war.killed++;
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onDeath(EntityDeathEvent event) {
+        UUID id = event.getEntity().getUniqueId();
+        War war = war(id);
+        if (war == null) return;
         Player killer = event.getEntity().getKiller();
-        for (War war : wars.values()) {
-            if (war.mobs.containsKey(event.getEntity().getUniqueId()) && killer != null) war.fighters.add(killer.getUniqueId());
-        }
+        if (killer != null) war.fighters.add(killer.getUniqueId());
+        fell(war, id);
     }
 
+    /** A creeper that blows up is spent, and counts. Like the rest of the army it breaks nothing. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onExplode(EntityExplodeEvent event) {
-        if (invader(event.getEntity().getUniqueId())) event.blockList().clear();
+        War war = war(event.getEntity().getUniqueId());
+        if (war == null) return;
+        event.blockList().clear();
+        if (event.getEntity() instanceof Creeper) fell(war, event.getEntity().getUniqueId());
+    }
+
+    /** An army that came by night, or was called by day, does not burn in the sun. */
+    @EventHandler(ignoreCancelled = true)
+    public void onSun(EntityCombustEvent event) {
+        if (event instanceof EntityCombustByBlockEvent || event instanceof EntityCombustByEntityEvent) return;
+        if (war(event.getEntity().getUniqueId()) != null) event.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onGrief(EntityChangeBlockEvent event) {
-        if (invader(event.getEntity().getUniqueId())) event.setCancelled(true);
+        if (war(event.getEntity().getUniqueId()) != null) event.setCancelled(true);
     }
 
     /** The war banner: a click rallies the country's people nearby, a sneaking click on home land calls an army. */
