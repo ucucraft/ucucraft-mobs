@@ -277,6 +277,7 @@ public final class RegionalVariants implements Listener, Stage {
         if (bodies.dress(entity, v, true)) bodies.arrive(entity);
         if (v.fauna() && entity instanceof Animals animal) fauna.show(animal, v);
         moves.enlist(entity, v);
+        if (v.sea() && SeaLife.of(v.slug()).mood.hostile()) tags.setHostile(entity);
         if (v.sea()) voyages.adopt(entity, v, true);
         if (Rave.SLUG.equals(v.slug())) rave.host(entity);
     }
@@ -295,6 +296,7 @@ public final class RegionalVariants implements Listener, Stage {
         bodies.dress(entity, v);
         if (v.fauna() && entity instanceof Animals animal) fauna.show(animal, v);
         moves.enlist(entity, v);
+        if (v.sea() && SeaLife.of(v.slug()).mood.hostile()) tags.setHostile(entity);
         if (v.sea()) voyages.adopt(entity, v, false);
         // A crab saved mid-dance wakes up again; a rave crab starts its party again.
         if (Rave.crab(v) && entity instanceof Mob mob && !mob.isAware()) mob.setAware(true);

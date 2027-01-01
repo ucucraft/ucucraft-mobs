@@ -11,11 +11,13 @@ public final class MobTags {
     private final NamespacedKey difficulty;
     private final NamespacedKey origin;
     private final NamespacedKey rewardTable;
+    private final NamespacedKey hostile;
 
     public MobTags(Plugin plugin) {
         this.difficulty = new NamespacedKey(plugin, "difficulty");
         this.origin = new NamespacedKey(plugin, "origin");
         this.rewardTable = new NamespacedKey(plugin, "reward_table");
+        this.hostile = new NamespacedKey(plugin, "hostile");
     }
 
     public void setDifficulty(Entity entity, double value) {
@@ -42,6 +44,11 @@ public final class MobTags {
         } catch (IllegalArgumentException e) {
             return Origin.NATURAL;
         }
+    }
+
+    /** For mobs that attack people on a harmless animal's body. UcucraftSkills reads this and the origin for class XP. */
+    public void setHostile(Entity entity) {
+        entity.getPersistentDataContainer().set(hostile, PersistentDataType.BYTE, (byte) 1);
     }
 
     public void setRewardTable(Entity entity, String table) {
